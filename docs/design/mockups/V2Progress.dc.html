@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Progress</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;font-family:-apple-system,"SF Pro Text",system-ui,"Helvetica Neue",sans-serif;-webkit-font-smoothing:antialiased;color:#000}
+a{text-decoration:none}
+.glass{background:rgba(255,255,255,.68);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);border:.5px solid rgba(255,255,255,.85);box-shadow:0 10px 30px rgba(0,0,0,.08)}
+.si{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border-radius:12px;color:#000;font-size:17px}
+.si.on{background:rgba(120,120,128,.16);font-weight:600}
+.si svg{color:#5856D6;flex-shrink:0}
+.tile{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.circle{width:44px;height:44px;border-radius:22px;display:flex;align-items:center;justify-content:center;border:none;font-family:inherit;color:#000;background:transparent}
+.group{background:#FFFFFF;border-radius:22px;overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;min-height:46px;padding:8px 18px;position:relative;font-size:15px}
+.row+.row::before{content:"";position:absolute;top:0;left:18px;right:0;height:.5px;background:rgba(60,60,67,.29)}
+.hdr{margin:0 6px 8px;font-size:20px;font-weight:600}
+.seg{min-height:36px;padding:0 18px;border-radius:18px;border:none;font-family:inherit;font-size:15px;cursor:pointer}
+.lg{display:flex;align-items:center;gap:6px}
+</style>
+</helmet>
+<div style="width: 1180px; height: 820px; position: relative; background: #F2F2F7; overflow: hidden">
+
+  <nav class="glass" aria-label="Sidebar" style="position: absolute; left: 10px; top: 10px; bottom: 10px; width: 272px; border-radius: 26px; padding: 10px; box-sizing: border-box; display: flex; flex-direction: column; gap: 2px; z-index: 2">
+    <div style="display: flex; align-items: center; justify-content: space-between; height: 48px; padding: 0 2px 0 12px">
+      <div style="font-size: 22px; font-weight: 700">Tutor</div>
+      <button type="button" class="circle" aria-label="Hide sidebar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M9 5v14"/></svg></button>
+    </div>
+    <a href="V2Today.dc.html" class="si"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>Today</a>
+    <a href="V2Library.dc.html" class="si"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="5" height="16" rx="1"/><rect x="10" y="4" width="5" height="16" rx="1"/><path d="M17 5.5l3.5-.8 2 14.5-3.5.8z"/></svg>Library</a>
+    <a href="V2Progress.dc.html" class="si on"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 20h18M6 17v-6M11 17V6M16 17v-9"/></svg>Progress</a>
+    <a href="HWHome.dc.html" class="si"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 17c2-3 3.5-3 4.5-1s2.5 2 4-1 3-3 4.5-1M14 4l5 5-8 8H6v-5z"/></svg>Handwriting</a>
+    <div style="font-size: 13px; font-weight: 600; color: rgba(60,60,67,.6); padding: 18px 12px 6px">Plans</div>
+    <a href="V2Plan.dc.html" class="si"><span class="tile" style="width: 26px; height: 26px; border-radius: 7px; background: #FF2D55"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/></svg></span>English</a>
+    <a href="V2Plan.dc.html" class="si"><span class="tile" style="width: 26px; height: 26px; border-radius: 7px; background: #30B0C7"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" aria-hidden="true"><path d="M3 13h3l3 7 5-16h7"/><path d="M14 11l5 6M19 11l-5 6"/></svg></span>Math</a>
+    <div style="height: 14px"></div>
+    <a href="#" class="si"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l2-1.5-2-3.4-2.3.9a7.5 7.5 0 0 0-2.6-1.5L14 2.6h-4l-.5 2.4a7.5 7.5 0 0 0-2.6 1.5l-2.3-.9-2 3.4 2 1.5a7.6 7.6 0 0 0 0 3l-2 1.5 2 3.4 2.3-.9a7.5 7.5 0 0 0 2.6 1.5l.5 2.4h4l.5-2.4a7.5 7.5 0 0 0 2.6-1.5l2.3.9 2-3.4z"/></svg>Settings</a>
+  </nav>
+
+  <div class="glass" role="radiogroup" aria-label="Subject" style="position: absolute; right: 20px; top: 16px; height: 44px; border-radius: 22px; display: flex; align-items: center; padding: 0 4px; gap: 2px; z-index: 2">
+    <button type="button" role="radio" aria-checked="{{ isEnglish }}" class="seg" onClick="{{ pickEnglish }}" style="{{ enStyle }}">English</button>
+    <button type="button" role="radio" aria-checked="{{ isMath }}" class="seg" onClick="{{ pickMath }}" style="{{ mathStyle }}">Math</button>
+  </div>
+
+  <main style="position: absolute; left: 302px; right: 0; top: 0; bottom: 0; padding: 70px 40px 24px 36px; box-sizing: border-box; display: flex; flex-direction: column; gap: 22px; overflow: hidden">
+    <h1 style="margin: 0; font-size: 34px; font-weight: 700">Progress</h1>
+
+    <div style="display: flex; gap: 28px; min-height: 0">
+      <section aria-labelledby="map" style="flex: 1 1 0; min-width: 0">
+        <h2 class="hdr" id="map">Skill Map</h2>
+        <div class="group" style="padding: 16px 18px; display: flex; flex-direction: column; gap: 14px">
+          <sc-for list="{{ chapters }}" as="ch" hint-placeholder-count="4">
+            <div style="display: flex; flex-direction: column; gap: 8px">
+              <div style="font-size: 15px">{{ ch.name }}</div>
+              <div style="display: flex; flex-wrap: wrap; gap: 4px">
+                <sc-for list="{{ ch.tiles }}" as="t" hint-placeholder-count="8">
+                  <button type="button" aria-label="{{ t.label }}" style="{{ t.style }}">
+                    <sc-if value="{{ t.check }}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.8" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></sc-if>
+                    <sc-if value="{{ t.seal }}" hint-placeholder-val="{{ false }}"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.4 1.8 3-.2 1 2.8 2.6 1.6-.6 2.9 1.2 2.7-2.3 1.9-.4 3-3 .6-1.9 2.3-2.7-1.2-2.9.6-1.6-2.6-2.8-1-.2-3L1.6 12l1.8-2.4-.2-3 2.8-1L7.6 3l2.9.6z" fill="#fff"/><path d="M8 12.5l2.7 2.7L16 9.8" fill="none" stroke="#3634A3" stroke-width="2.2"/></svg></sc-if>
+                    <sc-if value="{{ t.half }}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="#3634A3" stroke-width="2.4"/><path d="M12 4a8 8 0 0 0 0 16z" fill="#3634A3"/></svg></sc-if>
+                    <sc-if value="{{ t.review }}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.4" aria-hidden="true"><path d="M18 10a6.5 6.5 0 1 0-.3 5M18 5v5h-5"/></svg></sc-if>
+                  </button>
+                </sc-for>
+              </div>
+            </div>
+          </sc-for>
+          <div style="display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; border-top: .5px solid rgba(60,60,67,.29); padding-top: 12px">
+            <span class="lg"><span style="width: 16px; height: 16px; border-radius: 4px; border: 1.5px solid rgba(60,60,67,.35); box-sizing: border-box"></span>Not started</span>
+            <span class="lg"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="#3634A3" stroke-width="2.4"/><path d="M12 3a9 9 0 0 0 0 18z" fill="#3634A3"/></svg>Learning</span>
+            <span class="lg"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#5856D6"/><path d="M7.5 12.5l3 3 6-6.5" fill="none" stroke="#fff" stroke-width="2.4"/></svg>Learned</span>
+            <span class="lg"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.4 1.8 3-.2 1 2.8 2.6 1.6-.6 2.9 1.2 2.7-2.3 1.9-.4 3-3 .6-1.9 2.3-2.7-1.2-2.9.6-1.6-2.6-2.8-1-.2-3L1.6 12l1.8-2.4-.2-3 2.8-1L7.6 3l2.9.6z" fill="#3634A3"/></svg>Retained</span>
+            <span class="lg"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#FF9500"/><path d="M16.5 10a5 5 0 1 0-.2 4.5M16.5 6.5V10H13" fill="none" stroke="#fff" stroke-width="2"/></svg>Needs review</span>
+          </div>
+        </div>
+      </section>
+
+      <div style="width: 330px; flex-shrink: 0; display: flex; flex-direction: column; gap: 22px">
+        <section aria-labelledby="grow">
+          <h2 class="hdr" id="grow">Skills Over 30 Days</h2>
+          <div class="group" style="padding: 16px 18px; display: flex; flex-direction: column; gap: 10px">
+            <div role="img" aria-label="{{ chartLabel }}" style="height: 110px; display: flex; align-items: flex-end; gap: 3px">
+              <sc-for list="{{ bars }}" as="b" hint-placeholder-count="15">
+                <div style="flex: 1; display: flex; flex-direction: column; justify-content: flex-end; height: 100%">
+                  <div style="{{ b.learned }}"></div><div style="{{ b.retained }}"></div>
+                </div>
+              </sc-for>
+            </div>
+            <div style="display: flex; justify-content: space-between; font-size: 12px; color: rgba(60,60,67,.6)"><span>21 Oct</span><span>20 Nov</span></div>
+            <div style="display: flex; gap: 16px; font-size: 13px">
+              <span class="lg"><span style="width: 14px; height: 14px; border-radius: 3px; background: #5856D6"></span>{{ learnedText }}</span>
+              <span class="lg"><span style="width: 14px; height: 14px; border-radius: 3px; background: repeating-linear-gradient(135deg, #3634A3 0 3px, #1E1C70 3px 5px)"></span>{{ retainedText }}, striped</span>
+            </div>
+          </div>
+        </section>
+
+        <section aria-labelledby="last">
+          <h2 class="hdr" id="last">Last Session</h2>
+          <div class="group">
+            <sc-for list="{{ moves }}" as="m" hint-placeholder-count="3">
+              <div class="row"><span style="flex-grow: 1">{{ m.skill }}</span><span style="white-space: nowrap">{{ m.change }}</span></div>
+            </sc-for>
+          </div>
+        </section>
+
+        <section aria-labelledby="mis">
+          <h2 class="hdr" id="mis">Frequent Mistakes</h2>
+          <div class="group">
+            <sc-for list="{{ mistakes }}" as="x" hint-placeholder-count="3">
+              <div class="row"><span style="flex-grow: 1">{{ x.name }}</span><span>{{ x.count }} times</span></div>
+            </sc-for>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1180,"height":820}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { subject: 'math' }; }
+  renderVals() {
+    const en = this.state.subject === 'english';
+    const base = 'width: 44px; height: 44px; border-radius: 10px; display: flex; align-items: center; justify-content: center; box-sizing: border-box; border: none; padding: 0; cursor: pointer; ';
+    const look = {
+      n: { s: 'background: #fff; border: 1.5px solid rgba(60,60,67,.3);', label: 'not started' },
+      l: { s: 'background: rgba(88,86,214,.18);', label: 'learning', half: true },
+      d: { s: 'background: #5856D6;', label: 'learned', check: true },
+      r: { s: 'background: #3634A3;', label: 'retained', seal: true },
+      v: { s: 'background: #FF9500;', label: 'needs review', review: true }
+    };
+    const mk = (name, codes) => ({ name, tiles: codes.split('').map((c, i) => ({ label: name + ', skill ' + (i + 1) + ', ' + look[c].label, style: base + look[c].s, check: !!look[c].check, seal: !!look[c].seal, half: !!look[c].half, review: !!look[c].review })) });
+    const chapters = en
+      ? [mk('Tenses', 'rrrdvdlln'), mk('Articles and nouns', 'rdllnn'), mk('Linking and structure', 'ddlnnnn'), mk('Task 1: charts', 'lnnnnn'), mk('Vocabulary sets', 'rrddlnnnnn')]
+      : [mk('Expressions', 'rrrrrdr'), mk('Linear equations', 'rvddln'), mk('Inequalities', 'nnnnnn'), mk('Word problems', 'nnnnnnnnn')];
+    const learned = en ? [8, 8, 9, 9, 10, 10, 11, 11, 12, 12, 13, 13, 14, 14, 14] : [5, 5, 6, 6, 7, 7, 8, 8, 9, 10, 10, 11, 11, 12, 12];
+    const retained = en ? [3, 3, 3, 4, 4, 4, 5, 5, 5, 6, 6, 6, 7, 7, 7] : [2, 2, 3, 3, 3, 4, 4, 4, 5, 5, 5, 6, 6, 6, 6];
+    const max = en ? 16 : 14;
+    const bars = learned.map((l, i) => ({
+      learned: 'background: #5856D6; border-radius: 3px 3px 0 0; height: ' + Math.round((l - retained[i]) / max * 100) + '%;',
+      retained: 'background: repeating-linear-gradient(135deg, #3634A3 0 3px, #1E1C70 3px 5px); height: ' + Math.round(retained[i] / max * 100) + '%;'
+    }));
+    const L = learned[learned.length - 1], R = retained[retained.length - 1];
+    const moves = en
+      ? [{ skill: 'Present perfect vs past simple', change: 'Now learning' }, { skill: 'Since and for', change: 'Learned' }, { skill: 'Articles with uncountables', change: 'Needs review' }]
+      : [{ skill: 'Variables on both sides', change: 'Learned' }, { skill: 'Equations with fractions', change: 'Now learning' }, { skill: 'Distributing a negative', change: 'Needs review' }];
+    const mistakes = en
+      ? [{ name: 'Base form after "have"', count: '7' }, { name: 'Missing article', count: '5' }, { name: 'Extra word', count: '3' }]
+      : [{ name: 'Sign when distributing', count: '9' }, { name: 'Fraction cleared on one side', count: '4' }, { name: 'Arithmetic slip', count: '3' }];
+    const on = 'background: #FFFFFF; font-weight: 600; color: #000; box-shadow: 0 1px 4px rgba(0,0,0,.12);';
+    const off = 'background: transparent; color: #000;';
+    return {
+      chapters, bars, moves, mistakes,
+      learnedText: L + ' learned', retainedText: R + ' of them retained',
+      chartLabel: 'Skills learned rose to ' + L + ' and skills retained to ' + R + ' over the last 30 days',
+      isEnglish: en, isMath: !en,
+      enStyle: en ? on : off, mathStyle: en ? off : on,
+      pickEnglish: () => this.setState({ subject: 'english' }),
+      pickMath: () => this.setState({ subject: 'math' })
+    };
+  }
+}
+</script>
+</body>
+</html>

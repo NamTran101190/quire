@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Handwriting drill</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:-apple-system,"SF Pro Text",system-ui,"Helvetica Neue",sans-serif;-webkit-font-smoothing:antialiased;color:#000}
+a{text-decoration:none}
+.glass{background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);border:.5px solid rgba(255,255,255,.9);box-shadow:0 10px 30px rgba(0,0,0,.10)}
+.circle{width:44px;height:44px;border-radius:22px;display:flex;align-items:center;justify-content:center;border:none;font-family:inherit;color:#000;background:transparent}
+.box{width:118px;height:170px;position:relative;border-right:1px dashed rgba(60,60,67,.18)}
+.ink{position:absolute;left:0;right:0;top:44px;text-align:center;font-family:Caveat,cursive;font-size:96px;line-height:80px;color:#1C1C1E}
+.step{min-height:36px;padding:0 14px;border-radius:18px;display:flex;align-items:center;font-size:15px}
+.model{transition:opacity .3s cubic-bezier(.16,1,.3,1)}
+@media (prefers-reduced-motion: reduce){.model{transition:none}}
+</style>
+</helmet>
+<div style="width: 1180px; height: 820px; position: relative; overflow: hidden; background: #FFFFFF">
+  <div style="position: absolute; left: 16px; right: 16px; top: 14px; display: flex; align-items: center; gap: 12px; z-index: 2">
+    <a href="HWHome.dc.html" class="glass circle" aria-label="End warm-up"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></a>
+    <div style="flex-grow: 1; display: flex; justify-content: center">
+      <div class="glass" style="height: 44px; border-radius: 22px; padding: 0 18px; display: flex; align-items: center; gap: 10px">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5856D6" stroke-width="2" aria-hidden="true"><path d="M3 17c2-3 3.5-3 4.5-1s2.5 2 4-1 3-3 4.5-1"/></svg>
+        <span style="font-size: 15px; font-weight: 600">Warm-up</span><span style="font-size: 15px">1:12 left</span>
+      </div>
+    </div>
+    <div class="glass" style="height: 44px; border-radius: 22px; display: flex; align-items: center; padding: 0 2px">
+      <button type="button" class="circle" aria-label="Undo"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+    </div>
+    <a href="HWFeedback.dc.html" style="height: 44px; border-radius: 22px; display: inline-flex; align-items: center; padding: 0 20px; font-size: 17px; font-weight: 600; background: #5856D6; color: #fff">Done</a>
+  </div>
+
+  <div role="list" aria-label="Drill steps" style="position: absolute; left: 0; right: 0; top: 78px; display: flex; justify-content: center; gap: 6px">
+    <span role="listitem" class="step" style="color: rgba(60,60,67,.6)">Trace</span>
+    <span role="listitem" class="step" style="color: rgba(60,60,67,.6)">Copy</span>
+    <span role="listitem" class="step" aria-current="step" style="background: rgba(88,86,214,.14); color: #3634A3; font-weight: 600">From Memory</span>
+    <span role="listitem" class="step" style="color: rgba(60,60,67,.6)">Dictation</span>
+    <span role="listitem" class="step" style="color: rgba(60,60,67,.6)">Pairs</span>
+  </div>
+
+  <section aria-label="Model" style="position: absolute; left: 60px; top: 150px; width: 300px; display: flex; flex-direction: column; gap: 14px">
+    <h1 style="margin: 0; font-size: 22px; font-weight: 700">Look, then write it from memory</h1>
+    <div style="font-size: 17px; line-height: 1.4">Lowercase a. Start at the top right, go round anticlockwise, close the top, then the stem.</div>
+    <div style="position: relative; width: 300px; height: 240px; border-radius: 22px; background: #F2F2F7">
+      <svg width="300" height="240" viewBox="0 0 300 240" aria-hidden="true" style="position: absolute; inset: 0">
+        <line x1="20" y1="60" x2="280" y2="60" stroke="rgba(60,60,67,.25)" stroke-dasharray="6 6"/>
+        <line x1="20" y1="110" x2="280" y2="110" stroke="rgba(88,86,214,.45)" stroke-dasharray="6 6"/>
+        <line x1="20" y1="190" x2="280" y2="190" stroke="rgba(60,60,67,.6)" stroke-width="1.5"/>
+      </svg>
+      <div class="model" style="{{ modelStyle }}" role="img" aria-label="Model of lowercase a with numbered strokes: 1, a curve anticlockwise from the top right; 2, the stem down">
+        <svg width="300" height="240" viewBox="0 0 300 240" aria-hidden="true" style="position: absolute; inset: 0">
+          <path d="M172 122 C 150 104, 112 108, 110 148 C 108 184, 150 196, 172 170" fill="none" stroke="#1C1C1E" stroke-width="9" stroke-linecap="round"/>
+          <path d="M174 114 L 174 190" fill="none" stroke="#1C1C1E" stroke-width="9" stroke-linecap="round"/>
+          <path d="M160 100 C 140 90, 104 98, 96 130" fill="none" stroke="#5856D6" stroke-width="2.5" marker-end="url(#ah)"/>
+          <path d="M196 116 L 196 178" fill="none" stroke="#5856D6" stroke-width="2.5" marker-end="url(#ah)"/>
+          <defs><marker id="ah" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#5856D6"/></marker></defs>
+          <circle cx="172" cy="96" r="12" fill="#5856D6"/><text x="172" y="101" text-anchor="middle" font-size="14" font-weight="700" fill="#fff" font-family="-apple-system, sans-serif">1</text>
+          <circle cx="212" cy="112" r="12" fill="#5856D6"/><text x="212" y="117" text-anchor="middle" font-size="14" font-weight="700" fill="#fff" font-family="-apple-system, sans-serif">2</text>
+        </svg>
+      </div>
+      <sc-if value="{{ hidden }}" hint-placeholder-val="{{ false }}">
+        <div style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 15px">Now write it from memory</div>
+      </sc-if>
+    </div>
+    <button type="button" onClick="{{ peek }}" style="min-height: 44px; border-radius: 22px; border: none; background: rgba(88,86,214,.14); color: #3634A3; font: inherit; font-size: 15px; font-weight: 600">Show Model Again</button>
+  </section>
+
+  <section aria-label="Writing strip" style="position: absolute; left: 400px; right: 40px; top: 210px">
+    <div style="position: relative; height: 170px; display: flex; border: 1px solid rgba(60,60,67,.18); border-radius: 18px; overflow: hidden">
+      <svg width="100%" height="170" aria-hidden="true" style="position: absolute; inset: 0" preserveAspectRatio="none">
+        <line x1="0" y1="30" x2="100%" y2="30" stroke="rgba(60,60,67,.25)" stroke-dasharray="6 6"/>
+        <line x1="0" y1="72" x2="100%" y2="72" stroke="rgba(88,86,214,.45)" stroke-dasharray="6 6"/>
+        <line x1="0" y1="130" x2="100%" y2="130" stroke="rgba(60,60,67,.6)" stroke-width="1.5"/>
+      </svg>
+      <div class="box"><div class="ink">a</div></div>
+      <div class="box"><div class="ink" style="transform: skewX(-6deg)">a</div></div>
+      <div class="box"><div class="ink">u</div></div>
+      <div class="box"><div class="ink">a</div></div>
+      <div class="box"></div>
+      <div class="box" style="border-right: none"></div>
+    </div>
+    <div style="display: flex; justify-content: space-between; margin-top: 12px; font-size: 15px">
+      <span>Write one a in each box. Feedback comes after the set.</span>
+      <span>4 of 6</span>
+    </div>
+    <div style="margin-top: 40px; display: flex; gap: 18px; font-size: 13px; color: rgba(60,60,67,.6)">
+      <span>Top dashed line: tall letters</span><span style="color: #3634A3">Blue line: x-height</span><span>Solid line: baseline</span>
+    </div>
+  </section>
+
+  <div role="toolbar" aria-label="Apple Pencil tools (system PKToolPicker)" class="glass" style="position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); height: 56px; border-radius: 28px; padding: 0 22px; display: flex; align-items: center; gap: 10px; font-size: 13px">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 20l4-1L19 8l-3-3L5 16z"/></svg>System Pencil tool picker
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1180,"height":820}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { hidden: false }; }
+  componentDidMount() { this.hide(); }
+  componentWillUnmount() { clearTimeout(this.t); }
+  hide() { clearTimeout(this.t); this.t = setTimeout(() => this.setState({ hidden: true }), 2000); }
+  renderVals() {
+    return {
+      hidden: this.state.hidden,
+      modelStyle: this.state.hidden ? 'opacity: 0;' : 'opacity: 1;',
+      peek: () => { this.setState({ hidden: false }); this.hide(); }
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Handwriting</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Andika&amp;family=Caveat:wght@500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:-apple-system,"SF Pro Text",system-ui,"Helvetica Neue",sans-serif;-webkit-font-smoothing:antialiased;color:#000}
+a{text-decoration:none}
+.glass{background:rgba(255,255,255,.68);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);border:.5px solid rgba(255,255,255,.85);box-shadow:0 10px 30px rgba(0,0,0,.08)}
+.si{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border-radius:12px;color:#000;font-size:17px}
+.si.on{background:rgba(120,120,128,.16);font-weight:600}
+.si svg{color:#5856D6;flex-shrink:0}
+.tile{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.circle{width:44px;height:44px;border-radius:22px;display:flex;align-items:center;justify-content:center;border:none;font-family:inherit;color:#000;background:transparent}
+.group{background:#FFFFFF;border-radius:22px;overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;min-height:50px;padding:10px 18px;position:relative;font-size:17px}
+.row+.row::before{content:"";position:absolute;top:0;left:18px;right:0;height:.5px;background:rgba(60,60,67,.29)}
+.hdr{margin:0 6px 8px;font-size:20px;font-weight:600}
+.l2{color:rgba(60,60,67,.6)}
+.btn{min-height:50px;border-radius:25px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 22px;font-size:17px;font-weight:600;border:none;font-family:inherit}
+.chip{min-width:44px;height:44px;border-radius:12px;border:1px solid rgba(60,60,67,.2);display:inline-flex;align-items:center;justify-content:center;font-family:Andika,sans-serif;font-size:24px;padding:0 10px;box-sizing:border-box}
+.g{width:44px;height:48px;border-radius:10px;border:1px solid rgba(60,60,67,.18);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-family:Andika,sans-serif;font-size:20px;line-height:1;box-sizing:border-box;position:relative;background:#fff}
+.badge{position:absolute;top:-6px;right:-6px}
+</style>
+</helmet>
+<div style="width: 1180px; height: 820px; position: relative; background: #F2F2F7; overflow: hidden">
+
+  <nav class="glass" aria-label="Sidebar" style="position: absolute; left: 10px; top: 10px; bottom: 10px; width: 272px; border-radius: 26px; padding: 10px; box-sizing: border-box; display: flex; flex-direction: column; gap: 2px; z-index: 2">
+    <div style="display: flex; align-items: center; justify-content: space-between; height: 48px; padding: 0 2px 0 12px">
+      <div style="font-size: 22px; font-weight: 700">Tutor</div>
+      <button type="button" class="circle" aria-label="Hide sidebar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M9 5v14"/></svg></button>
+    </div>
+    <a href="V2Today.dc.html" class="si"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>Today</a>
+    <a href="V2Library.dc.html" class="si"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="5" height="16" rx="1"/><rect x="10" y="4" width="5" height="16" rx="1"/><path d="M17 5.5l3.5-.8 2 14.5-3.5.8z"/></svg>Library</a>
+    <a href="V2Progress.dc.html" class="si"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 20h18M6 17v-6M11 17V6M16 17v-9"/></svg>Progress</a>
+    <a href="HWHome.dc.html" class="si on"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 17c2-3 3.5-3 4.5-1s2.5 2 4-1 3-3 4.5-1M14 4l5 5-8 8H6v-5z"/></svg>Handwriting</a>
+    <div class="l2" style="font-size: 13px; font-weight: 600; padding: 18px 12px 6px">Plans</div>
+    <a href="V2Plan.dc.html" class="si"><span class="tile" style="width: 26px; height: 26px; border-radius: 7px; background: #FF2D55"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/></svg></span>English</a>
+    <a href="V2Plan.dc.html" class="si"><span class="tile" style="width: 26px; height: 26px; border-radius: 7px; background: #30B0C7"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" aria-hidden="true"><path d="M3 13h3l3 7 5-16h7"/><path d="M14 11l5 6M19 11l-5 6"/></svg></span>Math</a>
+    <div style="height: 14px"></div>
+    <a href="#" class="si"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l2-1.5-2-3.4-2.3.9a7.5 7.5 0 0 0-2.6-1.5L14 2.6h-4l-.5 2.4a7.5 7.5 0 0 0-2.6 1.5l-2.3-.9-2 3.4 2 1.5a7.6 7.6 0 0 0 0 3l-2 1.5 2 3.4 2.3-.9a7.5 7.5 0 0 0 2.6 1.5l.5 2.4h4l.5-2.4a7.5 7.5 0 0 0 2.6-1.5l2.3.9 2-3.4z"/></svg>Settings</a>
+  </nav>
+
+  <a href="HWHouseStyle.dc.html" class="glass" style="position: absolute; right: 20px; top: 16px; z-index: 2; min-height: 44px; border-radius: 22px; padding: 0 16px; display: flex; align-items: center; gap: 8px; color: #000; font-size: 15px; font-weight: 600">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>Writing Style</a>
+
+  <main style="position: absolute; left: 302px; right: 0; top: 0; bottom: 0; padding: 70px 40px 24px 36px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px; overflow: hidden">
+    <div>
+      <h1 style="margin: 0; font-size: 34px; font-weight: 700">Handwriting</h1>
+      <div style="font-size: 17px; margin-top: 2px">Clear, steady letters the tutor reads right the first time.</div>
+    </div>
+
+    <div style="display: flex; gap: 28px; min-height: 0">
+      <div style="flex: 1 1 0; display: flex; flex-direction: column; gap: 22px; min-width: 0">
+        <section aria-labelledby="today">
+          <h2 class="hdr" id="today">Today</h2>
+          <div class="group">
+            <div class="row" style="flex-wrap: wrap; gap: 10px; padding-top: 14px; padding-bottom: 14px">
+              <div style="width: 100%; font-size: 15px">Targets, from 3 misreads in your answers this week</div>
+              <span class="chip">z</span><span class="chip">2</span><span class="chip">a</span>
+              <span class="chip" style="font-size: 20px; gap: 6px; border-color: #FF9500">2 <span style="font-family: -apple-system, sans-serif; font-size: 13px">vs</span> z</span>
+            </div>
+            <div class="row"><span style="flex-grow: 1">Warm-up before each practice session</span>
+              <span role="switch" aria-checked="true" aria-label="Warm-up before practice" style="width: 51px; height: 31px; border-radius: 16px; background: #34C759; position: relative; flex-shrink: 0"><span style="position: absolute; right: 2px; top: 2px; width: 27px; height: 27px; border-radius: 14px; background: #fff; box-shadow: 0 2px 4px rgba(0,0,0,.2)"></span></span></div>
+          </div>
+          <div style="display: flex; gap: 12px; margin-top: 14px">
+            <a href="HWDrill.dc.html" class="btn" style="background: #5856D6; color: #fff">Start 2-Minute Warm-Up</a>
+            <a href="HWDrill.dc.html" class="btn" style="background: rgba(88,86,214,.14); color: #3634A3">Focused Session, 6 min</a>
+          </div>
+        </section>
+
+        <section aria-labelledby="map">
+          <h2 class="hdr" id="map">Glyph Map</h2>
+          <div class="group" style="padding: 14px 18px; display: flex; flex-direction: column; gap: 12px">
+            <sc-for list="{{ rows }}" as="r" hint-placeholder-count="4">
+              <div style="display: flex; align-items: center; gap: 12px">
+                <div style="width: 92px; flex-shrink: 0; font-size: 13px">{{ r.name }}</div>
+                <div style="display: flex; gap: 6px; flex-wrap: wrap">
+                  <sc-for list="{{ r.glyphs }}" as="g" hint-placeholder-count="6">
+                    <button type="button" class="g" aria-label="{{ g.label }}" style="{{ g.style }}">
+                      <span>{{ g.ch }}</span>
+                      <span style="{{ g.dot }}" aria-hidden="true"></span>
+                      <sc-if value="{{ g.needs }}" hint-placeholder-val="{{ false }}"><svg class="badge" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#FF9500" stroke="#fff" stroke-width="2"/><path d="M16 10.5a4.5 4.5 0 1 0-.2 4M16 7.5v3h-3" fill="none" stroke="#fff" stroke-width="2"/></svg></sc-if>
+                    </button>
+                  </sc-for>
+                </div>
+              </div>
+            </sc-for>
+            <div style="display: flex; gap: 14px; flex-wrap: wrap; font-size: 13px; border-top: .5px solid rgba(60,60,67,.29); padding-top: 10px">
+              <span style="display: flex; align-items: center; gap: 5px"><span style="width: 8px; height: 8px; border-radius: 4px; border: 1.5px solid rgba(60,60,67,.45)"></span>New</span>
+              <span style="display: flex; align-items: center; gap: 5px"><span style="width: 8px; height: 8px; border-radius: 4px; background: linear-gradient(90deg, #5856D6 50%, rgba(88,86,214,.2) 50%)"></span>Practising</span>
+              <span style="display: flex; align-items: center; gap: 5px"><span style="width: 8px; height: 8px; border-radius: 4px; background: #5856D6"></span>Steady</span>
+              <span style="display: flex; align-items: center; gap: 5px"><span style="width: 14px; height: 4px; border-radius: 2px; background: #3634A3"></span>Fluent</span>
+              <span style="display: flex; align-items: center; gap: 5px"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#FF9500"/></svg>Needs practice</span>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div style="width: 320px; flex-shrink: 0; display: flex; flex-direction: column; gap: 22px">
+        <section aria-labelledby="mis">
+          <h2 class="hdr" id="mis">Misreads in Your Answers</h2>
+          <div class="group" style="padding: 14px 18px; display: flex; flex-direction: column; gap: 8px">
+            <div role="img" aria-label="Misreads per week fell from 9 to 3 over five weeks" style="height: 80px; display: flex; align-items: flex-end; gap: 10px">
+              <div style="flex: 1; height: 100%; background: #5856D6; border-radius: 4px 4px 0 0"></div>
+              <div style="flex: 1; height: 78%; background: #5856D6; border-radius: 4px 4px 0 0"></div>
+              <div style="flex: 1; height: 67%; background: #5856D6; border-radius: 4px 4px 0 0"></div>
+              <div style="flex: 1; height: 44%; background: #5856D6; border-radius: 4px 4px 0 0"></div>
+              <div style="flex: 1; height: 33%; background: #5856D6; border-radius: 4px 4px 0 0"></div>
+            </div>
+            <div style="font-size: 15px">9 a week five weeks ago, 3 this week. Fewer is better.</div>
+          </div>
+        </section>
+
+        <section aria-labelledby="ba">
+          <h2 class="hdr" id="ba">Before and After</h2>
+          <div class="group" style="padding: 14px 18px; display: flex; flex-direction: column; gap: 6px">
+            <div style="display: flex; justify-content: space-around; align-items: flex-end">
+              <div style="text-align: center"><div style="font-family: Caveat, cursive; font-size: 54px; line-height: 1; color: #1C1C1E; transform: skewX(-4deg)">z 2</div><div style="font-size: 13px">2 October</div></div>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="rgba(60,60,67,.45)" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+              <div style="text-align: center"><div style="font-family: Caveat, cursive; font-size: 54px; line-height: 1; color: #1C1C1E">ƶ 2</div><div style="font-size: 13px">Today</div></div>
+            </div>
+            <div style="font-size: 15px">z is crossed every time now. Next: 4 vs 9.</div>
+          </div>
+        </section>
+
+        <section aria-labelledby="lv">
+          <h2 class="hdr" id="lv">Levels</h2>
+          <div class="group">
+            <div class="row" style="font-size: 15px"><span style="flex-grow: 1">Lowercase families</span><span>4 of 7</span></div>
+            <div class="row" style="font-size: 15px"><span style="flex-grow: 1">Digits and math symbols</span><span>Practising</span></div>
+            <div class="row" style="font-size: 15px"><span style="flex-grow: 1">Look-alike pairs</span><span>2 vs z now</span></div>
+            <a href="HWStrokes.dc.html" class="row" style="font-size: 15px; color: #000"><span style="flex-grow: 1">Stroke practice</span><span>Optional, 3 min</span><svg width="10" height="16" viewBox="0 0 12 20" fill="none" stroke="rgba(60,60,67,.3)" stroke-width="2.4" aria-hidden="true"><path d="M3 3l7 7-7 7"/></svg></a>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1180,"height":820}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const dot = {
+      n: 'width: 8px; height: 8px; border-radius: 4px; border: 1.5px solid rgba(60,60,67,.45); box-sizing: border-box;',
+      p: 'width: 8px; height: 8px; border-radius: 4px; background: linear-gradient(90deg, #5856D6 50%, rgba(88,86,214,.2) 50%);',
+      s: 'width: 8px; height: 8px; border-radius: 4px; background: #5856D6;',
+      f: 'width: 14px; height: 4px; border-radius: 2px; background: #3634A3;'
+    };
+    const name = { n: 'new', p: 'practising', s: 'steady', f: 'fluent' };
+    const mk = (label, spec) => ({
+      name: label,
+      glyphs: spec.split(' ').map((t) => {
+        const ch = t.slice(0, -1).replace('_', ' ');
+        let k = t.slice(-1);
+        const needs = k === '!';
+        if (needs) k = 's';
+        return { ch, needs, dot: dot[k], style: needs ? 'border-color: #FF9500;' : '', label: ch + ', ' + name[k] + (needs ? ', needs practice' : '') };
+      })
+    });
+    return {
+      rows: [
+        mk('l i t f j', 'lf if tf fs js'),
+        mk('c o a e s', 'cs os a! es ss'),
+        mk('n m h r', 'nf mf hs rs'),
+        mk('d g q', 'ds gp qp'),
+        mk('v w x z', 'vs ws xp z!'),
+        mk('Digits', '0s 1s 2! 3s 4p 5s 6s 7s 8s 9p'),
+        mk('Math', '+s −s ×p ÷n =f xp')
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

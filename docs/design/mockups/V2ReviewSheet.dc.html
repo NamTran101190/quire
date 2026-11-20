@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Review skills sheet</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;font-family:-apple-system,"SF Pro Text",system-ui,"Helvetica Neue",sans-serif;-webkit-font-smoothing:antialiased;color:#000}
+a{text-decoration:none}
+.glass{background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);border:.5px solid rgba(255,255,255,.9);box-shadow:0 6px 18px rgba(0,0,0,.10)}
+.circle{width:44px;height:44px;border-radius:22px;display:flex;align-items:center;justify-content:center;border:none;font-family:inherit;color:#000;cursor:pointer}
+.group{background:#FFFFFF;border-radius:22px;overflow:hidden}
+.row{display:flex;align-items:center;gap:14px;min-height:58px;padding:8px 18px;position:relative;font-size:17px;color:#000;background:#fff;border:none;width:100%;box-sizing:border-box;text-align:left;font-family:inherit;cursor:pointer}
+.row+.row::before{content:"";position:absolute;top:0;left:56px;right:0;height:.5px;background:rgba(60,60,67,.29)}
+.l2{color:rgba(60,60,67,.6)}
+</style>
+</helmet>
+<div style="width: 1180px; height: 820px; position: relative; background: #F2F2F7; overflow: hidden">
+  <div aria-hidden="true" style="position: absolute; inset: 0; padding: 70px 40px 0 338px; box-sizing: border-box">
+    <div style="font-size: 34px; font-weight: 700">Library</div>
+    <div style="margin-top: 70px; height: 170px; border-radius: 22px; background: #fff; width: 480px"></div>
+    <div style="margin-top: 40px; height: 170px; border-radius: 22px; background: #fff; width: 480px"></div>
+    <div style="position: absolute; left: 10px; top: 10px; bottom: 10px; width: 272px; border-radius: 26px; background: rgba(255,255,255,.7)"></div>
+  </div>
+  <div aria-hidden="true" style="position: absolute; inset: 0; background: rgba(0,0,0,.22)"></div>
+
+  <div role="dialog" aria-labelledby="sheet-title" style="position: absolute; left: 230px; top: 40px; width: 720px; bottom: 0; border-radius: 34px 34px 0 0; background: #F2F2F7; box-shadow: 0 -4px 40px rgba(0,0,0,.18); display: flex; flex-direction: column; overflow: hidden">
+    <div style="display: flex; align-items: center; padding: 14px 16px 6px">
+      <a href="V2Library.dc.html" class="glass circle" aria-label="Cancel"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></a>
+      <h1 id="sheet-title" style="flex-grow: 1; text-align: center; margin: 0; font-size: 17px; font-weight: 600">Review Skills</h1>
+      <a href="V2Library.dc.html" class="circle" aria-label="Add skills" style="background: #5856D6; color: #fff"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></a>
+    </div>
+
+    <div style="padding: 10px 24px 24px; display: flex; flex-direction: column; gap: 18px; overflow: hidden">
+      <div style="text-align: center; display: flex; flex-direction: column; gap: 2px">
+        <div style="font-size: 20px; font-weight: 600">Algebra 1 workbook, chapters 3 to 5</div>
+        <div style="font-size: 15px">Math. Read 81 of 84 pages and found 17 skills.</div>
+      </div>
+
+      <div class="group" style="display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 16px">
+        <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l10 18H2z" fill="#FF9500"/><path d="M12 9v5M12 17.2v.1" stroke="#fff" stroke-width="2.4" fill="none"/></svg>
+        <div style="flex-grow: 1; font-size: 15px">Pages 12, 47 and 63 are photos without readable text.</div>
+        <button type="button" style="min-height: 44px; padding: 0 16px; border-radius: 22px; border: none; background: rgba(88,86,214,.14); font: inherit; font-size: 15px; font-weight: 600; color: #3634A3">Rescan</button>
+      </div>
+
+      <div>
+        <div class="group">
+          <sc-for list="{{ skills }}" as="s" hint-placeholder-count="6">
+            <button type="button" class="row" role="checkbox" aria-checked="{{ s.on }}" onClick="{{ s.toggle }}">
+              <span style="width: 24px; height: 24px; flex-shrink: 0; display: flex">
+                <sc-if value="{{ s.on }}" hint-placeholder-val="{{ true }}"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#5856D6"/><path d="M7 12.5l3.5 3.5L17 9" fill="none" stroke="#fff" stroke-width="2.2"/></svg></sc-if>
+                <sc-if value="{{ s.off }}" hint-placeholder-val="{{ false }}"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="none" stroke="rgba(60,60,67,.45)" stroke-width="1.5"/></svg></sc-if>
+              </span>
+              <span style="flex-grow: 1; display: flex; flex-direction: column; gap: 1px; min-width: 0">
+                <span>{{ s.title }}</span>
+                <span style="font-size: 13px">{{ s.detail }}</span>
+              </span>
+              <sc-if value="{{ s.merged }}" hint-placeholder-val="{{ false }}"><span class="l2" style="font-size: 13px; white-space: nowrap">In your map</span></sc-if>
+            </button>
+          </sc-for>
+        </div>
+        <div style="font-size: 13px; margin: 8px 18px 0">10 more below. Swipe a skill to rename it or merge it with another.</div>
+      </div>
+      <div style="font-size: 13px; margin: 0 18px">After you add them, Tutor offers a quick check of what you already know (about 8 questions, no marks).</div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1180,"height":820}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { off: {} }; }
+  renderVals() {
+    const rows = [
+      { id: 'a', title: 'Order of operations with fractions', detail: 'pp. 4 to 7', merged: true },
+      { id: 'b', title: 'Combining like terms', detail: 'Needs order of operations. pp. 8 to 11', merged: true },
+      { id: 'c', title: 'Distributing over brackets', detail: 'Needs like terms. pp. 14 to 16', merged: false },
+      { id: 'd', title: 'Distributing a negative number', detail: 'Needs distributing. pp. 17 to 19', merged: false },
+      { id: 'e', title: 'Variables on both sides', detail: 'Needs two-step equations. pp. 30 to 35', merged: false },
+      { id: 'f', title: 'Equations with fractions', detail: 'Needs distributing. pp. 50 to 55', merged: false }
+    ];
+    return {
+      skills: rows.map((r) => {
+        const on = !this.state.off[r.id];
+        return { ...r, on, off: !on, toggle: () => this.setState({ off: { ...this.state.off, [r.id]: on } }) };
+      })
+    };
+  }
+}
+</script>
+</body>
+</html>

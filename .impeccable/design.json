@@ -1,0 +1,39 @@
+{
+  "platform": "ios",
+  "source": "DESIGN.md",
+  "color": {
+    "ground": "systemGroupedBackground",
+    "group": "secondarySystemGroupedBackground",
+    "text": "label",
+    "textSupporting": "secondaryLabel",
+    "separator": "separator",
+    "tint": "indigo",
+    "subject": { "english": "pink", "math": "teal" },
+    "state": {
+      "correct": "green",
+      "attention": "orange",
+      "notStarted": "secondaryLabel",
+      "learning": "indigo",
+      "learned": "indigo",
+      "retained": "indigo-dark",
+      "needsReview": "orange"
+    },
+    "paper": { "light": "systemBackground", "dark": "#121214", "gridOpacity": 0.055, "ruleSpacingPt": 64 }
+  },
+  "type": {
+    "family": "SF Pro (system)",
+    "screenTitle": "largeTitle",
+    "verdict": "title",
+    "sectionHeader": "title3.semibold",
+    "row": "body",
+    "rowDetail": "subheadline",
+    "footer": "footnote",
+    "code": "body.monospaced"
+  },
+  "shape": { "groupRadiusPt": 22, "sidebarRadiusPt": 26, "sheetRadiusPt": 34, "controlHeightPt": [44, 50] },
+  "spacing": { "basePt": 8, "sectionGapPt": [22, 28], "headerToGroupPt": 8 },
+  "motion": {
+    "system": "default SwiftUI transitions",
+    "marginNotes": { "durationMs": 300, "staggerMs": 150, "offsetPt": 8, "easing": "cubic-bezier(0.16, 1, 0.3, 1)", "reduceMotion": "crossfade 200ms, all at once" }
+  }
+}

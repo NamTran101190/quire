@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>App name and icon</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;font-family:-apple-system,"SF Pro Text",system-ui,"Helvetica Neue",sans-serif;-webkit-font-smoothing:antialiased}
+a{color:#3634A3}a:hover{color:#26247A}
+.card{background:#FFFFFF;border-radius:22px;padding:28px;display:flex;flex-direction:column;gap:20px}
+.icon{border-radius:22.4%;overflow:hidden;flex-shrink:0}
+.icon.light{box-shadow:0 0 0 .5px rgba(0,0,0,.12)}
+.cap{font-size:13px;color:#6C6C70;margin-top:8px;text-align:center}
+.home{border-radius:16px;height:150px;background:linear-gradient(160deg,#2B3A67,#13172B);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px}
+.home span{font-size:12px;color:#FFFFFF;font-weight:500}
+</style>
+</helmet>
+<div style="width: 1600px; height: 860px; box-sizing: border-box; padding: 56px 64px; background: #F2F2F7; display: flex; flex-direction: column; gap: 32px; color: #000000">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<h1 style="margin: 0; font-size: 40px; font-weight: 700; letter-spacing: -0.5px">App name and icon</h1>
+<p style="margin: 0; font-size: 17px">Four options. Each icon is shown in light and dark, and at home-screen size (76 pt) with its label.</p>
+</div>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px">
+
+<div class="card">
+<div style="display: flex; align-items: baseline; gap: 12px">
+<h2 style="margin: 0; font-size: 34px; font-weight: 700">Margin</h2>
+<span style="font-size: 13px; font-weight: 600; color: #FFFFFF; background: #3634A3; border-radius: 10px; padding: 3px 9px">Recommended</span>
+</div>
+<p style="margin: 0; font-size: 15px; line-height: 1.4">The tutor writes its notes in your margin, the one idea the app owns.</p>
+<div style="display: flex; gap: 16px; justify-content: center">
+<div><div class="icon light" style="width: 120px; height: 120px"><svg viewBox="0 0 100 100" width="120" height="120" aria-hidden="true"><defs><linearGradient id="aL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7472F2"></stop><stop offset="1" stop-color="#3634A3"></stop></linearGradient></defs><rect width="100" height="100" fill="url(#aL)"></rect><rect x="21" y="19" width="58" height="66" rx="5" fill="#000000" opacity=".18"></rect><rect x="21" y="17" width="58" height="66" rx="5" fill="#FFFFFF"></rect><path d="M60 22 V78" stroke="#A5A3FF" stroke-width="1.2"></path><g fill="none" stroke="#3A3A3C" stroke-width="2.4" stroke-linecap="round"><path d="M28 35 q3 -2.5 6 0 t6 0 t6 0 t6 0"></path><path d="M28 47 q3 -2.5 6 0 t6 0 t6 0"></path><path d="M28 59 q3 -2.5 6 0 t6 0 t6 0 t4 0"></path></g><path d="M64.5 46 l3 3.2 l5.5 -7.5" fill="none" stroke="#3634A3" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></div><div class="cap">Light</div></div>
+<div><div class="icon" style="width: 120px; height: 120px"><svg viewBox="0 0 100 100" width="120" height="120" aria-hidden="true"><defs><linearGradient id="aD" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3A3A3C"></stop><stop offset="1" stop-color="#000000"></stop></linearGradient></defs><rect width="100" height="100" fill="url(#aD)"></rect><rect x="21" y="17" width="58" height="66" rx="5" fill="#1C1C1E"></rect><path d="M60 22 V78" stroke="#5E5CE6" stroke-width="1.2" opacity=".8"></path><g fill="none" stroke="#E5E5EA" stroke-width="2.4" stroke-linecap="round"><path d="M28 35 q3 -2.5 6 0 t6 0 t6 0 t6 0"></path><path d="M28 47 q3 -2.5 6 0 t6 0 t6 0"></path><path d="M28 59 q3 -2.5 6 0 t6 0 t6 0 t4 0"></path></g><path d="M64.5 46 l3 3.2 l5.5 -7.5" fill="none" stroke="#A5A3FF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></div><div class="cap">Dark</div></div>
+</div>
+<div class="home"><div class="icon" style="width: 76px; height: 76px"><svg viewBox="0 0 100 100" width="76" height="76" aria-hidden="true"><defs><linearGradient id="aH" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7472F2"></stop><stop offset="1" stop-color="#3634A3"></stop></linearGradient></defs><rect width="100" height="100" fill="url(#aH)"></rect><rect x="21" y="19" width="58" height="66" rx="5" fill="#000000" opacity=".18"></rect><rect x="21" y="17" width="58" height="66" rx="5" fill="#FFFFFF"></rect><path d="M60 22 V78" stroke="#A5A3FF" stroke-width="1.2"></path><g fill="none" stroke="#3A3A3C" stroke-width="2.4" stroke-linecap="round"><path d="M28 35 q3 -2.5 6 0 t6 0 t6 0 t6 0"></path><path d="M28 47 q3 -2.5 6 0 t6 0 t6 0"></path><path d="M28 59 q3 -2.5 6 0 t6 0 t6 0 t4 0"></path></g><path d="M64.5 46 l3 3.2 l5.5 -7.5" fill="none" stroke="#3634A3" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></div><span>Margin</span></div>
+<p style="margin: 0; font-size: 15px; line-height: 1.4">A sheet on indigo: your lines on the left, a margin rule, and the tutor's tick beside them.</p>
+</div>
+
+<div class="card">
+<h2 style="margin: 0; font-size: 34px; font-weight: 700">Margin, full page</h2>
+<p style="margin: 0; font-size: 15px; line-height: 1.4">Same name. The icon is the paper itself, closer to how a session looks.</p>
+<div style="display: flex; gap: 16px; justify-content: center">
+<div><div class="icon light" style="width: 120px; height: 120px"><svg viewBox="0 0 100 100" width="120" height="120" aria-hidden="true"><defs><linearGradient id="bL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"></stop><stop offset="1" stop-color="#ECECF2"></stop></linearGradient></defs><rect width="100" height="100" fill="url(#bL)"></rect><path d="M0 38 H100 M0 52 H100 M0 66 H100" stroke="#DCDCE2" stroke-width=".6"></path><path d="M66 0 V100" stroke="#5E5CE6" stroke-width="1.4"></path><g fill="none" stroke="#3A3A3C" stroke-width="3" stroke-linecap="round"><path d="M16 36 q3.5 -3 7 0 t7 0 t7 0 t7 0 t7 0"></path><path d="M16 50 q3.5 -3 7 0 t7 0 t7 0 t7 0"></path><path d="M16 64 q3.5 -3 7 0 t7 0 t7 0 t7 0 t6 0"></path></g><path d="M72 51 l4 4.2 l8 -10.5" fill="none" stroke="#3634A3" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></div><div class="cap">Light</div></div>
+<div><div class="icon" style="width: 120px; height: 120px"><svg viewBox="0 0 100 100" width="120" height="120" aria-hidden="true"><defs><linearGradient id="bD" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1C1C1E"></stop><stop offset="1" stop-color="#000000"></stop></linearGradient></defs><rect width="100" height="100" fill="url(#bD)"></rect><path d="M0 38 H100 M0 52 H100 M0 66 H100" stroke="#FFFFFF" stroke-opacity=".08" stroke-width=".6"></path><path d="M66 0 V100" stroke="#7D7AFF" stroke-width="1.4"></path><g fill="none" stroke="#E5E5EA" stroke-width="3" stroke-linecap="round"><path d="M16 36 q3.5 -3 7 0 t7 0 t7 0 t7 0 t7 0"></path><path d="M16 50 q3.5 -3 7 0 t7 0 t7 0 t7 0"></path><path d="M16 64 q3.5 -3 7 0 t7 0 t7 0 t7 0 t6 0"></path></g><path d="M72 51 l4 4.2 l8 -10.5" fill="none" stroke="#A5A3FF" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></div><div class="cap">Dark</div></div>
+</div>
+<div class="home"><div class="icon" style="width: 76px; height: 76px"><svg viewBox="0 0 100 100" width="76" height="76" aria-hidden="true"><defs><linearGradient id="bH" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"></stop><stop offset="1" stop-color="#ECECF2"></stop></linearGradient></defs><rect width="100" height="100" fill="url(#bH)"></rect><path d="M0 38 H100 M0 52 H100 M0 66 H100" stroke="#DCDCE2" stroke-width=".6"></path><path d="M66 0 V100" stroke="#5E5CE6" stroke-width="1.4"></path><g fill="none" stroke="#3A3A3C" stroke-width="3" stroke-linecap="round"><path d="M16 36 q3.5 -3 7 0 t7 0 t7 0 t7 0 t7 0"></path><path d="M16 50 q3.5 -3 7 0 t7 0 t7 0 t7 0"></path><path d="M16 64 q3.5 -3 7 0 t7 0 t7 0 t7 0 t6 0"></path></g><path d="M72 51 l4 4.2 l8 -10.5" fill="none" stroke="#3634A3" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></div><span>Margin</span></div>
+<p style="margin: 0; font-size: 15px; line-height: 1.4">Ruled paper split by an indigo margin line, with the tick in the margin. Quieter; less colour in the dock.</p>
+</div>
+
+<div class="card">
+<h2 style="margin: 0; font-size: 34px; font-weight: 700">Inkling</h2>
+<p style="margin: 0; font-size: 15px; line-height: 1.4">Ink, plus the first sign of understanding. Warmer and a little playful.</p>
+<div style="display: flex; gap: 16px; justify-content: center">
+<div><div class="icon light" style="width: 120px; height: 120px"><svg viewBox="0 0 100 100" width="120" height="120" aria-hidden="true"><defs><linearGradient id="cL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"></stop><stop offset="1" stop-color="#E9E8FF"></stop></linearGradient></defs><rect width="100" height="100" fill="url(#cL)"></rect><path d="M34 58 C40 54 45 49 49 43 C47.5 53 46 62 45 69 C44 77 50 78 57 71" fill="none" stroke="#3634A3" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"></path><path d="M51 17 C51 17 44.5 26 44.5 30 A6.5 6.5 0 0 0 57.5 30 C57.5 26 51 17 51 17 Z" fill="#5E5CE6"></path></svg></div><div class="cap">Light</div></div>
+<div><div class="icon" style="width: 120px; height: 120px"><svg viewBox="0 0 100 100" width="120" height="120" aria-hidden="true"><defs><linearGradient id="cD" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1C1C1E"></stop><stop offset="1" stop-color="#000000"></stop></linearGradient></defs><rect width="100" height="100" fill="url(#cD)"></rect><path d="M34 58 C40 54 45 49 49 43 C47.5 53 46 62 45 69 C44 77 50 78 57 71" fill="none" stroke="#A5A3FF" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"></path><path d="M51 17 C51 17 44.5 26 44.5 30 A6.5 6.5 0 0 0 57.5 30 C57.5 26 51 17 51 17 Z" fill="#7D7AFF"></path></svg></div><div class="cap">Dark</div></div>
+</div>
+<div class="home"><div class="icon" style="width: 76px; height: 76px"><svg viewBox="0 0 100 100" width="76" height="76" aria-hidden="true"><defs><linearGradient id="cH" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"></stop><stop offset="1" stop-color="#E9E8FF"></stop></linearGradient></defs><rect width="100" height="100" fill="url(#cH)"></rect><path d="M34 58 C40 54 45 49 49 43 C47.5 53 46 62 45 69 C44 77 50 78 57 71" fill="none" stroke="#3634A3" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"></path><path d="M51 17 C51 17 44.5 26 44.5 30 A6.5 6.5 0 0 0 57.5 30 C57.5 26 51 17 51 17 Z" fill="#5E5CE6"></path></svg></div><span>Inkling</span></div>
+<p style="margin: 0; font-size: 15px; line-height: 1.4">A handwritten i whose dot is a drop of ink.</p>
+</div>
+
+<div class="card">
+<h2 style="margin: 0; font-size: 34px; font-weight: 700">Workings</h2>
+<p style="margin: 0; font-size: 15px; line-height: 1.4">As in "show your workings". Strong for math, weaker for English.</p>
+<div style="display: flex; gap: 16px; justify-content: center">
+<div><div class="icon light" style="width: 120px; height: 120px"><svg viewBox="0 0 100 100" width="120" height="120" aria-hidden="true"><rect width="100" height="100" fill="#FFFFFF"></rect><path d="M10 0V100M20 0V100M30 0V100M40 0V100M50 0V100M60 0V100M70 0V100M80 0V100M90 0V100M0 10H100M0 20H100M0 30H100M0 40H100M0 50H100M0 60H100M0 70H100M0 80H100M0 90H100" stroke="#E5E5EA" stroke-width=".5"></path><g fill="none" stroke="#3A3A3C" stroke-width="2.6" stroke-linecap="round"><path d="M20 32 h9 M34 32 q3 -3 6 0 M45 32 h5 M55 32 q3 -3 6 0 t6 0 M72 32 h8"></path><path d="M20 48 h7 M32 48 q3 -3 6 0 M43 48 h5 M53 48 h8 M66 48 q3 -3 6 0"></path><path d="M20 64 q3 -3 6 0 M31 64 h5 M41 64 h8"></path></g><path d="M18 70 H52 M18 74 H52" stroke="#5E5CE6" stroke-width="1.8" stroke-linecap="round"></path></svg></div><div class="cap">Light</div></div>
+<div><div class="icon" style="width: 120px; height: 120px"><svg viewBox="0 0 100 100" width="120" height="120" aria-hidden="true"><rect width="100" height="100" fill="#1C1C1E"></rect><path d="M10 0V100M20 0V100M30 0V100M40 0V100M50 0V100M60 0V100M70 0V100M80 0V100M90 0V100M0 10H100M0 20H100M0 30H100M0 40H100M0 50H100M0 60H100M0 70H100M0 80H100M0 90H100" stroke="#FFFFFF" stroke-opacity=".07" stroke-width=".5"></path><g fill="none" stroke="#E5E5EA" stroke-width="2.6" stroke-linecap="round"><path d="M20 32 h9 M34 32 q3 -3 6 0 M45 32 h5 M55 32 q3 -3 6 0 t6 0 M72 32 h8"></path><path d="M20 48 h7 M32 48 q3 -3 6 0 M43 48 h5 M53 48 h8 M66 48 q3 -3 6 0"></path><path d="M20 64 q3 -3 6 0 M31 64 h5 M41 64 h8"></path></g><path d="M18 70 H52 M18 74 H52" stroke="#A5A3FF" stroke-width="1.8" stroke-linecap="round"></path></svg></div><div class="cap">Dark</div></div>
+</div>
+<div class="home"><div class="icon" style="width: 76px; height: 76px"><svg viewBox="0 0 100 100" width="76" height="76" aria-hidden="true"><rect width="100" height="100" fill="#FFFFFF"></rect><path d="M10 0V100M20 0V100M30 0V100M40 0V100M50 0V100M60 0V100M70 0V100M80 0V100M90 0V100M0 10H100M0 20H100M0 30H100M0 40H100M0 50H100M0 60H100M0 70H100M0 80H100M0 90H100" stroke="#E5E5EA" stroke-width=".5"></path><g fill="none" stroke="#3A3A3C" stroke-width="2.6" stroke-linecap="round"><path d="M20 32 h9 M34 32 q3 -3 6 0 M45 32 h5 M55 32 q3 -3 6 0 t6 0 M72 32 h8"></path><path d="M20 48 h7 M32 48 q3 -3 6 0 M43 48 h5 M53 48 h8 M66 48 q3 -3 6 0"></path><path d="M20 64 q3 -3 6 0 M31 64 h5 M41 64 h8"></path></g><path d="M18 70 H52 M18 74 H52" stroke="#5E5CE6" stroke-width="1.8" stroke-linecap="round"></path></svg></div><span>Workings</span></div>
+<p style="margin: 0; font-size: 15px; line-height: 1.4">Grid paper with lines of working and the answer underlined twice.</p>
+</div>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1600,"height":860}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Feedback, math</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:-apple-system,"SF Pro Text",system-ui,"Helvetica Neue",sans-serif;-webkit-font-smoothing:antialiased;color:#000}
+a{text-decoration:none}
+.glass{background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);border:.5px solid rgba(255,255,255,.9);box-shadow:0 10px 30px rgba(0,0,0,.10)}
+.circle{width:44px;height:44px;border-radius:22px;display:flex;align-items:center;justify-content:center;border:none;font-family:inherit;color:#000;background:transparent}
+.ink{position:absolute;left:48px;font-family:Caveat,cursive;font-size:46px;font-weight:500;color:#1C1C1E;line-height:46px;white-space:nowrap}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 6px}
+.frac span:first-child{border-bottom:2px solid #000;padding:0 6px 3px}
+.frac span:last-child{padding-top:3px}
+.note{position:absolute;left:556px;width:250px;display:flex;align-items:flex-start;gap:8px;font-size:15px;line-height:1.3;transition:opacity .3s cubic-bezier(.16,1,.3,1),transform .3s cubic-bezier(.16,1,.3,1)}
+.note svg{flex-shrink:0;margin-top:1px}
+.read{color:#3634A3}
+.group{background:#FFFFFF;border-radius:20px;overflow:hidden}
+.hrow{display:flex;align-items:center;min-height:50px;padding:0 16px;position:relative;font-size:17px;color:#3634A3;background:#fff;border:none;width:100%;text-align:left;font-family:inherit;cursor:pointer}
+.btn{min-height:50px;border-radius:25px;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:600;border:none;font-family:inherit;flex:1}
+@media (prefers-reduced-motion: reduce){.note{transition:opacity .2s linear;transform:none !important}}
+</style>
+</helmet>
+<div style="width: 1180px; height: 820px; position: relative; overflow: hidden; background: #F2F2F7">
+
+  <section aria-label="Your answer with the tutor's notes" style="position: absolute; left: 0; top: 0; bottom: 0; width: 820px; background-color: #FFFFFF; background-image: linear-gradient(rgba(0,0,0,.055) 1px, transparent 1px), linear-gradient(90deg, rgba(0,0,0,.055) 1px, transparent 1px); background-size: 28px 28px">
+    <div style="position: absolute; left: 16px; right: 16px; top: 14px; display: flex; align-items: center; gap: 12px; z-index: 2">
+      <a href="V2Today.dc.html" class="glass circle" aria-label="End session"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></a>
+      <div style="flex-grow: 1; display: flex; justify-content: center">
+        <div class="glass" style="height: 44px; border-radius: 22px; padding: 0 18px; display: flex; align-items: center; gap: 10px">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#30B0C7" stroke-width="2.4" aria-hidden="true"><path d="M3 13h3l3 7 5-16h7"/></svg>
+          <span style="font-size: 15px; font-weight: 600">Math</span><span style="font-size: 15px">4 of 9</span>
+        </div>
+      </div>
+      <div class="glass" style="height: 44px; border-radius: 22px; display: flex; align-items: center; padding: 0 2px">
+        <button type="button" class="circle" aria-label="Undo"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+        <button type="button" class="circle" aria-label="Clear page"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>
+        <button type="button" class="circle" aria-label="Hide side panel" aria-pressed="true" style="color: #5856D6"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M15 5v14"/></svg></button>
+      </div>
+    </div>
+
+    <div style="position: absolute; left: 48px; right: 290px; top: 84px; display: flex; flex-direction: column; gap: 12px">
+      <h1 style="margin: 0; font-size: 20px; font-weight: 600">Solve for x. Show each step on its own line.</h1>
+      <div style="font-size: 30px; display: flex; align-items: center" role="math" aria-label="x plus 3 over 4 equals 2x minus 1 over 3">
+        <span class="frac"><span>x + 3</span><span>4</span></span><span style="margin: 0 10px">=</span><span class="frac"><span>2x − 1</span><span>3</span></span>
+      </div>
+    </div>
+
+    <div class="ink" style="top: 230px">3(x + 3) = 4(2x − 1)</div>
+    <div class="ink" style="top: 302px; text-decoration: underline wavy #FF9500; text-decoration-thickness: 2px; text-underline-offset: 9px">3x + 9 = 8x − 1</div>
+    <div class="ink" style="top: 374px">10 = 5x</div>
+    <div class="ink" style="top: 446px">x = <span style="border-bottom: 2.5px dotted #5856D6">{{ lastChar }}</span></div>
+
+    <div aria-hidden="true" style="position: absolute; top: 222px; bottom: 110px; left: 540px; border-left: 1.5px solid rgba(88,86,214,.35)"></div>
+
+    <div class="note" style="{{ n1 }} top: 232px">
+      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#34C759"/><path d="M7.5 12.5l3 3 6-6.5" fill="none" stroke="#fff" stroke-width="2.4"/></svg>
+      <span class="read">Read: 3(x+3) = 4(2x−1)</span></div>
+    <div class="note" style="{{ n2 }} top: 296px">
+      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#FF9500"/><path d="M12 6.5v7M12 17v.1" stroke="#fff" stroke-width="2.6" fill="none"/></svg>
+      <span><span class="read">Read: 3x + 9 = 8x − 1</span><br><b>First slip.</b> Check 4 × (−1).</span></div>
+    <div class="note" style="{{ n3 }} top: 376px">
+      <span style="width: 18px; flex-shrink: 0"></span>
+      <span><span class="read">Read: 10 = 5x</span><br>Follows from line 2.</span></div>
+    <div class="note" style="{{ n4 }} top: 440px">
+      <sc-if value="{{ unconfirmed }}" hint-placeholder-val="{{ true }}">
+        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="#5856D6" stroke-width="2" stroke-dasharray="3 3"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.5M12 16.5v.1" stroke="#5856D6" stroke-width="2" fill="none"/></svg>
+        <span style="display: flex; flex-direction: column; gap: 6px"><span class="read">Read: x = 2, or is it z?</span>
+          <span style="display: flex; gap: 8px">
+            <button type="button" onClick="{{ pick2 }}" aria-label="It is 2" style="height: 44px; min-width: 56px; border-radius: 22px; border: none; background: rgba(88,86,214,.14); color: #3634A3; font: inherit; font-size: 17px; font-weight: 600">2</button>
+            <button type="button" onClick="{{ pickZ }}" aria-label="It is z" style="height: 44px; min-width: 56px; border-radius: 22px; border: none; background: rgba(88,86,214,.14); color: #3634A3; font: inherit; font-size: 17px; font-weight: 600">z</button>
+          </span></span>
+      </sc-if>
+      <sc-if value="{{ confirmed }}" hint-placeholder-val="{{ false }}">
+        <span style="width: 18px; flex-shrink: 0"></span>
+        <span><span class="read">Read: x = {{ lastChar }}</span><br>Follows from line 2.</span>
+      </sc-if>
+    </div>
+  </section>
+
+  <aside aria-label="Feedback" aria-live="polite" style="position: absolute; left: 820px; top: 0; bottom: 0; right: 0; border-left: .5px solid rgba(60,60,67,.29); padding: 24px 18px 18px; box-sizing: border-box; display: flex; flex-direction: column; gap: 18px">
+    <sc-if value="{{ reading }}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; gap: 10px; padding: 0 4px">
+        <h2 style="margin: 0; font-size: 22px; font-weight: 700">Reading your work</h2>
+        <div style="font-size: 17px">Notes appear in the margin line by line.</div>
+      </div>
+    </sc-if>
+    <sc-if value="{{ asking }}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; gap: 10px; padding: 0 4px">
+        <h2 style="margin: 0; font-size: 22px; font-weight: 700">One reading to confirm</h2>
+        <div style="font-size: 17px; line-height: 1.4">Is the last line x = 2 or x = z? Pick on the paper. Nothing is graded until you confirm.</div>
+      </div>
+    </sc-if>
+    <sc-if value="{{ verdict }}" hint-placeholder-val="{{ true }}">
+      <div style="display: flex; flex-direction: column; gap: 18px; flex-grow: 1">
+        <div style="display: flex; flex-direction: column; gap: 6px; padding: 0 4px">
+          <svg width="34" height="34" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#FF9500"/><path d="M12 6.5v7M12 17v.1" stroke="#fff" stroke-width="2.4" fill="none"/></svg>
+          <h2 style="margin: 0; font-size: 28px; font-weight: 700">One slip</h2>
+          <div style="font-size: 15px">Right method, partial credit.</div>
+        </div>
+        <div class="group" style="padding: 14px 16px; font-size: 17px; line-height: 1.4">Line 1 is right. On line 2, look again at how 4 multiplies −1. Fix that line on the page and the rest follows.</div>
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <div class="group">
+            <sc-if value="{{ showStep }}" hint-placeholder-val="{{ false }}">
+              <div style="padding: 12px 16px"><div style="font-size: 13px; color: rgba(60,60,67,.6)">Next step</div><div style="font-size: 20px">3x + 9 = 8x − 4</div></div>
+            </sc-if>
+            <sc-if value="{{ canStep }}" hint-placeholder-val="{{ true }}"><button type="button" class="hrow" onClick="{{ askStep }}">Show Next Step</button></sc-if>
+            <sc-if value="{{ showAll }}" hint-placeholder-val="{{ false }}">
+              <div style="padding: 12px 16px; display: flex; flex-direction: column; gap: 4px; font-size: 17px; border-top: .5px solid rgba(60,60,67,.29)"><div style="font-size: 13px; color: rgba(60,60,67,.6)">Worked solution</div><div>3(x + 3) = 4(2x − 1)</div><div>3x + 9 = 8x − 4</div><div>13 = 5x</div><div style="font-weight: 600">x = 13/5</div></div>
+            </sc-if>
+            <sc-if value="{{ canAll }}" hint-placeholder-val="{{ true }}"><button type="button" class="hrow" onClick="{{ askAll }}" style="border-top: .5px solid rgba(60,60,67,.29)">Show Worked Solution</button></sc-if>
+          </div>
+          <div style="font-size: 13px; margin: 0 16px">Help counts a little less toward learned.</div>
+        </div>
+        <div style="flex-grow: 1"></div>
+        <div style="display: flex; gap: 10px">
+          <a href="V2Practice.dc.html" class="btn" style="background: rgba(88,86,214,.14); color: #3634A3">Fix on Page</a>
+          <a href="V2FeedbackEnglishDark.dc.html" class="btn" style="background: #5856D6; color: #FFFFFF">Next</a>
+        </div>
+      </div>
+    </sc-if>
+    <button type="button" style="min-height: 44px; border: none; background: none; color: #3634A3; font: inherit; font-size: 15px">That's Not What I Wrote</button>
+  </aside>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1180,"height":820}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { shown: 4, char: null, help: 0 }; }
+  componentDidMount() {
+    const reduce = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) return;
+    this.setState({ shown: 0 });
+    let n = 0;
+    this.timer = setInterval(() => { n += 1; this.setState({ shown: n }); if (n >= 4) clearInterval(this.timer); }, 150);
+  }
+  componentWillUnmount() { clearInterval(this.timer); }
+  renderVals() {
+    const s = this.state;
+    const vis = (i) => (s.shown >= i ? 'opacity: 1; transform: none;' : 'opacity: 0; transform: translateX(-8px);');
+    const done = s.shown >= 4;
+    const confirmed = s.char !== null;
+    return {
+      n1: vis(1), n2: vis(2), n3: vis(3), n4: vis(4),
+      lastChar: s.char || '2',
+      unconfirmed: !confirmed, confirmed,
+      reading: !done, asking: done && !confirmed, verdict: done && confirmed,
+      pick2: () => this.setState({ char: '2' }), pickZ: () => this.setState({ char: 'z' }),
+      showStep: s.help >= 1, canStep: s.help < 1, showAll: s.help >= 2, canAll: s.help < 2,
+      askStep: () => this.setState({ help: 1 }), askAll: () => this.setState({ help: 2 })
+    };
+  }
+}
+</script>
+</body>
+</html>

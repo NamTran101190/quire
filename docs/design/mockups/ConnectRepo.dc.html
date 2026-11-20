@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Library: link a repo</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:#15171C}
+a{color:#2456D6;text-decoration:none}a:hover{color:#1A3FA3}
+input:focus{outline:2px solid #2456D6;outline-offset:1px}
+</style>
+</helmet>
+<div style="width: 1180px; height: 820px; position: relative; background: #8A8F99; overflow: hidden; font-family: Inter, system-ui, sans-serif; color: #15171C; display: flex; align-items: center; justify-content: center">
+
+  <div role="dialog" aria-labelledby="dlg-title" style="width: 620px; background: #FFFFFF; border-radius: 22px; display: flex; flex-direction: column; overflow: hidden">
+    <div style="height: 60px; display: flex; align-items: center; padding: 0 16px; border-bottom: 1px solid #E3E5EA">
+      <a href="LinkedRepo.dc.html" style="min-width: 72px; height: 44px; display: flex; align-items: center; font-size: 16px">Cancel</a>
+      <h1 id="dlg-title" style="flex-grow: 1; margin: 0; text-align: center; font-size: 17px; font-weight: 600">Link a GitHub repo</h1>
+      <div style="min-width: 72px"></div>
+    </div>
+
+    <div style="padding: 24px 28px; display: flex; flex-direction: column; gap: 20px">
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <label for="repo" style="font-size: 14px; font-weight: 600">Repository</label>
+        <input id="repo" type="text" value="you/study-notes" style="height: 46px; border-radius: 12px; border: 1px solid #D5D9E0; padding: 0 14px; font-family: 'JetBrains Mono', monospace; font-size: 15px; color: #15171C">
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <label for="token" style="font-size: 14px; font-weight: 600">Access token</label>
+        <input id="token" type="password" value="github_pat_xxxxxxxxxxxxxxxx" style="height: 46px; border-radius: 12px; border: 1px solid #D5D9E0; padding: 0 14px; font-size: 15px; color: #15171C">
+        <details style="font-size: 13px; color: #4A505C">
+          <summary style="cursor: pointer; color: #2456D6; min-height: 32px; display: flex; align-items: center">How to make a read-only token</summary>
+          <ol style="margin: 6px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; line-height: 1.45">
+            <li>On github.com: Settings, Developer settings, Fine-grained tokens, Generate new token.</li>
+            <li>Repository access: only select this repo.</li>
+            <li>Permissions: Contents, read-only. Nothing else.</li>
+            <li>Expiry: up to a year. The app will tell you when it stops working.</li>
+          </ol>
+        </details>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <div style="font-size: 14px; font-weight: 600">Which folders hold which subject</div>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+          <div style="display: flex; flex-direction: column; gap: 4px">
+            <label for="f-en" style="font-size: 13px; color: #4A505C">English</label>
+            <input id="f-en" type="text" value="english/" style="height: 44px; border-radius: 12px; border: 1px solid #D5D9E0; padding: 0 14px; font-family: 'JetBrains Mono', monospace; font-size: 14px; color: #15171C">
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 4px">
+            <label for="f-math" style="font-size: 13px; color: #4A505C">Math</label>
+            <input id="f-math" type="text" value="math/" style="height: 44px; border-radius: 12px; border: 1px solid #D5D9E0; padding: 0 14px; font-family: 'JetBrains Mono', monospace; font-size: 14px; color: #15171C">
+          </div>
+        </div>
+        <div style="font-size: 13px; color: #4A505C">Reads PDF, Markdown, text and photos (HEIC is converted). Images a Markdown file links to are read with it.</div>
+      </div>
+
+      <div style="display: flex; gap: 10px; align-items: flex-start; background: #F4F5F7; border-radius: 12px; padding: 12px 14px">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4A505C" stroke-width="2" aria-hidden="true" style="flex-shrink: 0; margin-top: 1px"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+        <div style="font-size: 13px; color: #4A505C; line-height: 1.45">The token stays in this iPad's keychain and is only sent to api.github.com. File contents go to Claude to be read, the same as files you add by hand.</div>
+      </div>
+    </div>
+
+    <div style="padding: 0 28px 24px; display: flex; flex-direction: column; gap: 8px">
+      <sc-if value="{{ checked }}" hint-placeholder-val="{{ false }}">
+        <div role="status" style="font-size: 13px; color: #0F766E; display: flex; align-items: center; gap: 6px">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>Connected. Found 23 files to read, about $2 in model calls.</div>
+      </sc-if>
+      <div style="display: flex; gap: 10px">
+        <button type="button" onClick="{{ check }}" style="flex: 1; height: 50px; border-radius: 14px; border: 1px solid #D5D9E0; background: #FFFFFF; font: inherit; font-size: 16px; color: #15171C">Test connection</button>
+        <a href="LinkedRepo.dc.html" style="flex: 1; height: 50px; border-radius: 14px; background: #2456D6; color: #FFFFFF; font-size: 16px; font-weight: 600; display: flex; align-items: center; justify-content: center">Link and sync</a>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1180,"height":820}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { checked: false }; }
+  renderVals() {
+    return { checked: this.state.checked, check: () => this.setState({ checked: true }) };
+  }
+}
+</script>
+</body>
+</html>

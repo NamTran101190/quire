@@ -1,0 +1,10 @@
+.DS_Store
+*.xcodeproj/
+xcuserdata/
+.build/
+.swiftpm/
+DerivedData/
+.claude/skills/
+
+# Local test material, not ours to share
+staging/

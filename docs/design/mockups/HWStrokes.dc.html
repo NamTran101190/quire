@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Stroke practice</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:-apple-system,"SF Pro Text",system-ui,"Helvetica Neue",sans-serif;-webkit-font-smoothing:antialiased;color:#000}
+a{text-decoration:none}
+.glass{background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);border:.5px solid rgba(255,255,255,.9);box-shadow:0 10px 30px rgba(0,0,0,.10)}
+.circle{width:44px;height:44px;border-radius:22px;display:flex;align-items:center;justify-content:center;border:none;font-family:inherit;color:#000;background:transparent}
+.group{background:#FFFFFF;border-radius:20px;overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;min-height:50px;padding:6px 14px;position:relative;font-size:16px}
+.row+.row::before{content:"";position:absolute;top:0;left:14px;right:0;height:.5px;background:rgba(60,60,67,.29)}
+.strip{position:relative;height:160px;border:1px solid rgba(60,60,67,.18);border-radius:18px;overflow:hidden;background:#fff}
+.lbox{width:110px;height:160px;position:relative;border-right:1px dashed rgba(60,60,67,.18)}
+.lbox span{position:absolute;left:0;right:0;top:44px;text-align:center;font-family:Caveat,cursive;font-size:92px;line-height:80px;color:#1C1C1E}
+</style>
+</helmet>
+<div style="width: 1180px; height: 820px; position: relative; overflow: hidden; background: #F2F2F7">
+  <div style="position: absolute; left: 16px; right: 16px; top: 14px; display: flex; align-items: center; gap: 12px; z-index: 2">
+    <a href="HWHome.dc.html" class="glass circle" aria-label="End stroke practice"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></a>
+    <div style="flex-grow: 1; display: flex; justify-content: center">
+      <div class="glass" style="height: 44px; border-radius: 22px; padding: 0 18px; display: flex; align-items: center; gap: 10px">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5856D6" stroke-width="2" aria-hidden="true"><path d="M16 6c-3-2-9-1-9 6s6 8 9 6"/></svg>
+        <span style="font-size: 15px; font-weight: 600">Stroke practice</span><span style="font-size: 15px">2:10 left</span>
+      </div>
+    </div>
+    <div class="glass" style="height: 44px; border-radius: 22px; display: flex; align-items: center; padding: 0 2px">
+      <button type="button" class="circle" aria-label="Undo"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+    </div>
+    <button type="button" onClick="{{ finish }}" style="height: 44px; border-radius: 22px; border: none; padding: 0 20px; font: inherit; font-size: 17px; font-weight: 600; background: #5856D6; color: #fff">Done</button>
+  </div>
+
+  <aside aria-label="Strokes" style="position: absolute; left: 24px; top: 84px; width: 300px; display: flex; flex-direction: column; gap: 8px">
+    <div class="group" role="list">
+      <div class="row" role="listitem"><svg width="34" height="28" viewBox="0 0 34 28" aria-hidden="true"><path d="M10 4 L8 24 M18 4 L16 24 M26 4 L24 24" stroke="#1C1C1E" stroke-width="2.4" stroke-linecap="round"/></svg><span style="flex-grow: 1">Downstrokes</span><svg width="18" height="18" viewBox="0 0 24 24" aria-label="Done"><circle cx="12" cy="12" r="10" fill="#5856D6"/><path d="M7.5 12.5l3 3 6-6.5" fill="none" stroke="#fff" stroke-width="2.4"/></svg></div>
+      <div class="row" role="listitem" aria-current="step" style="background: rgba(88,86,214,.1)"><svg width="34" height="28" viewBox="0 0 34 28" aria-hidden="true"><path d="M22 7 C 16 2, 8 6, 8 14 C 8 22, 16 26, 22 21" fill="none" stroke="#1C1C1E" stroke-width="2.4" stroke-linecap="round"/></svg><span style="flex-grow: 1; font-weight: 600">c-curves</span><span style="font-size: 13px; color: #3634A3; font-weight: 600">Now</span></div>
+      <div class="row" role="listitem"><svg width="34" height="28" viewBox="0 0 34 28" aria-hidden="true"><path d="M6 24 V14 C 6 4, 18 4, 18 14 V24 M18 14 C 18 4, 30 4, 30 14 V24" fill="none" stroke="#1C1C1E" stroke-width="2.4" stroke-linecap="round"/></svg><span style="flex-grow: 1">Arches</span></div>
+      <div class="row" role="listitem"><svg width="34" height="28" viewBox="0 0 34 28" aria-hidden="true"><path d="M6 4 V14 C 6 24, 18 24, 18 14 V4 M18 14 C 18 24, 30 24, 30 14 V4" fill="none" stroke="#1C1C1E" stroke-width="2.4" stroke-linecap="round"/></svg><span style="flex-grow: 1">Under-curves</span></div>
+      <div class="row" role="listitem"><svg width="34" height="28" viewBox="0 0 34 28" aria-hidden="true"><path d="M4 6 L11 22 L18 6 L25 22 L32 6" fill="none" stroke="#1C1C1E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span style="flex-grow: 1">Diagonals</span></div>
+      <div class="row" role="listitem"><svg width="34" height="28" viewBox="0 0 34 28" aria-hidden="true"><ellipse cx="11" cy="14" rx="6" ry="9" fill="none" stroke="#1C1C1E" stroke-width="2.4"/><ellipse cx="25" cy="14" rx="6" ry="9" fill="none" stroke="#1C1C1E" stroke-width="2.4"/></svg><span style="flex-grow: 1">Ovals</span></div>
+    </div>
+    <div style="font-size: 13px; margin: 2px 14px; line-height: 1.4">Optional. About 20 seconds per stroke, then straight into the letters that use it. It settles size and slant; it doesn't count toward letter progress.</div>
+  </aside>
+
+  <main style="position: absolute; left: 352px; right: 32px; top: 84px; display: flex; flex-direction: column; gap: 14px">
+    <div>
+      <h1 style="margin: 0; font-size: 22px; font-weight: 700">c-curves, anticlockwise</h1>
+      <div style="font-size: 17px; margin-top: 4px">Start at the top right. Every curve the same size, sitting on the baseline and touching the blue line.</div>
+    </div>
+    <div class="strip" aria-label="Your c-curves">
+      <svg width="796" height="160" viewBox="0 0 796 160" aria-hidden="true" style="position: absolute; inset: 0">
+        <line x1="0" y1="30" x2="796" y2="30" stroke="rgba(60,60,67,.22)" stroke-dasharray="6 6"/>
+        <line x1="0" y1="72" x2="796" y2="72" stroke="rgba(88,86,214,.5)" stroke-dasharray="6 6"/>
+        <line x1="0" y1="130" x2="796" y2="130" stroke="rgba(60,60,67,.6)" stroke-width="1.5"/>
+        <g stroke="rgba(88,86,214,.14)" stroke-width="1.2"><line x1="40" y1="150" x2="58" y2="10"/><line x1="200" y1="150" x2="218" y2="10"/><line x1="360" y1="150" x2="378" y2="10"/><line x1="520" y1="150" x2="538" y2="10"/><line x1="680" y1="150" x2="698" y2="10"/></g>
+        <path d="M72 80 C 60 66, 34 70, 34 101 C 34 128, 60 134, 72 120" fill="none" stroke="rgba(60,60,67,.35)" stroke-width="5" stroke-dasharray="2 8" stroke-linecap="round"/>
+      </svg>
+      <sc-for list="{{ curves }}" as="c" hint-placeholder-count="7">
+        <svg width="796" height="160" viewBox="0 0 796 160" aria-hidden="true" style="position: absolute; inset: 0">
+          <path d="{{ c.d }}" fill="none" stroke="#1C1C1E" stroke-width="5" stroke-linecap="round"/>
+          <ellipse cx="{{ c.cx }}" cy="{{ c.cy }}" rx="34" ry="44" fill="none" stroke="#FF9500" stroke-width="2.5" style="{{ c.mark }}"/>
+        </svg>
+      </sc-for>
+    </div>
+    <div style="display: flex; justify-content: space-between; font-size: 13px; color: rgba(60,60,67,.6)"><span>Grey dotted curve: the model. Faint slanted lines: your slant, 6° right, measured from your writing.</span><span>7 of 8</span></div>
+
+    <h2 style="margin: 8px 0 0; font-size: 20px; font-weight: 600">Now the letters that start with it</h2>
+    <div class="strip" style="display: flex">
+      <svg width="796" height="160" viewBox="0 0 796 160" aria-hidden="true" style="position: absolute; inset: 0">
+        <line x1="0" y1="30" x2="796" y2="30" stroke="rgba(60,60,67,.22)" stroke-dasharray="6 6"/>
+        <line x1="0" y1="72" x2="796" y2="72" stroke="rgba(88,86,214,.5)" stroke-dasharray="6 6"/>
+        <line x1="0" y1="130" x2="796" y2="130" stroke="rgba(60,60,67,.6)" stroke-width="1.5"/>
+      </svg>
+      <div class="lbox"><span>c</span></div><div class="lbox"><span>o</span></div><div class="lbox"><span>a</span></div><div class="lbox"></div><div class="lbox"></div><div class="lbox"></div><div class="lbox" style="border-right: none"></div>
+    </div>
+    <div style="font-size: 13px; color: rgba(60,60,67,.6)">c, o, a, e, s. These do count: they feed the glyph map.</div>
+  </main>
+
+  <sc-if value="{{ done }}" hint-placeholder-val="{{ false }}">
+    <div role="status" class="glass" style="position: absolute; left: 352px; right: 32px; bottom: 24px; border-radius: 22px; padding: 16px 18px; display: flex; align-items: center; gap: 16px; background: rgba(255,255,255,.92)">
+      <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 4px; font-size: 17px">
+        <div><b>Slant steady.</b> All within 3° of your usual 6°.</div>
+        <div><b>Size:</b> curves 2 and 5 ran tall. Keep the top on the blue line.</div>
+      </div>
+      <a href="HWHome.dc.html" style="min-height: 50px; border-radius: 25px; padding: 0 22px; display: flex; align-items: center; font-size: 17px; font-weight: 600; background: #5856D6; color: #fff">Next: Arches</a>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1180,"height":820}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { done: false }; }
+  renderVals() {
+    const tall = { 1: true, 4: true };
+    const curves = [0, 1, 2, 3, 4, 5, 6].map((i) => {
+      const cx = 150 + i * 92;
+      const top = tall[i] ? 52 : 72;
+      const k = (130 - top) / 58;
+      const y = (v) => Math.round(130 - (130 - v) * k);
+      const sk = 6 * (130 - top) / 58;
+      const d = 'M' + (cx + 19 + sk) + ' ' + y(80) + ' C ' + (cx + 7 + sk) + ' ' + y(66) + ', ' + (cx - 19 + sk) + ' ' + y(70) + ', ' + (cx - 19) + ' ' + y(101) + ' C ' + (cx - 19) + ' ' + y(128) + ', ' + (cx + 7) + ' ' + y(134) + ', ' + (cx + 19) + ' ' + y(120);
+      return { d, cx: cx + 2, cy: Math.round((top + 130) / 2), mark: this.state.done && tall[i] ? 'opacity: 1;' : 'opacity: 0;' };
+    });
+    return { curves, done: this.state.done, finish: () => this.setState({ done: true }) };
+  }
+}
+</script>
+</body>
+</html>

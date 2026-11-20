@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Handwriting set feedback</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:-apple-system,"SF Pro Text",system-ui,"Helvetica Neue",sans-serif;-webkit-font-smoothing:antialiased;color:#000}
+a{text-decoration:none}
+.glass{background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);border:.5px solid rgba(255,255,255,.9);box-shadow:0 10px 30px rgba(0,0,0,.10)}
+.circle{width:44px;height:44px;border-radius:22px;display:flex;align-items:center;justify-content:center;border:none;font-family:inherit;color:#000;background:transparent}
+.att{width:110px;display:flex;flex-direction:column;align-items:center;gap:8px;border:none;background:none;font:inherit;cursor:pointer;padding:6px 0;border-radius:18px}
+.ink{font-family:Caveat,cursive;font-size:88px;line-height:90px;color:#1C1C1E}
+.group{background:#FFFFFF;border-radius:20px;overflow:hidden}
+.btn{min-height:50px;border-radius:25px;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:600;border:none;font-family:inherit;flex:1}
+</style>
+</helmet>
+<div style="width: 1180px; height: 820px; position: relative; overflow: hidden; background: #F2F2F7">
+  <section aria-label="Your set" style="position: absolute; left: 0; top: 0; bottom: 0; width: 820px; background: #FFFFFF">
+    <div style="position: absolute; left: 16px; top: 14px"><a href="HWHome.dc.html" class="glass circle" aria-label="End warm-up"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></a></div>
+    <div style="position: absolute; left: 48px; right: 48px; top: 84px; display: flex; flex-direction: column; gap: 6px">
+      <h1 style="margin: 0; font-size: 22px; font-weight: 700">Lowercase a, from memory</h1>
+      <div style="font-size: 17px">Tap the one you think is your best.</div>
+    </div>
+    <div style="position: absolute; left: 30px; right: 30px; top: 170px; display: flex; justify-content: space-between">
+      <sc-for list="{{ atts }}" as="a" hint-placeholder-count="6">
+        <button type="button" class="att" onClick="{{ a.pick }}" aria-pressed="{{ a.best }}" aria-label="{{ a.label }}" style="{{ a.ring }}">
+          <span class="ink" style="{{ a.inkStyle }}">{{ a.ch }}</span>
+          <span style="display: flex; align-items: center; gap: 4px; font-size: 13px">
+            <sc-if value="{{ a.ok }}" hint-placeholder-val="{{ true }}"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#34C759"/><path d="M7.5 12.5l3 3 6-6.5" fill="none" stroke="#fff" stroke-width="2.6"/></svg></sc-if>
+            <sc-if value="{{ a.miss }}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#FF9500"/><path d="M12 6.5v7M12 17v.1" stroke="#fff" stroke-width="2.8" fill="none"/></svg></sc-if>
+            <span>Read: {{ a.read }}</span></span>
+          <sc-if value="{{ a.best }}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; font-weight: 600; color: #3634A3">Your best</span></sc-if>
+        </button>
+      </sc-for>
+    </div>
+    <div style="position: absolute; left: 48px; right: 48px; top: 400px; display: flex; gap: 40px; align-items: flex-end">
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 6px">
+        <div style="position: relative; width: 180px; height: 180px; border-radius: 22px; background: #F2F2F7; display: flex; align-items: center; justify-content: center">
+          <span style="font-family: Caveat, cursive; font-size: 160px; line-height: 1; color: #1C1C1E">u</span>
+          <span aria-hidden="true" style="position: absolute; left: 70px; top: 40px; width: 52px; height: 40px; border-radius: 50%; border: 3px solid #FF9500"></span>
+        </div>
+        <div style="font-size: 15px">Yours, attempt 3</div>
+      </div>
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 6px">
+        <div style="width: 180px; height: 180px; border-radius: 22px; background: #F2F2F7; display: flex; align-items: center; justify-content: center">
+          <svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true"><path d="M76 40 C 56 26, 24 32, 24 64 C 24 96, 62 102, 76 80" fill="none" stroke="#1C1C1E" stroke-width="8" stroke-linecap="round"/><path d="M78 34 L 78 102" stroke="#1C1C1E" stroke-width="8" stroke-linecap="round"/><path d="M40 30 C 52 24, 68 26, 78 34" fill="none" stroke="#5856D6" stroke-width="5" stroke-linecap="round"/></svg>
+        </div>
+        <div style="font-size: 15px">Model, top closed</div>
+      </div>
+      <sc-if value="{{ why }}" hint-placeholder-val="{{ false }}">
+        <div style="flex-grow: 1; font-size: 15px; line-height: 1.4; padding-bottom: 30px">Your first stroke started at the bottom, so the curve never met the stem at the top. Start at the top right and go round.</div>
+      </sc-if>
+    </div>
+  </section>
+
+  <aside aria-label="Feedback" style="position: absolute; left: 820px; top: 0; bottom: 0; right: 0; border-left: .5px solid rgba(60,60,67,.29); padding: 24px 18px 18px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px">
+    <div style="display: flex; flex-direction: column; gap: 6px; padding: 0 4px">
+      <h2 style="margin: 0; font-size: 28px; font-weight: 700">5 of 6 read as a</h2>
+      <div style="font-size: 15px">One read as u.</div>
+    </div>
+    <div class="group" style="padding: 14px 16px; font-size: 17px; line-height: 1.4"><b>Close the top of the a.</b> When the top stays open, it reads as u.</div>
+    <div class="group">
+      <button type="button" onClick="{{ askWhy }}" style="width: 100%; min-height: 50px; border: none; background: #fff; text-align: left; padding: 0 16px; font: inherit; font-size: 17px; color: #3634A3">Why?</button>
+    </div>
+    <div class="group" style="padding: 12px 16px; display: flex; flex-direction: column; gap: 4px; font-size: 15px">
+      <div style="display: flex; justify-content: space-between"><span>Size</span><span>Steady</span></div>
+      <div style="display: flex; justify-content: space-between"><span>Slant</span><span>One leans right</span></div>
+    </div>
+    <div style="flex-grow: 1"></div>
+    <div style="display: flex; gap: 10px">
+      <a href="HWDrill.dc.html" class="btn" style="background: rgba(88,86,214,.14); color: #3634A3">Another Set</a>
+      <a href="HWPairs.dc.html" class="btn" style="background: #5856D6; color: #fff">Next</a>
+    </div>
+  </aside>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1180,"height":820}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { best: 3, why: false }; }
+  renderVals() {
+    const data = [['a', 'a', true], ['a', 'a', true, 'transform: skewX(-6deg);'], ['u', 'u', false], ['a', 'a', true], ['a', 'a', true], ['a', 'a', true]];
+    return {
+      why: this.state.why,
+      askWhy: () => this.setState({ why: true }),
+      atts: data.map(([ch, read, ok, inkStyle], i) => {
+        const best = this.state.best === i;
+        return {
+          ch, read, ok, miss: !ok, best, inkStyle: inkStyle || '',
+          label: 'Attempt ' + (i + 1) + ', read as ' + read + (best ? ', your best' : ''),
+          ring: best ? 'box-shadow: 0 0 0 3px #5856D6 inset;' : '',
+          pick: () => this.setState({ best: i })
+        };
+      })
+    };
+  }
+}
+</script>
+</body>
+</html>

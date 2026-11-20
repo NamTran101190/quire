@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Practice</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:-apple-system,"SF Pro Text",system-ui,"Helvetica Neue",sans-serif;-webkit-font-smoothing:antialiased;color:#000}
+a{text-decoration:none}
+.glass{background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);border:.5px solid rgba(255,255,255,.9);box-shadow:0 10px 30px rgba(0,0,0,.10)}
+.circle{width:44px;height:44px;border-radius:22px;display:flex;align-items:center;justify-content:center;border:none;font-family:inherit;color:#000;background:transparent}
+.ink{position:absolute;left:48px;font-family:Caveat,cursive;font-size:46px;font-weight:500;color:#1C1C1E;line-height:46px;white-space:nowrap}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 6px}
+.frac span:first-child{border-bottom:2px solid #000;padding:0 6px 3px}
+.frac span:last-child{padding-top:3px}
+.group{background:#FFFFFF;border-radius:20px;overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;min-height:50px;padding:10px 16px;position:relative;font-size:17px}
+.row+.row::before{content:"";position:absolute;top:0;left:52px;right:0;height:.5px;background:rgba(60,60,67,.29)}
+</style>
+</helmet>
+<div style="width: 1180px; height: 820px; position: relative; overflow: hidden; background: #E5E5EA">
+
+  <section aria-label="Paper" style="position: absolute; left: 180px; top: 0; bottom: 0; width: 820px; box-shadow: 0 0 0 .5px rgba(0,0,0,.12), 0 8px 30px rgba(0,0,0,.08); background-color: #FFFFFF; background-image: linear-gradient(rgba(0,0,0,.055) 1px, transparent 1px), linear-gradient(90deg, rgba(0,0,0,.055) 1px, transparent 1px); background-size: 28px 28px">
+  </section>
+    <div style="position: absolute; left: 16px; right: 16px; top: 14px; display: flex; align-items: center; gap: 12px; z-index: 2">
+      <a href="V2Today.dc.html" class="glass circle" aria-label="End session"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></a>
+      <div style="flex-grow: 1; display: flex; justify-content: center">
+        <div class="glass" style="height: 44px; border-radius: 22px; padding: 0 18px; display: flex; align-items: center; gap: 10px">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#30B0C7" stroke-width="2.4" aria-hidden="true"><path d="M3 13h3l3 7 5-16h7"/></svg>
+          <span style="font-size: 15px; font-weight: 600">Math</span><span style="font-size: 15px">4 of 9</span>
+          <div role="progressbar" aria-label="Session progress" aria-valuenow="4" aria-valuemin="0" aria-valuemax="9" style="width: 100px; height: 5px; border-radius: 3px; background: rgba(120,120,128,.2)"><div style="width: 44%; height: 5px; border-radius: 3px; background: #30B0C7"></div></div>
+        </div>
+      </div>
+      <div class="glass" style="height: 44px; border-radius: 22px; display: flex; align-items: center; padding: 0 2px">
+        <button type="button" class="circle" aria-label="Nudge (one hint before you answer)"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.8 10.6c.6.6.8 1.3.8 2.4h6c0-1.1.2-1.8.8-2.4A6 6 0 0 0 12 3z"/></svg></button>
+        <button type="button" class="circle" aria-label="Undo"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+        <button type="button" class="circle" aria-label="Clear page"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>
+        <button type="button" class="circle" aria-label="Show exercise details" aria-pressed="false"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M15 5v14"/></svg></button>
+      </div>
+      <a href="V2FeedbackMath.dc.html" style="height: 44px; border-radius: 22px; display: inline-flex; align-items: center; gap: 7px; padding: 0 18px; font-size: 17px; font-weight: 600; background: #5856D6; color: #FFFFFF">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Check</a>
+    </div>
+  <section aria-label="Writing area" style="position: absolute; left: 180px; top: 0; bottom: 0; width: 820px">
+
+    <div style="position: absolute; left: 48px; right: 290px; top: 84px; display: flex; flex-direction: column; gap: 12px">
+      <h1 style="margin: 0; font-size: 20px; font-weight: 600">Solve for x. Show each step on its own line.</h1>
+      <div style="font-size: 30px; display: flex; align-items: center" role="math" aria-label="x plus 3 over 4 equals 2x minus 1 over 3">
+        <span class="frac"><span>x + 3</span><span>4</span></span><span style="margin: 0 10px">=</span><span class="frac"><span>2x − 1</span><span>3</span></span>
+      </div>
+    </div>
+
+    <div aria-label="Your writing">
+      <div class="ink" style="top: 230px">3(x + 3) = 4(2x − 1)</div>
+      <div class="ink" style="top: 302px">3x + 9 = 8x − 1</div>
+      <div class="ink" style="top: 374px">10 = 5x</div>
+      <div class="ink" style="top: 446px">x = 2</div>
+    </div>
+
+    <div aria-hidden="true" style="position: absolute; top: 222px; bottom: 110px; left: 540px; border-left: 1.5px dashed rgba(88,86,214,.3)"></div>
+
+    <div role="toolbar" aria-label="Apple Pencil tools (system PKToolPicker)" class="glass" style="position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); height: 60px; border-radius: 30px; padding: 0 22px; display: flex; align-items: center; gap: 12px; font-size: 13px">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 20l4-1L19 8l-3-3L5 16z"/></svg>
+      <span>System Pencil tool picker</span>
+    </div>
+  </section>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1180,"height":820}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Library: after adding a PDF</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:#15171C}
+a{color:#2456D6;text-decoration:none}a:hover{color:#1A3FA3}
+</style>
+</helmet>
+<div style="width: 1180px; height: 820px; display: flex; background: #F4F5F7; overflow: hidden; font-family: Inter, system-ui, sans-serif; color: #15171C">
+
+  <nav aria-label="Main" style="width: 232px; flex-shrink: 0; background: #FFFFFF; border-right: 1px solid #E3E5EA; display: flex; flex-direction: column; padding: 28px 16px 20px; box-sizing: border-box; gap: 4px">
+    <div style="font-size: 22px; font-weight: 700; padding: 0 12px 20px">Tutor</div>
+    <a href="Main.dc.html" style="display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 12px; border-radius: 10px; color: #4A505C; font-size: 15px">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Today</a>
+    <a href="Plan.dc.html" style="display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 12px; border-radius: 10px; color: #4A505C; font-size: 15px">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg>Plan</a>
+    <a href="Import.dc.html" style="display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 12px; border-radius: 10px; background: #E8EEFC; color: #1A3FA3; font-weight: 600; font-size: 15px">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 4h5v16H4zM10 4h5v16h-5zM16 5l4 1-3 14-4-1z"/></svg>Library</a>
+    <a href="Progress.dc.html" style="display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 12px; border-radius: 10px; color: #4A505C; font-size: 15px">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Progress</a>
+  </nav>
+
+  <main style="flex-grow: 1; padding: 32px 40px 28px; box-sizing: border-box; display: flex; flex-direction: column; gap: 18px; min-width: 0">
+    <div style="display: flex; align-items: center; gap: 16px">
+      <div style="width: 48px; height: 60px; border-radius: 6px; background: #FFFFFF; border: 1px solid #D5D9E0; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: #4A505C">PDF</div>
+      <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 4px">
+        <h1 style="margin: 0; font-size: 24px; font-weight: 700">Algebra 1 workbook, chapters 3 to 5</h1>
+        <div style="font-size: 14px; color: #4A505C">Math. 84 pages. Read 81 of them.</div>
+      </div>
+    </div>
+
+    <div role="status" style="background: #FDF0E1; border: 1px solid #F3C98B; border-radius: 14px; padding: 14px 16px; display: flex; align-items: center; gap: 14px">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#B45309" stroke-width="2.2" aria-hidden="true"><path d="M12 8v5M12 17h.01"/><circle cx="12" cy="12" r="9"/></svg>
+      <div style="flex-grow: 1; font-size: 14px; color: #5C2E06">Pages 12, 47 and 63 are photos without readable text, so nothing came from them.</div>
+      <button type="button" style="height: 40px; padding: 0 14px; border-radius: 10px; border: 1px solid #D59A4E; background: #FFFFFF; font: inherit; font-size: 14px; color: #5C2E06">Rescan those pages</button>
+    </div>
+
+    <section aria-label="Skills found" style="flex-grow: 1; background: #FFFFFF; border: 1px solid #E3E5EA; border-radius: 18px; display: flex; flex-direction: column; min-height: 0; overflow: hidden">
+      <div style="display: flex; align-items: center; padding: 16px 20px; border-bottom: 1px solid #E3E5EA; gap: 12px">
+        <div style="font-size: 16px; font-weight: 600; flex-grow: 1">17 skills found, in teaching order</div>
+        <div style="font-size: 13px; color: #4A505C">Untick, rename or merge before the plan is built.</div>
+      </div>
+      <div style="overflow: hidden; flex-grow: 1">
+        <sc-for list="{{ skills }}" as="s" hint-placeholder-count="7">
+          <div style="display: flex; align-items: center; gap: 14px; padding: 0 20px; height: 62px; border-bottom: 1px solid #EEF0F4">
+            <input type="checkbox" id="{{ s.id }}" checked="{{ s.on }}" onChange="{{ s.toggle }}" style="width: 22px; height: 22px; accent-color: #2456D6">
+            <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 3px; min-width: 0">
+              <label for="{{ s.id }}" style="font-size: 15px; font-weight: 500">{{ s.title }}</label>
+              <div style="font-size: 12px; color: #4A505C">{{ s.needs }}</div>
+            </div>
+            <sc-if value="{{ s.merged }}" hint-placeholder-val="{{ false }}">
+              <div style="font-size: 12px; color: #1A3FA3; background: #E8EEFC; border-radius: 999px; padding: 4px 10px">Already in your map, merged</div>
+            </sc-if>
+            <div style="font-size: 13px; color: #4A505C; width: 76px; text-align: right">{{ s.pages }}</div>
+            <button type="button" aria-label="Rename or merge" style="width: 40px; height: 40px; border-radius: 10px; border: none; background: none; color: #4A505C; display: flex; align-items: center; justify-content: center">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20l4-1L19 8l-3-3L5 16z"/></svg></button>
+          </div>
+        </sc-for>
+        <div style="padding: 12px 20px; font-size: 13px; color: #6B7280">and 10 more</div>
+      </div>
+    </section>
+
+    <div style="display: flex; align-items: center; gap: 14px">
+      <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 2px">
+        <div style="font-size: 15px; font-weight: 600">Next: a quick check of what you already know</div>
+        <div style="font-size: 13px; color: #4A505C">About 8 questions. No marks during it, and "I don't know" is a fine answer.</div>
+      </div>
+      <a href="Plan.dc.html" style="height: 48px; padding: 0 18px; border-radius: 12px; border: 1px solid #D5D9E0; color: #15171C; font-size: 15px; display: flex; align-items: center">Skip, build the plan</a>
+      <a href="Practice.dc.html" style="height: 48px; padding: 0 22px; border-radius: 12px; background: #2456D6; color: #FFFFFF; font-size: 15px; font-weight: 600; display: flex; align-items: center">Start the check</a>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1180,"height":820}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { off: {} }; }
+  renderVals() {
+    const rows = [
+      { id: 'sk1', title: 'Order of operations with fractions', needs: 'Needs: fraction arithmetic', pages: 'p. 4 to 7', merged: true },
+      { id: 'sk2', title: 'Combining like terms', needs: 'Needs: order of operations', pages: 'p. 8 to 11', merged: true },
+      { id: 'sk3', title: 'Distributing a number over brackets', needs: 'Needs: combining like terms', pages: 'p. 14 to 16', merged: false },
+      { id: 'sk4', title: 'Distributing a negative number', needs: 'Needs: distributing over brackets', pages: 'p. 17 to 19', merged: false },
+      { id: 'sk5', title: 'One-step and two-step equations', needs: 'Needs: combining like terms', pages: 'p. 22 to 29', merged: true },
+      { id: 'sk6', title: 'Equations with variables on both sides', needs: 'Needs: two-step equations', pages: 'p. 30 to 35', merged: false },
+      { id: 'sk7', title: 'Equations with fractions', needs: 'Needs: distributing, variables on both sides', pages: 'p. 50 to 55', merged: false }
+    ];
+    return {
+      skills: rows.map((r) => ({
+        ...r,
+        on: !this.state.off[r.id],
+        toggle: () => this.setState({ off: { ...this.state.off, [r.id]: !this.state.off[r.id] } })
+      }))
+    };
+  }
+}
+</script>
+</body>
+</html>

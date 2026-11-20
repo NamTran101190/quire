@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Library</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;font-family:-apple-system,"SF Pro Text",system-ui,"Helvetica Neue",sans-serif;-webkit-font-smoothing:antialiased;color:#000}
+a{color:#5856D6;text-decoration:none}a:hover{color:#3634A3}
+.glass{background:rgba(255,255,255,.7);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);border:.5px solid rgba(255,255,255,.85);box-shadow:0 10px 30px rgba(0,0,0,.10),0 1px 3px rgba(0,0,0,.06)}
+.si{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border-radius:12px;color:#000;font-size:17px}
+.si.on{background:rgba(120,120,128,.16);font-weight:600}
+.si svg{color:#5856D6;flex-shrink:0}
+.tile{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;flex-shrink:0}
+.circle{width:44px;height:44px;border-radius:22px;display:flex;align-items:center;justify-content:center;border:none;font-family:inherit;color:#000;background:transparent;cursor:pointer}
+.group{background:#FFFFFF;border-radius:22px;overflow:hidden}
+.row{display:flex;align-items:center;gap:14px;min-height:52px;padding:10px 18px;position:relative;font-size:17px;color:#000}
+.row+.row::before{content:"";position:absolute;top:0;left:62px;right:0;height:.5px;background:rgba(60,60,67,.29)}
+.hdr{margin:0 6px 8px;font-size:20px;font-weight:600}
+.l2{color:rgba(60,60,67,.6)}
+.mono{font-family:"SF Mono",ui-monospace,Menlo,monospace;font-size:15px}
+.mi{display:flex;align-items:center;gap:12px;height:44px;padding:0 16px;font-size:17px;color:#000;border-radius:12px}
+.mi:hover{background:rgba(120,120,128,.12)}
+.mi svg{flex-shrink:0}
+</style>
+</helmet>
+<div style="width: 1180px; height: 820px; position: relative; background: #F2F2F7; overflow: hidden">
+
+  <nav class="glass" aria-label="Sidebar" style="position: absolute; left: 10px; top: 10px; bottom: 10px; width: 272px; border-radius: 26px; padding: 10px; box-sizing: border-box; display: flex; flex-direction: column; gap: 2px; z-index: 2">
+    <div style="display: flex; align-items: center; justify-content: space-between; height: 48px; padding: 0 2px 0 12px">
+      <div style="font-size: 22px; font-weight: 700">Tutor</div>
+      <button type="button" class="circle" aria-label="Hide sidebar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M9 5v14"/></svg></button>
+    </div>
+    <a href="V2Today.dc.html" class="si"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>Today</a>
+    <a href="V2Library.dc.html" class="si on"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="5" height="16" rx="1"/><rect x="10" y="4" width="5" height="16" rx="1"/><path d="M17 5.5l3.5-.8 2 14.5-3.5.8z"/></svg>Library</a>
+    <a href="V2Progress.dc.html" class="si"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 20h18M6 17v-6M11 17V6M16 17v-9"/></svg>Progress</a>
+    <a href="HWHome.dc.html" class="si"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 17c2-3 3.5-3 4.5-1s2.5 2 4-1 3-3 4.5-1M14 4l5 5-8 8H6v-5z"/></svg>Handwriting</a>
+    <div style="font-size: 13px; font-weight: 600; color: rgba(60,60,67,.6); padding: 18px 12px 6px">Plans</div>
+    <a href="V2Plan.dc.html" class="si"><span class="tile" style="width: 26px; height: 26px; border-radius: 7px; background: #FF2D55"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/></svg></span>English</a>
+    <a href="V2Plan.dc.html" class="si"><span class="tile" style="width: 26px; height: 26px; border-radius: 7px; background: #30B0C7"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" aria-hidden="true"><path d="M3 13h3l3 7 5-16h7"/><path d="M14 11l5 6M19 11l-5 6"/></svg></span>Math</a>
+    <div style="height: 14px"></div>
+    <a href="#" class="si"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l2-1.5-2-3.4-2.3.9a7.5 7.5 0 0 0-2.6-1.5L14 2.6h-4l-.5 2.4a7.5 7.5 0 0 0-2.6 1.5l-2.3-.9-2 3.4 2 1.5a7.6 7.6 0 0 0 0 3l-2 1.5 2 3.4 2.3-.9a7.5 7.5 0 0 0 2.6 1.5l.5 2.4h4l.5-2.4a7.5 7.5 0 0 0 2.6-1.5l2.3.9 2-3.4z"/></svg>Settings</a>
+  </nav>
+
+  <label class="glass" style="position: absolute; right: 76px; top: 16px; z-index: 3; height: 44px; width: 250px; border-radius: 22px; display: flex; align-items: center; gap: 8px; padding: 0 14px; box-sizing: border-box; font-size: 17px">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+    <input type="search" placeholder="Search" aria-label="Search material and skills" style="border: none; background: transparent; font: inherit; color: #000; flex-grow: 1; outline: none; min-width: 0">
+  </label>
+  <div style="position: absolute; right: 20px; top: 16px; z-index: 3; display: flex; flex-direction: column; align-items: flex-end; gap: 8px">
+    <button type="button" class="glass circle" aria-label="Add material" aria-expanded="{{ open }}" onClick="{{ toggle }}">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+    <sc-if value="{{ open }}" hint-placeholder-val="{{ true }}">
+      <div class="glass" role="menu" aria-label="Add material" style="width: 270px; border-radius: 22px; padding: 6px; display: flex; flex-direction: column">
+        <a href="V2ReviewSheet.dc.html" role="menuitem" class="mi"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.7" aria-hidden="true"><path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5"/></svg>Import Files…</a>
+        <a href="V2ReviewSheet.dc.html" role="menuitem" class="mi"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.7" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M8 9h8M8 12h8M8 15h5"/></svg>Scan Documents</a>
+        <a href="V2ReviewSheet.dc.html" role="menuitem" class="mi"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.7" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 8"/></svg>Choose Photos…</a>
+        <a href="V2ReviewSheet.dc.html" role="menuitem" class="mi"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.7" aria-hidden="true"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6"/></svg>Paste Text</a>
+        <div style="height: .5px; background: rgba(60,60,67,.29); margin: 4px 10px"></div>
+        <a href="V2LinkRepoSheet.dc.html" role="menuitem" class="mi"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.7" aria-hidden="true"><circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="8" r="2.5"/><path d="M6 8.5v7M18 10.5c0 4-6 3-11 5.5"/></svg>Link GitHub Repo…</a>
+      </div>
+    </sc-if>
+  </div>
+
+  <main style="position: absolute; left: 302px; right: 0; top: 0; bottom: 0; padding: 70px 40px 24px 36px; box-sizing: border-box; display: flex; flex-direction: column; gap: 18px; overflow: hidden">
+    <h1 style="margin: 0; font-size: 34px; font-weight: 700">Library</h1>
+
+    <div style="display: flex; gap: 28px; min-height: 0">
+      <div style="flex: 1 1 0; display: flex; flex-direction: column; gap: 22px; min-width: 0">
+        <section aria-labelledby="gh">
+          <h2 class="hdr" id="gh">GitHub</h2>
+          <div class="group">
+            <div class="row">
+              <span class="tile" style="background: #1C1C1E"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="8" r="2.5"/><path d="M6 8.5v7M18 10.5c0 4-6 3-11 5.5"/></svg></span>
+              <div style="flex-grow: 1; min-width: 0"><div class="mono" style="font-size: 17px">you/study-notes</div><div class="l2" style="font-size: 15px">Private, main. Synced {{ synced }}.</div></div>
+              <button type="button" class="circle" aria-label="Sync now" onClick="{{ sync }}" style="color: #5856D6"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.9-3M4 13a8 8 0 0 0 14.9 3"/><path d="M4 4v4h4M20 20v-4h-4"/></svg></button>
+            </div>
+            <div class="row"><span style="width: 30px"></span><span style="flex-grow: 1" class="mono">english/</span><span class="l2" style="font-size: 15px">English, 14 files</span></div>
+            <div class="row"><span style="width: 30px"></span><span style="flex-grow: 1" class="mono">math/</span><span class="l2" style="font-size: 15px">Math, 9 files</span></div>
+          </div>
+        </section>
+
+        <section aria-labelledby="local">
+          <h2 class="hdr" id="local">On This iPad</h2>
+          <div class="group">
+            <div class="row"><span class="tile" style="background: #30B0C7"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5"/></svg></span><div style="flex-grow: 1"><div>Algebra 1 workbook, chapters 3 to 5</div><div style="font-size: 15px">Math. PDF, 17 skills</div></div></div>
+            <div class="row"><span class="tile" style="background: #FF2D55"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/></svg></span><div style="flex-grow: 1"><div>Scan, 14 November</div><div style="font-size: 15px">English. Camera scan, 4 skills</div></div></div>
+            <div class="row"><span class="tile" style="background: #FF2D55"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 10h6M9 14h6"/></svg></span><div style="flex-grow: 1"><div>IELTS band descriptors</div><div style="font-size: 15px">English. Pasted text, 6 skills</div></div></div>
+          </div>
+          <div class="l2" style="font-size: 13px; margin: 8px 18px 0">Drag files here from Files, Mail or Safari.</div>
+        </section>
+      </div>
+
+      <section aria-labelledby="sync" style="width: 340px; flex-shrink: 0">
+        <h2 class="hdr" id="sync">Last Sync</h2>
+        <div class="group">
+          <div class="row" style="gap: 10px"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#5856D6"/><path d="M12 7v10M7 12h10" stroke="#fff" stroke-width="2.2"/></svg><div style="flex-grow: 1; min-width: 0"><div class="mono">math/ch6-quadratics.pdf</div><div style="font-size: 13px">New, 8 skills</div></div></div>
+          <div class="row" style="gap: 10px"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#5856D6"/><path d="M12 7v10M7 12h10" stroke="#fff" stroke-width="2.2"/></svg><div style="flex-grow: 1; min-width: 0"><div class="mono">english/linking-words.md</div><div style="font-size: 13px">New, with 2 images, 3 skills</div></div></div>
+          <div class="row" style="gap: 10px"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="rgba(60,60,67,.45)"/><path d="M8 16l1-3 6-6 2 2-6 6z" fill="#fff"/></svg><div style="flex-grow: 1; min-width: 0"><div class="mono">english/task1-charts.md</div><div style="font-size: 13px">Changed, re-read, progress kept</div></div></div>
+          <div class="row" style="gap: 10px"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="rgba(60,60,67,.45)"/><path d="M7 12h10" stroke="#fff" stroke-width="2.2"/></svg><div style="flex-grow: 1; min-width: 0"><div class="mono">math/old-worksheet.pdf</div><div style="font-size: 13px">Removed, progress kept</div></div></div>
+          <div class="row" style="gap: 10px"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l10 18H2z" fill="#FF9500"/><path d="M12 9v5M12 17.2v.1" stroke="#fff" stroke-width="2.4" fill="none"/></svg><div style="flex-grow: 1; min-width: 0"><div class="mono">math/full-textbook.pdf</div><div style="font-size: 13px">Skipped: over 20 MB. Split it into chapters.</div></div></div>
+        </div>
+        <div class="group" style="margin-top: 16px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px">
+          <div style="font-size: 15px">11 new skills aren't in your plans yet.</div>
+          <a href="V2Plan.dc.html" style="min-height: 44px; border-radius: 22px; background: #5856D6; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 17px; font-weight: 600">Update Plans</a>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1180,"height":820}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { open: true, synced: false }; }
+  renderVals() {
+    return {
+      open: this.state.open,
+      toggle: () => this.setState({ open: !this.state.open }),
+      synced: this.state.synced ? 'just now' : '5 minutes ago',
+      sync: () => this.setState({ synced: true })
+    };
+  }
+}
+</script>
+</body>
+</html>

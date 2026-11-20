@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Today</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:#15171C}
+a{color:#2456D6;text-decoration:none}a:hover{color:#1A3FA3}
+</style>
+</helmet>
+<div style="width: 1180px; height: 820px; display: flex; background: #F4F5F7; overflow: hidden; font-family: Inter, system-ui, sans-serif; color: #15171C">
+
+  <nav aria-label="Main" style="width: 232px; flex-shrink: 0; background: #FFFFFF; border-right: 1px solid #E3E5EA; display: flex; flex-direction: column; padding: 28px 16px 20px; box-sizing: border-box; gap: 4px">
+    <div style="font-size: 22px; font-weight: 700; padding: 0 12px 20px">Tutor</div>
+    <a href="Main.dc.html" style="display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 12px; border-radius: 10px; background: #E8EEFC; color: #1A3FA3; font-weight: 600; font-size: 15px">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Today</a>
+    <a href="Plan.dc.html" style="display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 12px; border-radius: 10px; color: #4A505C; font-size: 15px">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg>Plan</a>
+    <a href="Import.dc.html" style="display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 12px; border-radius: 10px; color: #4A505C; font-size: 15px">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 4h5v16H4zM10 4h5v16h-5zM16 5l4 1-3 14-4-1z"/></svg>Library</a>
+    <a href="Progress.dc.html" style="display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 12px; border-radius: 10px; color: #4A505C; font-size: 15px">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Progress</a>
+    <div style="flex-grow: 1"></div>
+    <div style="border-top: 1px solid #E3E5EA; padding: 16px 12px 0; display: flex; flex-direction: column; gap: 10px">
+      <div style="font-size: 13px; color: #6B7280">This week</div>
+      <div style="display: flex; gap: 6px">
+        <div title="Mon, done" style="width: 20px; height: 20px; border-radius: 6px; background: #2456D6"></div>
+        <div title="Tue, done" style="width: 20px; height: 20px; border-radius: 6px; background: #2456D6"></div>
+        <div title="Wed, rest day" style="width: 20px; height: 20px; border-radius: 6px; border: 2px dashed #9AA3B2; box-sizing: border-box"></div>
+        <div title="Thu, done" style="width: 20px; height: 20px; border-radius: 6px; background: #2456D6"></div>
+        <div title="Fri, today" style="width: 20px; height: 20px; border-radius: 6px; border: 2px solid #2456D6; box-sizing: border-box"></div>
+        <div style="width: 20px; height: 20px; border-radius: 6px; background: #E3E5EA"></div>
+        <div style="width: 20px; height: 20px; border-radius: 6px; background: #E3E5EA"></div>
+      </div>
+      <div style="font-size: 13px; color: #4A505C">12-day streak. 1 rest day left this week.</div>
+      <a href="#" style="font-size: 13px; color: #4A505C; display: flex; align-items: center; gap: 8px; height: 44px">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6a7 7 0 0 0 0 2.4l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z"/></svg>Settings</a>
+    </div>
+  </nav>
+
+  <main style="flex-grow: 1; padding: 36px 40px; box-sizing: border-box; display: flex; flex-direction: column; gap: 24px; min-width: 0">
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <div style="font-size: 15px; color: #6B7280">Friday, 20 November</div>
+      <h1 style="margin: 0; font-size: 32px; font-weight: 700; letter-spacing: -0.01em">Today's session</h1>
+    </div>
+
+    <section aria-label="Today's session" style="background: #FFFFFF; border: 1px solid #E3E5EA; border-radius: 18px; padding: 28px; display: flex; gap: 28px; align-items: stretch">
+      <div style="flex: 1 1 0; display: flex; flex-direction: column; gap: 18px">
+        <div style="display: flex; align-items: baseline; gap: 10px">
+          <div style="font-size: 44px; font-weight: 700; letter-spacing: -0.02em">35</div>
+          <div style="font-size: 17px; color: #4A505C">minutes, in two parts</div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 12px">
+          <div style="display: flex; gap: 14px; align-items: flex-start">
+            <div style="width: 6px; align-self: stretch; border-radius: 3px; background: #2456D6"></div>
+            <div style="display: flex; flex-direction: column; gap: 2px">
+              <div style="font-size: 16px; font-weight: 600">English, 20 min</div>
+              <div style="font-size: 14px; color: #4A505C">6 reviews, then new: present perfect vs past simple</div>
+            </div>
+          </div>
+          <div style="display: flex; gap: 14px; align-items: flex-start">
+            <div style="width: 6px; align-self: stretch; border-radius: 3px; background: #1E3A8A"></div>
+            <div style="display: flex; flex-direction: column; gap: 2px">
+              <div style="font-size: 16px; font-weight: 600">Math, 15 min</div>
+              <div style="font-size: 14px; color: #4A505C">3 reviews, then new: equations with fractions</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div style="width: 260px; display: flex; flex-direction: column; gap: 10px; justify-content: center">
+        <a href="Practice.dc.html" style="height: 56px; border-radius: 14px; background: #2456D6; color: #FFFFFF; font-size: 17px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 10px">Start session
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <div style="display: flex; gap: 10px">
+          <a href="Practice.dc.html" style="flex: 1; height: 44px; border-radius: 12px; border: 1px solid #D5D9E0; color: #15171C; font-size: 15px; display: flex; align-items: center; justify-content: center">English only</a>
+          <a href="Practice.dc.html" style="flex: 1; height: 44px; border-radius: 12px; border: 1px solid #D5D9E0; color: #15171C; font-size: 15px; display: flex; align-items: center; justify-content: center">Math only</a>
+        </div>
+        <div style="font-size: 13px; color: #6B7280; text-align: center">Stop any time. Keep going if you like.</div>
+      </div>
+    </section>
+
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px">
+      <section aria-label="English goal" style="background: #FFFFFF; border: 1px solid #E3E5EA; border-radius: 18px; padding: 22px; display: flex; flex-direction: column; gap: 14px">
+        <div style="display: flex; justify-content: space-between; align-items: center">
+          <div style="font-size: 13px; font-weight: 600; color: #6B7280; text-transform: uppercase; letter-spacing: 0.06em">English goal</div>
+          <div style="font-size: 13px; font-weight: 600; color: #0F766E; display: flex; align-items: center; gap: 6px">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>On track</div>
+        </div>
+        <div style="font-size: 17px; font-weight: 600">IELTS Writing 6.5 by 15 March 2027</div>
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <div style="display: flex; justify-content: space-between; font-size: 13px; color: #4A505C"><span>Skills learned</span><span>14 of 38</span></div>
+          <div style="height: 8px; border-radius: 4px; background: #E3E5EA"><div style="width: 37%; height: 8px; border-radius: 4px; background: #2456D6"></div></div>
+          <div style="display: flex; justify-content: space-between; font-size: 13px; color: #4A505C"><span>Time used</span><span>30%</span></div>
+          <div style="height: 8px; border-radius: 4px; background: #E3E5EA"><div style="width: 30%; height: 8px; border-radius: 4px; background: #9AA3B2"></div></div>
+        </div>
+      </section>
+      <section aria-label="Math goal" style="background: #FFFFFF; border: 1px solid #E3E5EA; border-radius: 18px; padding: 22px; display: flex; flex-direction: column; gap: 14px">
+        <div style="display: flex; justify-content: space-between; align-items: center">
+          <div style="font-size: 13px; font-weight: 600; color: #6B7280; text-transform: uppercase; letter-spacing: 0.06em">Math goal</div>
+          <div style="font-size: 13px; font-weight: 600; color: #B45309; display: flex; align-items: center; gap: 6px">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M12 8v5M12 17h.01"/><circle cx="12" cy="12" r="9"/></svg>Behind pace</div>
+        </div>
+        <div style="font-size: 17px; font-weight: 600">Finish Algebra 1 by 30 April 2027</div>
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <div style="display: flex; justify-content: space-between; font-size: 13px; color: #4A505C"><span>Skills learned</span><span>12 of 44</span></div>
+          <div style="height: 8px; border-radius: 4px; background: #E3E5EA"><div style="width: 27%; height: 8px; border-radius: 4px; background: #1E3A8A"></div></div>
+          <div style="display: flex; justify-content: space-between; font-size: 13px; color: #4A505C"><span>Time used</span><span>42%</span></div>
+          <div style="height: 8px; border-radius: 4px; background: #E3E5EA"><div style="width: 42%; height: 8px; border-radius: 4px; background: #9AA3B2"></div></div>
+        </div>
+        <a href="Plan.dc.html" style="font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 6px; height: 32px">See re-plan options
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
+      </section>
+    </div>
+
+    <section aria-label="Coming up" style="display: flex; flex-direction: column; gap: 12px">
+      <div style="font-size: 15px; font-weight: 600">Coming up next</div>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap">
+        <div style="padding: 10px 14px; border-radius: 12px; background: #FFFFFF; border: 1px solid #E3E5EA; font-size: 14px; display: flex; gap: 8px; align-items: center"><span style="width: 10px; height: 10px; border-radius: 5px; background: #BFD0F7"></span>Articles with uncountable nouns</div>
+        <div style="padding: 10px 14px; border-radius: 12px; background: #FFFFFF; border: 1px solid #E3E5EA; font-size: 14px; display: flex; gap: 8px; align-items: center"><span style="width: 10px; height: 10px; border-radius: 5px; background: #BFD0F7"></span>Linking words for contrast</div>
+        <div style="padding: 10px 14px; border-radius: 12px; background: #FFFFFF; border: 1px solid #E3E5EA; font-size: 14px; display: flex; gap: 8px; align-items: center"><span style="width: 10px; height: 10px; border-radius: 5px; background: #E5E7EB; border: 1px solid #9AA3B2; box-sizing: border-box"></span>Inequalities on a number line</div>
+        <div style="padding: 10px 14px; border-radius: 12px; background: #FFFFFF; border: 1px solid #E3E5EA; font-size: 14px; display: flex; gap: 8px; align-items: center"><span style="width: 10px; height: 10px; border-radius: 5px; background: #E5E7EB; border: 1px solid #9AA3B2; box-sizing: border-box"></span>Two-step word problems</div>
+      </div>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1180,"height":820}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
