@@ -358,7 +358,7 @@ def frames_for(s, u):
     step, cap = 20, 60
     with tempfile.TemporaryDirectory() as tmp:
         v = os.path.join(tmp, "v.mp4")
-        subprocess.run(["yt-dlp", "-f", "bv*[height<=480][ext=mp4]/b[height<=480]/worst", "-o", v, f"https://youtu.be/{vid}"],
+        subprocess.run(["yt-dlp", "-f", "bv*[height<=480][ext=mp4]/bv*[height<=480]/b[height<=720]", "-o", v, f"https://youtu.be/{vid}"],
                        check=True, capture_output=True)
         # one frame every 20 s, near-duplicates dropped, 768 px wide; with fps=1/20 a frame's pts counts 20 s steps
         subprocess.run(["ffmpeg", "-loglevel", "error", "-i", v, "-vf",
@@ -436,13 +436,17 @@ def cmd_run(a):
     jobs = []
     with cf.ThreadPoolExecutor(a.jobs) as ex:
         for u in todo:
-            fr = frames_for(s, u) if a.frames else None
+            try:
+                fr = frames_for(s, u) if a.frames else None
+            except subprocess.CalledProcessError as e:
+                print(f"{u}: frames failed ({os.path.basename(e.cmd[0])} exit {e.returncode}); skipped, rerun later")
+                continue
             jobs.append(ex.submit(digest_one, s, subj, d, u, fr))
         cost = 0
         for j in cf.as_completed(jobs):
             u, err, c = j.result(); cost += c or 0
             print(f"{u}: {err or 'ok'} (${c or 0:.4f})")
-    print(f"spent ${cost:.4f} on {len(todo)} units")
+    print(f"spent ${cost:.4f} on {len(jobs)} units")
     report(s)
 
 
