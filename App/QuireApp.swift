@@ -8,17 +8,25 @@ struct QuireApp: App {
 
     var body: some Scene {
         WindowGroup {
-            RootView()
+            root
                 .tint(.indigo)
                 .environment(model)
                 .task { await Launch.prepare(model) }
         }
     }
+
+    @ViewBuilder private var root: some View {
+        #if DEBUG
+        if let clip = Launch.clip { VideoClipPreview(clip: clip) } else { RootView() }
+        #else
+        RootView()
+        #endif
+    }
 }
 
 /// Launch options. Release builds always start normally; debug builds accept
 /// `-demo` (sample data, canned model, separate store), `-stage <pdf>` (real model, separate store,
-/// reads the PDF as math material on first run), `-tab <name>` and `-session <subject>`.
+/// reads the PDF as math material on first run), `-tab <name>`, `-session <subject>` and `-clip`.
 enum Launch {
     @MainActor static func makeModel() -> AppModel {
         #if DEBUG
@@ -92,6 +100,12 @@ enum Launch {
     }
     static var session: SessionRequest? {
         value("-session").flatMap(Subject.init(rawValue:)).map { SessionRequest(subjects: [$0]) }
+    }
+    /// `-clip <video id> <start s> <end s>` opens the video clip preview; `-autoplay` starts it.
+    static var clip: VideoClip? {
+        guard let i = args.firstIndex(of: "-clip"), args.indices.contains(i + 2), let start = Int(args[i + 2]) else { return nil }
+        return VideoClip(videoID: args[i + 1], start: start, end: args.indices.contains(i + 3) ? Int(args[i + 3]) : nil,
+                         autoplay: args.contains("-autoplay"))
     }
     #else
     @MainActor static func demoDrawing() -> PKDrawing? { nil }
