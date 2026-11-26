@@ -177,6 +177,16 @@ final class AppModel {
         refill(exercise.subject)
     }
 
+    func markLessonSeen(_ skillKey: String) {
+        state.markLessonSeen(skillKey)
+        save()
+    }
+
+    func markBigPictureDone(_ clip: VideoClip) {
+        state.markBigPictureDone(clip)
+        save()
+    }
+
     /// The learner corrected a reading: each character the grader got wrong is a handwriting misread.
     /// It feeds handwriting state only, never `SkillState`.
     func noteMisread(read: String, intended: String) {

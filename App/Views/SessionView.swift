@@ -30,6 +30,13 @@ final class SessionFlow {
     var showSolution = false
     var checking = false
     var started = Date.now
+    /// Before the first exercise of a unit or skill: Big Picture, then the lesson, then practice.
+    var stage = Stage.practice
+    /// The lesson clip playing in a small window over the paper.
+    var floating: VideoClip?
+    var rewatching = false
+
+    enum Stage: Equatable { case bigPicture(VideoClip, PlanUnit), lesson, practice }
 
     init(subjects: [Subject]) { self.subjects = subjects }
 
@@ -51,7 +58,37 @@ final class SessionFlow {
         exercise = model.nextExercise(subject)
         drawing = (exercise == nil ? nil : Launch.demoDrawing()) ?? PKDrawing(); choice = nil
         grade = nil; firstGrade = nil; picks = [:]; notes = []; listedReadings = []; revealed = 0
-        helpUsed = false; showStep = false; showSolution = false
+        helpUsed = false; showStep = false; showSolution = false; rewatching = false
+        stage = .practice
+        if let key = exercise?.skillKey {
+            let state = model.state
+            if let clip = state.bigPicture(before: key, subject: subject),
+               let unit = state.plans[subject]?.units.first(where: { $0.skillKeys.contains(key) }) {
+                stage = .bigPicture(clip, unit)
+            } else if state.needsLesson(key) {
+                stage = .lesson
+            }
+        }
+        if stage != .practice { floating = nil }
+        #if DEBUG
+        if stage == .practice, Launch.args.contains("-floatClip"), let key = exercise?.skillKey {
+            floating = model.state.skills[key]?.lesson?.clip
+        }
+        #endif
+        started = .now
+    }
+
+    func bigPictureDone(_ model: AppModel) {
+        guard case .bigPicture(let clip, _) = stage, let key = exercise?.skillKey else { return }
+        model.markBigPictureDone(clip)
+        stage = model.state.needsLesson(key) ? .lesson : .practice
+        started = .now
+    }
+
+    func lessonDone(_ model: AppModel, float clip: VideoClip? = nil) {
+        if let key = exercise?.skillKey { model.markLessonSeen(key) }
+        floating = clip
+        stage = .practice
         started = .now
     }
 
@@ -144,6 +181,7 @@ struct SessionView: View {
     @State private var flow: SessionFlow
     @State private var showInspector = false
     @State private var showNudge = false
+    @State private var showLesson = false
     /// Wide enough for the paper and the inspector side by side; otherwise feedback docks under the paper.
     @State private var wide = true
     private let controller = CanvasController()
@@ -159,10 +197,18 @@ struct SessionView: View {
                 .navigationTitle("\(flow.subject.name(model.state.profile)), \(min(flow.done + 1, flow.total)) of \(flow.total)")
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar { toolbar }
+                .sheet(isPresented: $showLesson) {
+                    if let exercise = flow.exercise, let skill = model.state.skills[exercise.skillKey], let lesson = skill.lesson {
+                        NavigationStack {
+                            LessonView(skill: skill, lesson: lesson, startTitle: "Back to Practice") { showLesson = false }
+                                .toolbar { Button("Done", systemImage: "checkmark") { showLesson = false } }
+                        }
+                    }
+                }
                 .onGeometryChange(for: Bool.self) { $0.size.width >= Paper.size.width * 0.75 + 48 + 330 } action: { wide = $0 }
                 .safeAreaInset(edge: .bottom, spacing: 0) {
                     if showInspector && !wide {
-                        FeedbackInspector(flow: flow, onNext: next)
+                        FeedbackInspector(flow: flow, onNext: next, onFix: fix)
                             .frame(maxWidth: .infinity)
                             .containerRelativeFrame(.vertical) { h, _ in h * 0.42 }
                             .clipShape(UnevenRoundedRectangle(topLeadingRadius: 22, topTrailingRadius: 22))
@@ -196,6 +242,16 @@ struct SessionView: View {
             } actions: {
                 Button("Done") { dismiss() }.buttonStyle(.borderedProminent).controlSize(.large)
             }
+        } else if let exercise = flow.exercise, case .bigPicture(let clip, let unit) = flow.stage {
+            BigPictureView(unit: unit, clip: clip, skills: unit.skillKeys.compactMap { model.state.skills[$0] }) {
+                flow.bigPictureDone(model)
+            }
+            .id(exercise.id)
+        } else if let exercise = flow.exercise, flow.stage == .lesson, let skill = model.state.skills[exercise.skillKey],
+                  let lesson = skill.lesson {
+            LessonView(skill: skill, lesson: lesson, onStart: { flow.lessonDone(model) },
+                       onFloat: { flow.lessonDone(model, float: $0) })
+            .id(exercise.id)
         } else if let exercise = flow.exercise {
             @Bindable var flow = flow
             HStack(spacing: 0) {
@@ -206,9 +262,18 @@ struct SessionView: View {
                         Task { await flow.pick(line, text, model: model) }
                     }
                 }
+                .overlay(alignment: .bottomTrailing) {
+                    // Hidden once feedback opens: the notes need the margin, and feedback offers Rewatch.
+                    if let clip = flow.floating, flow.grade == nil {
+                        FloatingClip(clip: clip, onClose: { flow.floating = nil },
+                                     onLesson: { showLesson = true })
+                        .padding(20)
+                        .padding(.bottom, 76)
+                    }
+                }
                 if showInspector && wide {
                     Divider()
-                    FeedbackInspector(flow: flow, onNext: next)
+                    FeedbackInspector(flow: flow, onNext: next, onFix: fix)
                         .frame(width: 330)
                         .transition(.move(edge: .trailing))
                 }
@@ -229,12 +294,33 @@ struct SessionView: View {
         ToolbarItem(placement: .topBarLeading) {
             Button("End Session", systemImage: "xmark") { dismiss() }
         }
+        if flow.stage == .lesson, flow.exercise != nil {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button("Start Practice") { flow.lessonDone(model) }.buttonStyle(.glassProminent)
+            }
+        } else if case .bigPicture = flow.stage {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button("Skip") { flow.bigPictureDone(model) }
+            }
+        } else {
+            practiceToolbar
+        }
+    }
+
+    @ToolbarContentBuilder private var practiceToolbar: some ToolbarContent {
         ToolbarItemGroup(placement: .topBarTrailing) {
+            if let exercise = flow.exercise, model.state.skills[exercise.skillKey]?.lesson != nil {
+                Button("Show Lesson", systemImage: "book.pages") { showLesson = true }
+            }
             Button("Nudge", systemImage: "lightbulb") { showNudge = true; flow.helpUsed = true }
                 .disabled(flow.exercise?.hint.isEmpty ?? true)
                 .keyboardShortcut("h", modifiers: .command)
                 .popover(isPresented: $showNudge) {
-                    Text(flow.exercise?.hint ?? "").padding().frame(maxWidth: 320).presentationCompactAdaptation(.popover)
+                    Text(flow.exercise?.hint ?? "")
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(width: 320, alignment: .leading)
+                        .padding()
+                        .presentationCompactAdaptation(.popover)
                 }
             Button("Undo", systemImage: "arrow.uturn.backward") { controller.undo() }
                 .disabled(flow.grade != nil || flow.drawing.strokes.isEmpty)
@@ -264,6 +350,11 @@ struct SessionView: View {
         showInspector = false
         flow.next(model)
     }
+
+    private func fix() {
+        showInspector = false
+        flow.fixOnPage()
+    }
 }
 
 /// Feedback on the trailing edge: reading, then any reading to confirm, then the verdict.
@@ -271,6 +362,8 @@ struct FeedbackInspector: View {
     @Environment(AppModel.self) private var model
     let flow: SessionFlow
     var onNext: () -> Void
+    /// Back to the paper to change the answer; closes the feedback.
+    var onFix: () -> Void
 
     var body: some View {
         ScrollView {
@@ -288,7 +381,7 @@ struct FeedbackInspector: View {
             .padding(20)
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            if let grade = flow.grade, !grade.isPending {
+            if let grade = flow.grade {
                 actions(grade)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, 20)
@@ -368,11 +461,23 @@ struct FeedbackInspector: View {
 
     }
 
-    private func actions(_ grade: Grade) -> some View {
+    @ViewBuilder private func actions(_ grade: Grade) -> some View {
+        if grade.isPending {
+            // Before the verdict: the learner may still want to change the answer.
+            VStack(alignment: .leading, spacing: 8) {
+                Button("Change My Answer", action: onFix).buttonStyle(.bordered).controlSize(.large)
+                Text("This try won't count toward learned.").font(.footnote).foregroundStyle(.secondary)
+            }
+        } else {
+            verdictActions(grade)
+        }
+    }
+
+    private func verdictActions(_ grade: Grade) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 12) {
                 if grade.verdict != .correct {
-                    Button("Fix on Page") { flow.fixOnPage() }.buttonStyle(.bordered)
+                    Button("Fix on Page", action: onFix).buttonStyle(.bordered)
                 }
                 Button("Next", action: onNext)
                     .buttonStyle(.borderedProminent)
@@ -406,7 +511,22 @@ struct FeedbackInspector: View {
                 Button(math ? "Show Worked Solution" : "Show a Natural Version") { flow.showSolution = true; flow.helpUsed = true }
                     .buttonStyle(.bordered)
             }
-            Text("Help counts a little less toward learned.").font(.footnote).foregroundStyle(.secondary)
+            if let clip = model.state.skills[exercise.skillKey]?.lesson?.clip {
+                VStack(alignment: .leading, spacing: 8) {
+                    if flow.rewatching { ClipPlayer(clip: clip, autoplay: true) }
+                    Button(flow.rewatching ? "Hide Clip" : "Rewatch the Lesson Clip", systemImage: "play.rectangle") {
+                        flow.rewatching.toggle()
+                    }
+                    .buttonStyle(.bordered)
+                    if let end = clip.end {
+                        Text("\(clip.channel), \(clock(clip.start)) to \(clock(end))").font(.footnote).foregroundStyle(.secondary)
+                    }
+                }
+            }
+            Text(model.state.skills[exercise.skillKey]?.lesson?.clip == nil
+                 ? "Help counts a little less toward learned."
+                 : "Rewatching is free. Steps count a little less toward learned.")
+                .font(.footnote).foregroundStyle(.secondary)
         }
     }
 

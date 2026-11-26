@@ -49,7 +49,7 @@ enum Launch {
             scene.requestGeometryUpdate(.iOS(interfaceOrientations: .landscapeRight))
         }
         if isDemo {
-            model.state = DemoData.state()
+            model.state = args.contains("-lessons") ? DemoData.lessonState() : DemoData.state()
             if args.contains("-review") { model.pendingImport = DemoData.pendingImport(model.state) }
             return
         }

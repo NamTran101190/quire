@@ -127,6 +127,48 @@ enum DemoData {
         return s
     }
 
+    /// `-demo -lessons`: a new Calculus 1 unit with a Big Picture video and a lesson on its first skill.
+    /// Clips and wording come from the test digests of Professor Leonard's Calculus 1 lectures.
+    static func lessonState(now: Date = .now) -> TutorState {
+        let day: TimeInterval = 86_400
+        var s = TutorState()
+        s.profile = Profile(nativeLanguage: "English", targetLanguage: "English", dailyMinutes: [.math: 20])
+        let lecture = "Calculus 1 Lecture 0.1: Lines, Angle of Inclination, and the Distance Formula"
+        let slope = Lesson(
+            clip: VideoClip(videoID: "fYyARMqiaag", start: 70, end: 360, title: lecture, channel: "Professor Leonard"),
+            rule: "m = (y₂ − y₁) / (x₂ − x₁)",
+            why: "Slope is the rise over the run between any two points on the line.",
+            example: WorkedExample(problem: "Through (−2, −3) and (8, 2):", steps: ["m = (2 − (−3)) / (8 − (−2))"], answer: "m = 5 / 10 = 1/2"),
+            mistake: "Subtracting a negative. Keep it in brackets: 2 − (−3) is 5, not −1.")
+        let topics: [(String, String)] = [
+            ("slope-formula", "Slope from two points"), ("point-slope", "Point-slope form of a line"),
+            ("parallel-perpendicular", "Parallel and perpendicular lines"), ("what-is-a-function", "What a function is"),
+            ("natural-domain", "Natural domain"), ("vertical-line-test", "Vertical line test"),
+            ("piecewise", "Piecewise functions and absolute value"),
+        ]
+        s.merge(topics.enumerated().map { i, t in
+            Skill(key: t.0, subject: .math, title: t.1, summary: "", prerequisites: i == 0 ? [] : [topics[i - 1].0],
+                  lesson: i == 0 ? slope : nil)
+        })
+        s.goals[.math] = Goal(subject: .math, statement: "Calculus 1", targetDate: now + 120 * day, startDate: now)
+        s.plans[.math] = LearningPlan(subject: .math, summary: "", strategy: "", units: [
+            PlanUnit(title: "Calculus 1: the core ideas", skillKeys: topics.map(\.0), startDate: now, endDate: now + 30 * day, focus: "",
+                     intuition: VideoClip(videoID: "WUvTyaaNkzM", start: 0, end: 1025, title: "The essence of calculus", channel: "3Blue1Brown")),
+        ], createdAt: now, revision: 1)
+        for k in 0..<3 {
+            s.queue.append(Exercise(skillKey: "slope-formula", subject: .math, difficulty: 2, mode: .handwriting,
+                                    prompt: k == 0 ? "Find the slope of the line through (−1, 5) and (3, −3)." : "Find the slope of the line through (2, 7) and (−4, 1).",
+                                    referenceAnswer: k == 0 ? "m = −2" : "m = 1",
+                                    solutionSteps: k == 0 ? ["m = (−3 − 5) / (3 − (−1))", "m = −8 / 4"] : ["m = (1 − 7) / (−4 − 2)", "m = −6 / −6"],
+                                    hint: "Label the points first: (x₁, y₁) and (x₂, y₂)."))
+        }
+        // -lessonsAt lesson|practice skips the earlier stages, for checking screens without taps.
+        let at = Launch.value("-lessonsAt")
+        if at == "lesson" || at == "practice" { s.markBigPictureDone(s.plans[.math]!.units[0].intuition!) }
+        if at == "practice" { s.markLessonSeen("slope-formula") }
+        return s
+    }
+
     static func attempt(_ key: String, _ subject: Subject, at: Date, score: Double, tags: [String]) -> Attempt {
         let ex = Exercise(skillKey: key, subject: subject, difficulty: 2, mode: .handwriting, prompt: "Sample", referenceAnswer: "")
         let grade = Grade(score: score, verdict: score >= 0.8 ? .correct : .partial, feedback: "", errorTags: tags)

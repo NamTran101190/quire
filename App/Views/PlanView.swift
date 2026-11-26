@@ -7,6 +7,7 @@ struct PlanView: View {
 
     @State private var editingGoal = false
     @State private var selected: CatchUp.Option?
+    @State private var bigPicture: VideoClip?
 
     var body: some View {
         let state = model.state
@@ -43,6 +44,19 @@ struct PlanView: View {
         }
         .busyStatus()
         .sheet(isPresented: $editingGoal) { EditGoalSheet(subject: subject) }
+        .sheet(item: $bigPicture) { clip in
+            NavigationStack {
+                VStack(alignment: .leading, spacing: 14) {
+                    ClipPlayer(clip: clip, autoplay: true)
+                    Text(clip.channel).font(.subheadline).foregroundStyle(.secondary)
+                    Spacer()
+                }
+                .padding(24)
+                .navigationTitle(clip.title)
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar { Button("Done", systemImage: "checkmark") { bigPicture = nil } }
+            }
+        }
     }
 
     private func planBody(_ goal: Goal, _ plan: LearningPlan) -> some View {
@@ -68,7 +82,14 @@ struct PlanView: View {
             ForEach(current) { unit in
                 InsetGroup(title: unit.title) {
                     GroupRow(first: true) {
-                        Text("Now, until \(Day.short(unit.endDate))").font(.subheadline).foregroundStyle(.secondary)
+                        HStack {
+                            Text("Now, until \(Day.short(unit.endDate))").font(.subheadline).foregroundStyle(.secondary)
+                            Spacer()
+                            if let clip = unit.intuition {
+                                Button("Big Picture", systemImage: "play.rectangle") { bigPicture = clip }
+                                    .font(.subheadline).tint(Color.noteInk)
+                            }
+                        }
                     }
                     ForEach(unit.skillKeys, id: \.self) { key in
                         GroupRow {
