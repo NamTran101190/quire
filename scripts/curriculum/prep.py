@@ -246,6 +246,11 @@ def prep_book(s, d):
 
 def cmd_prep(a):
     s, _ = lookup(a.source)
+    with lock(s):
+        prep_source(s, a)
+
+
+def prep_source(s, a):
     d = sdir(s)
     os.makedirs(os.path.join(d, "digests"), exist_ok=True)
     if s["kind"] in YT:
@@ -314,6 +319,37 @@ def cmd_check(a):
         print(f"FIX {u}: {err}")
     if st["frames"]:
         print("want frames: " + " ".join(st["frames"]))
+
+
+class Locked(Exception):
+    pass
+
+
+class lock:
+    """One process per source at a time, so two jobs never fetch or digest the same units.
+    The lock file holds the owner's pid; a lock left by a process that died is taken over."""
+    def __init__(self, s):
+        self.p = os.path.join(sdir(s), ".lock"); self.mine = False
+
+    def __enter__(self):
+        os.makedirs(os.path.dirname(self.p), exist_ok=True)
+        try:
+            pid = int(open(self.p).read().strip())
+        except (OSError, ValueError):
+            pid = None
+        if pid and pid != os.getpid():
+            try:
+                os.kill(pid, 0)
+                raise Locked(f"another job (pid {pid}) is working on this source")
+            except ProcessLookupError:
+                pass
+        if pid != os.getpid():
+            open(self.p, "w").write(str(os.getpid())); self.mine = True
+        return self
+
+    def __exit__(self, *exc):
+        if self.mine and os.path.exists(self.p):
+            os.remove(self.p)
 
 
 def digestible(m, wave=None):
@@ -424,6 +460,11 @@ def digest_one(s, subj, d, u, frames=None):
 
 def cmd_run(a):
     s, subj = lookup(a.source)
+    with lock(s):
+        run_source(s, subj, a)
+
+
+def run_source(s, subj, a):
     d = sdir(s)
     st = status(s)
     if a.frames:
@@ -450,6 +491,32 @@ def cmd_run(a):
     report(s)
 
 
+KINDS = {"yt": YT, "ocw": ("ocw_course",), "book": ("book",)}
+
+
+def cmd_batch(a):
+    """Every source of the chosen kinds (and wave), in plan order: prep, digest, frames, check.
+    Sources another job holds are skipped; rerunning picks up where it stopped."""
+    m = manifest()
+    kinds = sum((KINDS[k] for k in a.kinds.split(",")), ())
+    todo, w = digestible(m, a.wave)
+    for s in (x for x in todo if x["kind"] in kinds):
+        subj = next(x for x in m["subjects"] if x["id"] == s["subject"])
+        print(f"=== {s['id']} (wave {w[s['subject']]}) {time.strftime('%H:%M:%S')}", flush=True)
+        try:
+            with lock(s):
+                prep_source(s, argparse.Namespace(limit=None, no_whisper=a.no_whisper))
+                run_source(s, subj, argparse.Namespace(limit=None, jobs=a.jobs, frames=False))
+                if s["kind"] in YT:
+                    run_source(s, subj, argparse.Namespace(limit=None, jobs=a.jobs, frames=True))
+        except Locked as e:
+            print(f"skipped: {e}")
+        except Exception as e:
+            print(f"failed: {e!r}; moving on")
+        sys.stdout.flush()
+    print(f"=== batch done {time.strftime('%H:%M:%S')}")
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -460,9 +527,16 @@ def main():
     r = sub.add_parser("run"); r.add_argument("source"); r.add_argument("--limit", type=int)
     r.add_argument("--jobs", type=int, default=3); r.add_argument("--frames", action="store_true")
     c = sub.add_parser("check"); c.add_argument("source")
+    b = sub.add_parser("batch"); b.add_argument("--kinds", default="yt,ocw,book", help="comma list of yt, ocw, book")
+    b.add_argument("--wave", type=int); b.add_argument("--jobs", type=int, default=3)
+    b.add_argument("--no-whisper", action="store_true")
     f = sub.add_parser("frames"); f.add_argument("source"); f.add_argument("unit")
     a = p.parse_args()
-    {"list": cmd_list, "next": cmd_next, "prep": cmd_prep, "run": cmd_run, "check": cmd_check, "frames": cmd_frames}[a.cmd](a)
+    cmds = {"list": cmd_list, "next": cmd_next, "prep": cmd_prep, "run": cmd_run, "check": cmd_check, "frames": cmd_frames, "batch": cmd_batch}
+    try:
+        cmds[a.cmd](a)
+    except Locked as e:
+        sys.exit(f"{getattr(a, 'source', '')}: {e}")
 
 
 if __name__ == "__main__":
