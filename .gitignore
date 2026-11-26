@@ -8,3 +8,4 @@ DerivedData/
 
 # Local test material, not ours to share
 staging/
+__pycache__/
