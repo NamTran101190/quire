@@ -1,6 +1,6 @@
 # Status
 
-Last updated 2026-11-20. The v2 screens are built and checked in the simulator with sample data. They have not run against the real Claude API or with an Apple Pencil. The handwriting logic in `TutorCore` is done; its screens are not. Next: parked work item 1, the handwriting screens.
+Last updated 2026-11-26. The v2 screens are built and checked in the simulator with sample data. They have not run against the real Claude API or with an Apple Pencil. The handwriting logic in `TutorCore` is done; its screens are not. Next: parked work item 1, the handwriting screens.
 
 ## Where it stands
 
@@ -35,16 +35,31 @@ Last updated 2026-11-20. The v2 screens are built and checked in the simulator w
 - **Design:** the canvas https://claude.ai/artifact/HhoCE7b426jQzeywj8AsJm has three pages. Copies of every screen are in `docs/design/mockups/`.
   - "v2 iPadOS native", 11 screens: the current app design.
   - "Handwriting training", 6 screens: the new feature.
+  - "Lessons with video", 4 screens (approved 2026-11-26): Big Picture (an intuition video once at the start of a unit), a lesson that opens with its lecture clip, practice with the clip in picture in picture, and feedback that offers the clip again.
   - "v1 first draft": kept for comparison.
 - **Design docs:** `DESIGN.md` (visual system), `PRODUCT.md` (product facts), `docs/design/surface-brief.md` (direction) and `docs/design/audit-v1.md` (v1 scored 9/20).
 - **Design review:** an independent reviewer checked v2 twice; the last verdict was "fix". That batch is applied but was not re-reviewed. Known gaps: Plan and Progress are only specified in dark, not drawn. The 13-inch and portrait layouts are written in `DESIGN.md`, not drawn.
 - **Name and icon:** the app is called Quire. The icon is `App/Quire.icon` (option 3 on the canvas page "App name and icon"). `ictool` renders it cleanly in all six iOS appearances, and it shows on the simulator home screen. It has not been seen on a real iPad yet.
 - **Research:** `docs/research/similar-apps.md` (28 apps) and `docs/research/handwriting-training.md` (43 sources).
+- **Preloaded math program (2026-11-26):** a plan and tooling to digest the Math Self-Study Roadmap with Claude Haiku 5.5 on the Mac. Start at `docs/curriculum/digestion-plan.md`.
+  - `docs/curriculum/manifest.json` lists 125 sources in 23 subjects, every link checked (26 intuition sources added the same day, for the subjects the roadmap gives none); `books-to-buy.md` lists the paid books.
+  - `scripts/curriculum/prep.py` fetches units (captions, OCW PDFs, book pages), runs one `claude -p` Haiku call per unit, and validates the JSON. `docs/curriculum/haiku-runbook.md` has the commands.
+  - Tested on 2 Leonard lectures (with the frames pass), 6 MIT 18.06SC problem sets and one 20-page book unit. Those digests are in `staging/curriculum/` (git-ignored). Nothing else is digested yet.
+  - The 16 paid books are in `staging/curriculum/*/*/raw/` and prepped (514 units, with Spivak's answer book); 3 units digested as a test. See `books-to-buy.md`.
+  - Video clips (2026-11-26): `App/Views/VideoClipView.swift` plays a stretch of a YouTube video in YouTube's embedded player inside a web view, from a start to an end second. Debug launch: `-clip fYyARMqiaag 70 360 -autoplay` (Leonard, slope from two points). No simulator plays YouTube video, Safari included: it buffers forever. On a real iPad (iPad Pro 13-inch M4, iPadOS 26.5) it plays. YouTube ignores its own end time once the viewer seeks, so the page pauses at the end itself; tested, it stops on time. The owner checked it on 2026-11-26: playback and picture in picture work, and no ads showed. The lesson screens are mocked up on the canvas page "Lessons with video".
+  - Wave 1 digestion started 2026-11-26. Captions take about 11 s a video and WhisperX about 10 minutes, so the run fetches captioned videos first (`prep --no-whisper`) and transcribes the rest in a second pass.
+  - Next: run wave 1, then the build step (merge topics into skills, verify answers, write `TutorCore` bundles), described in the plan.
 - **Git:** first commit 2026-11-20 on `master`, no remote. The repo uses the GitHub no-reply address as author. Ask before committing.
 
 ## Owner decisions
 
-The owner approved the v2 and handwriting screens on 2026-11-20, and chose the name Quire and the Q-with-a-tick icon the same day.
+The owner approved the v2 and handwriting screens on 2026-11-20, and chose the name Quire and the Q-with-a-tick icon the same day. On 2026-11-26 the owner approved the four "Lessons with video" screens, and agreed to add intuition sources for subjects the roadmap gives none.
+
+Later on 2026-11-20 the owner decided:
+- **Grounding:** use the source book's own exercises and answers first, per skill. Generate new exercises only when those run out, and keep a generated one only if a second independent solve gets the same answer.
+- **Lessons:** each skill gets a lesson (the rule, why, a worked example, the common mistake) written from its source pages in the book's notation, saved, shown before the first exercise and on demand. Skill extraction must record page numbers per skill for this.
+- **Providers:** support Google Gemini, OpenAI and DeepSeek alongside Claude, through the existing `LLMClient` interface. This changes the "Claude only" rule in `CLAUDE.md` once built.
+- The owner will supply more documents to digest before this work starts.
 
 ## Parked work, in suggested order
 
