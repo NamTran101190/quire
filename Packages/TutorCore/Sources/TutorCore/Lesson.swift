@@ -64,9 +64,10 @@ public struct WorkedExample: Codable, Sendable, Equatable {
 }
 
 extension TutorState {
-    /// Show the lesson before this exercise: the skill has one and the learner has not seen it.
+    /// Show the lesson before this exercise: the skill has one, the learner has not seen it, and
+    /// has not practised the skill yet (skills practised before lessons existed don't get one unasked).
     public func needsLesson(_ skillKey: String) -> Bool {
-        skills[skillKey]?.lesson != nil && !seenLessons.contains(skillKey)
+        skills[skillKey]?.lesson != nil && !seenLessons.contains(skillKey) && state(skillKey).attempts == 0
     }
 
     public mutating func markLessonSeen(_ skillKey: String) { seenLessons.insert(skillKey) }

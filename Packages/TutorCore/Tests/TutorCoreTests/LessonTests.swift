@@ -42,6 +42,12 @@ import Testing
         #expect(!s.needsLesson("a"))
     }
 
+    @Test func noLessonUnaskedForASkillAlreadyPractised() {
+        var s = state()
+        s.skillStates["a"] = mastered()
+        #expect(!s.needsLesson("a"))
+    }
+
     @Test func bigPictureOnlyBeforeUnitsFirstSkillAndOnce() {
         var s = state()
         #expect(s.bigPicture(before: "a", subject: .math) == clip)
