@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Feedback with rewatch</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:-apple-system,"SF Pro Text",system-ui,"Helvetica Neue",sans-serif;-webkit-font-smoothing:antialiased;color:#000}
+a{text-decoration:none}
+.glass{background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);border:.5px solid rgba(255,255,255,.9);box-shadow:0 10px 30px rgba(0,0,0,.10)}
+.circle{width:44px;height:44px;border-radius:22px;display:flex;align-items:center;justify-content:center;border:none;font-family:inherit;color:#000;background:transparent}
+.ink{position:absolute;left:48px;font-family:Caveat,cursive;font-size:46px;font-weight:500;color:#1C1C1E;line-height:46px;white-space:nowrap}
+.note{position:absolute;left:556px;width:250px;display:flex;align-items:flex-start;gap:8px;font-size:15px;line-height:1.3}
+.note svg{flex-shrink:0;margin-top:1px}
+.read{color:#3634A3}
+.group{background:#FFFFFF;border-radius:20px;overflow:hidden}
+.hrow{display:flex;align-items:center;gap:12px;min-height:50px;padding:8px 16px;font-size:17px;color:#3634A3;background:#fff;border:none;width:100%;text-align:left;font-family:inherit;cursor:pointer;box-sizing:border-box}
+.btn{min-height:50px;border-radius:25px;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:600;border:none;font-family:inherit;flex:1}
+.board{position:absolute;font-family:"Bradley Hand","Segoe Print",cursive;color:#F2F2EA;font-size:12px;white-space:nowrap}
+</style>
+</helmet>
+<div style="width: 1180px; height: 820px; position: relative; overflow: hidden; background: #F2F2F7">
+
+  <section aria-label="Your answer with the tutor's notes" style="position: absolute; left: 0; top: 0; bottom: 0; width: 820px; background-color: #FFFFFF; background-image: linear-gradient(rgba(0,0,0,.055) 1px, transparent 1px), linear-gradient(90deg, rgba(0,0,0,.055) 1px, transparent 1px); background-size: 28px 28px">
+    <div style="position: absolute; left: 16px; right: 16px; top: 14px; display: flex; align-items: center; gap: 12px; z-index: 2">
+      <a href="V2Today.dc.html" class="glass circle" aria-label="End session"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></a>
+      <div style="flex-grow: 1; display: flex; justify-content: center">
+        <div class="glass" style="height: 44px; border-radius: 22px; padding: 0 18px; display: flex; align-items: center; gap: 10px">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#30B0C7" stroke-width="2.4" aria-hidden="true"><path d="M3 13h3l3 7 5-16h7"/></svg>
+          <span style="font-size: 15px; font-weight: 600">Math</span><span style="font-size: 15px">1 of 6</span>
+        </div>
+      </div>
+      <div class="glass" style="height: 44px; border-radius: 22px; display: flex; align-items: center; padding: 0 2px">
+        <a href="LessonClip.dc.html" class="circle" aria-label="Show lesson"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5zM13 4h5.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H13z"/></svg></a>
+        <button type="button" class="circle" aria-label="Undo"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+        <button type="button" class="circle" aria-label="Hide side panel" aria-pressed="true" style="color: #5856D6"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M15 5v14"/></svg></button>
+      </div>
+    </div>
+
+    <div style="position: absolute; left: 48px; right: 290px; top: 84px">
+      <h1 style="margin: 0; font-size: 20px; font-weight: 600">Find the slope of the line through (−1, 5) and (3, −3).</h1>
+    </div>
+
+    <div class="ink" style="top: 200px; text-decoration: underline wavy #FF9500; text-decoration-thickness: 2px; text-underline-offset: 9px">m = (−3 − 5) / (3 − 1)</div>
+    <div class="ink" style="top: 272px">m = −8 / 2</div>
+    <div class="ink" style="top: 344px">m = −4</div>
+
+    <div aria-hidden="true" style="position: absolute; top: 192px; bottom: 110px; left: 540px; border-left: 1.5px solid rgba(88,86,214,.35)"></div>
+
+    <div class="note" style="top: 196px">
+      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#FF9500"/><path d="M12 6.5v7M12 17v.1" stroke="#fff" stroke-width="2.6" fill="none"/></svg>
+      <span><span class="read">Read: m = (−3 − 5) / (3 − 1)</span><br><b>First slip.</b> Look at x₁ again.</span></div>
+    <div class="note" style="top: 276px">
+      <span style="width: 18px; flex-shrink: 0"></span>
+      <span><span class="read">Read: m = −8 / 2</span><br>Follows from line 1.</span></div>
+    <div class="note" style="top: 348px">
+      <span style="width: 18px; flex-shrink: 0"></span>
+      <span><span class="read">Read: m = −4</span><br>Follows from line 2.</span></div>
+  </section>
+
+  <aside aria-label="Feedback" aria-live="polite" style="position: absolute; left: 820px; top: 0; bottom: 0; right: 0; border-left: .5px solid rgba(60,60,67,.29); padding: 24px 18px 18px; box-sizing: border-box; display: flex; flex-direction: column; gap: 18px">
+    <div style="display: flex; flex-direction: column; gap: 6px; padding: 0 4px">
+      <svg width="34" height="34" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#FF9500"/><path d="M12 6.5v7M12 17v.1" stroke="#fff" stroke-width="2.4" fill="none"/></svg>
+      <h2 style="margin: 0; font-size: 28px; font-weight: 700">One slip</h2>
+      <div style="font-size: 15px">Right formula, partial credit.</div>
+    </div>
+    <div class="group" style="padding: 14px 16px; font-size: 17px; line-height: 1.4">The top of the fraction is right. In the bottom, check what you subtracted: x₁ is a negative number.</div>
+
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <div class="group">
+        <sc-if value="{{ watching }}" hint-placeholder-val="{{ false }}">
+          <div style="position: relative; height: 160px; background: #405246" role="region" aria-label="Lecture clip">
+            <div aria-hidden="true">
+              <div class="board" style="left: 16px; top: 40px">m = (2 − (−3)) / (8 − (−2)) = 5/10</div>
+              <div class="board" style="left: 16px; top: 64px">m = 1/2</div>
+            </div>
+            <div style="position: absolute; left: 12px; right: 12px; bottom: 10px; display: flex; align-items: center; gap: 10px">
+              <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3v14H7zM14 5h3v14h-3z" fill="#fff"/></svg>
+              <div style="flex-grow: 1; height: 4px; border-radius: 2px; background: rgba(255,255,255,.35)"><div style="width: 8%; height: 4px; border-radius: 2px; background: #fff"></div></div>
+              <span style="font-size: 12px; color: #fff">1:32 / 6:00</span>
+            </div>
+          </div>
+        </sc-if>
+        <button type="button" class="hrow" onClick="{{ toggle }}">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M10 9.5v5l4.5-2.5z" fill="currentColor"/></svg>
+          <span style="display: flex; flex-direction: column"><span>{{ rowLabel }}</span><span style="font-size: 13px; color: rgba(60,60,67,.6)">Professor Leonard, 1:10 to 6:00</span></span>
+        </button>
+        <button type="button" class="hrow" style="border-top: .5px solid rgba(60,60,67,.29)">Show Next Step</button>
+      </div>
+      <div style="font-size: 13px; margin: 0 16px">Rewatching is free. Steps count a little less toward learned.</div>
+    </div>
+
+    <div style="flex-grow: 1"></div>
+    <div style="display: flex; gap: 10px">
+      <a href="LessonPractice.dc.html" class="btn" style="background: rgba(88,86,214,.14); color: #3634A3">Fix on Page</a>
+      <a href="LessonClip.dc.html" class="btn" style="background: #5856D6; color: #FFFFFF">Next</a>
+    </div>
+  </aside>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1180,"height":820}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { watching: false }; }
+  renderVals() {
+    const w = this.state.watching;
+    return { watching: w, rowLabel: w ? 'Hide Clip' : 'Rewatch the Lesson Clip', toggle: () => this.setState({ watching: !w }) };
+  }
+}
+</script>
+</body>
+</html>

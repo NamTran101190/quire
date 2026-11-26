@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Big picture</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;font-family:-apple-system,"SF Pro Text",system-ui,"Helvetica Neue",sans-serif;-webkit-font-smoothing:antialiased;color:#000}
+a{text-decoration:none}
+.glass{background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);border:.5px solid rgba(255,255,255,.9);box-shadow:0 10px 30px rgba(0,0,0,.10)}
+.circle{width:44px;height:44px;border-radius:22px;display:flex;align-items:center;justify-content:center;border:none;font-family:inherit;color:#000;background:transparent}
+.group{background:#FFFFFF;border-radius:20px;overflow:hidden}
+.hdr{margin:0 0 8px 16px;font-size:13px;font-weight:600;color:rgba(60,60,67,.6);text-transform:uppercase;letter-spacing:.02em}
+.row{display:flex;align-items:center;gap:12px;min-height:48px;padding:8px 16px;position:relative;font-size:17px}
+.row+.row::before{content:"";position:absolute;top:0;left:48px;right:0;height:.5px;background:rgba(60,60,67,.29)}
+.btn{min-height:50px;border-radius:25px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:17px;font-weight:600;border:none;font-family:inherit;padding:0 22px}
+</style>
+</helmet>
+<div style="width: 1180px; height: 820px; position: relative; overflow: hidden; background: #F2F2F7">
+
+  <div style="position: absolute; left: 16px; right: 16px; top: 14px; display: flex; align-items: center; gap: 12px; z-index: 2">
+    <a href="V2Today.dc.html" class="glass circle" aria-label="Close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></a>
+    <div style="flex-grow: 1; display: flex; justify-content: center">
+      <div class="glass" style="height: 44px; border-radius: 22px; padding: 0 18px; display: flex; align-items: center; gap: 10px">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#30B0C7" stroke-width="2.4" aria-hidden="true"><path d="M3 13h3l3 7 5-16h7"/></svg>
+        <span style="font-size: 15px; font-weight: 600">Math</span><span style="font-size: 15px">New unit</span>
+      </div>
+    </div>
+    <a href="LessonClip.dc.html" class="glass" style="height: 44px; border-radius: 22px; display: inline-flex; align-items: center; padding: 0 18px; font-size: 17px; color: #000">Skip</a>
+  </div>
+
+  <main style="position: absolute; left: 40px; right: 40px; top: 80px; bottom: 24px; display: grid; grid-template-columns: 720px minmax(0, 1fr); gap: 28px">
+
+    <section aria-label="Intuition video" style="display: flex; flex-direction: column; gap: 14px">
+      <div style="padding: 0 4px; display: flex; flex-direction: column; gap: 4px">
+        <span style="font-size: 15px; font-weight: 600; color: #3634A3">Big Picture</span>
+        <h1 style="margin: 0; font-size: 34px; font-weight: 700">Calculus 1: the core ideas</h1>
+      </div>
+
+      <div style="position: relative; width: 720px; height: 405px; border-radius: 16px; overflow: hidden; background: #0E1A24">
+        <svg aria-hidden="true" width="720" height="405" viewBox="0 0 720 405" style="position: absolute; inset: 0">
+          <circle cx="360" cy="215" r="120" fill="none" stroke="#58C4DD" stroke-width="3"/>
+          <circle cx="360" cy="215" r="90" fill="none" stroke="#58C4DD" stroke-width="3" opacity=".75"/>
+          <circle cx="360" cy="215" r="60" fill="none" stroke="#58C4DD" stroke-width="3" opacity=".5"/>
+          <circle cx="360" cy="215" r="30" fill="none" stroke="#58C4DD" stroke-width="3" opacity=".3"/>
+          <path d="M360 215 L480 215" stroke="#FFFF00" stroke-width="3"/>
+          <text x="416" y="206" fill="#FFFF00" font-size="20" font-family="Georgia, serif" font-style="italic">r</text>
+        </svg>
+        <div style="position: absolute; left: 0; right: 0; top: 0; padding: 14px 16px; display: flex; flex-direction: column; gap: 2px; background: linear-gradient(180deg, rgba(0,0,0,.55), transparent); color: #fff">
+          <span style="font-size: 15px; font-weight: 600">The essence of calculus</span>
+          <span style="font-size: 13px">3Blue1Brown</span>
+        </div>
+        <sc-if value="{{ paused }}" hint-placeholder-val="{{ true }}">
+          <button type="button" onClick="{{ play }}" aria-label="Play video" style="position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 76px; height: 76px; border-radius: 38px; border: none; background: rgba(0,0,0,.55); display: flex; align-items: center; justify-content: center"><svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="#fff"/></svg></button>
+        </sc-if>
+        <sc-if value="{{ playing }}" hint-placeholder-val="{{ false }}">
+          <button type="button" onClick="{{ pause }}" aria-label="Pause video" style="position: absolute; left: 16px; bottom: 14px; width: 44px; height: 44px; border-radius: 22px; border: none; background: rgba(0,0,0,.55); display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3v14H7zM14 5h3v14h-3z" fill="#fff"/></svg></button>
+        </sc-if>
+      </div>
+
+      <div style="display: flex; justify-content: space-between; padding: 0 4px; font-size: 15px">
+        <span>17 minutes. No questions after it.</span>
+        <span style="color: rgba(60,60,67,.6)">Chapter 1 of Essence of Calculus</span>
+      </div>
+    </section>
+
+    <section aria-label="In this unit" style="display: flex; flex-direction: column; gap: 22px; overflow: hidden">
+      <div style="font-size: 17px; line-height: 1.4; padding: 0 4px">Watch for the idea, not the details. The lessons that follow teach each step and give you practice.</div>
+      <div>
+        <h2 class="hdr">In this unit</h2>
+        <div class="group">
+          <div class="row"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="rgba(60,60,67,.6)" stroke-width="1.8"/></svg>Slope from two points</div>
+          <div class="row"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="rgba(60,60,67,.6)" stroke-width="1.8"/></svg>Point-slope form of a line</div>
+          <div class="row"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="rgba(60,60,67,.6)" stroke-width="1.8"/></svg>Parallel and perpendicular lines</div>
+          <div class="row"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="rgba(60,60,67,.6)" stroke-width="1.8"/></svg>What a function is</div>
+          <div class="row"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="rgba(60,60,67,.6)" stroke-width="1.8"/></svg>Natural domain</div>
+          <div class="row" style="color: rgba(60,60,67,.6); font-size: 15px">and 15 more</div>
+        </div>
+      </div>
+      <div style="flex-grow: 1"></div>
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <a href="LessonClip.dc.html" class="btn" style="background: #5856D6; color: #FFFFFF">Start First Lesson</a>
+        <div style="font-size: 13px; color: rgba(60,60,67,.6); text-align: center">You can watch it again from the plan.</div>
+      </div>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1180,"height":820}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { playing: false }; }
+  renderVals() {
+    const p = this.state.playing;
+    return { playing: p, paused: !p, play: () => this.setState({ playing: true }), pause: () => this.setState({ playing: false }) };
+  }
+}
+</script>
+</body>
+</html>
