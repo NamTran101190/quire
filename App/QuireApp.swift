@@ -17,7 +17,7 @@ struct QuireApp: App {
 
     @ViewBuilder private var root: some View {
         #if DEBUG
-        if let clip = Launch.clip { VideoClipPreview(clip: clip) } else { RootView() }
+        if let clip = Launch.clip { VideoClipPreview(clip: clip, autoplay: Launch.args.contains("-autoplay")) } else { RootView() }
         #else
         RootView()
         #endif
@@ -104,8 +104,7 @@ enum Launch {
     /// `-clip <video id> <start s> <end s>` opens the video clip preview; `-autoplay` starts it.
     static var clip: VideoClip? {
         guard let i = args.firstIndex(of: "-clip"), args.indices.contains(i + 2), let start = Int(args[i + 2]) else { return nil }
-        return VideoClip(videoID: args[i + 1], start: start, end: args.indices.contains(i + 3) ? Int(args[i + 3]) : nil,
-                         autoplay: args.contains("-autoplay"))
+        return VideoClip(videoID: args[i + 1], start: start, end: args.indices.contains(i + 3) ? Int(args[i + 3]) : nil)
     }
     #else
     @MainActor static func demoDrawing() -> PKDrawing? { nil }

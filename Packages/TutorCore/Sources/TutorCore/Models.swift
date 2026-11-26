@@ -78,12 +78,14 @@ public struct Skill: Codable, Sendable, Identifiable, Equatable {
     public var prerequisites: [String]
     /// Short excerpts from the source, used to keep generated exercises on-material.
     public var examples: [String]
+    /// Preloaded skills carry a lesson; skills read from the learner's own material do not yet.
+    public var lesson: Lesson?
     public var id: String { key }
 
     public init(key: String, subject: Subject, title: String, summary: String,
-                prerequisites: [String] = [], examples: [String] = []) {
+                prerequisites: [String] = [], examples: [String] = [], lesson: Lesson? = nil) {
         self.key = key; self.subject = subject; self.title = title; self.summary = summary
-        self.prerequisites = prerequisites; self.examples = examples
+        self.prerequisites = prerequisites; self.examples = examples; self.lesson = lesson
     }
 }
 
@@ -120,10 +122,13 @@ public struct PlanUnit: Codable, Sendable, Equatable, Identifiable {
     public var startDate: Date
     public var endDate: Date
     public var focus: String
+    /// A short intuition video shown once, before the unit's first lesson.
+    public var intuition: VideoClip?
     public var id: String { title + startDate.description }
 
-    public init(title: String, skillKeys: [String], startDate: Date, endDate: Date, focus: String) {
+    public init(title: String, skillKeys: [String], startDate: Date, endDate: Date, focus: String, intuition: VideoClip? = nil) {
         self.title = title; self.skillKeys = skillKeys; self.startDate = startDate; self.endDate = endDate; self.focus = focus
+        self.intuition = intuition
     }
 }
 
@@ -268,11 +273,16 @@ public struct TutorState: Codable, Sendable, Equatable {
     public var lastReplan: [Subject: Date] = [:]
     /// Handwriting state per character. Fed by drills and misreads, never by subject grades.
     public var glyphs: [String: GlyphState] = [:]
+    /// Skills whose lesson the learner has seen.
+    public var seenLessons: Set<String> = []
+    /// Intuition videos (by video ID) the learner watched or skipped.
+    public var watchedIntuition: Set<String> = []
 
     public init() {}
 
     enum CodingKeys: String, CodingKey {
         case profile, materials, skills, skillStates, goals, plans, queue, attempts, lastReplan, glyphs
+        case seenLessons, watchedIntuition
     }
 
     /// Every field is optional on load, so state saved by an older build still opens.
@@ -288,6 +298,8 @@ public struct TutorState: Codable, Sendable, Equatable {
         attempts = try c.decodeIfPresent([Attempt].self, forKey: .attempts) ?? []
         lastReplan = try c.decodeIfPresent([Subject: Date].self, forKey: .lastReplan) ?? [:]
         glyphs = try c.decodeIfPresent([String: GlyphState].self, forKey: .glyphs) ?? [:]
+        seenLessons = try c.decodeIfPresent(Set<String>.self, forKey: .seenLessons) ?? []
+        watchedIntuition = try c.decodeIfPresent(Set<String>.self, forKey: .watchedIntuition) ?? []
     }
 
     public func skills(for subject: Subject) -> [Skill] {
@@ -301,6 +313,7 @@ public struct TutorState: Codable, Sendable, Equatable {
             if var existing = skills[s.key] {
                 existing.examples = Array((existing.examples + s.examples).prefix(8))
                 existing.prerequisites = Array(Set(existing.prerequisites + s.prerequisites))
+                existing.lesson = existing.lesson ?? s.lesson
                 skills[s.key] = existing
             } else {
                 skills[s.key] = s
