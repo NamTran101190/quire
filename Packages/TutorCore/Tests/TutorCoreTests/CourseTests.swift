@@ -1,0 +1,138 @@
+import Foundation
+import Testing
+@testable import TutorCore
+
+@Suite struct CourseTests {
+    let now = Date(timeIntervalSince1970: 1_800_000_000)
+
+    func bundle(version: Int = 1, rule: String = "Add the numerators.") -> CourseBundle {
+        let json = """
+        {"format": "quire-curriculum", "version": \(version), "id": "pa", "title": "Pre-algebra", "subject": "math",
+         "credit": "OpenStax",
+         "units": [{"title": "Whole Numbers", "focus": "", "skills": ["pa.1", "pa.2"], "intuition": null},
+                   {"title": "Fractions", "focus": "", "skills": ["pa.3"],
+                    "intuition": {"videoID": "v9", "start": 0, "end": 600, "title": "Why fractions", "channel": "3Blue1Brown"}}],
+         "skills": [
+          {"key": "pa.1", "title": "Add whole numbers", "summary": "", "prerequisites": [], "examples": ["2 + 3"], "lesson": null},
+          {"key": "pa.2", "title": "Subtract whole numbers", "summary": "", "prerequisites": ["pa.1"], "examples": [], "lesson": null},
+          {"key": "pa.3", "title": "Add fractions", "summary": "", "prerequisites": ["pa.2"], "examples": [],
+           "lesson": {"clip": {"videoID": "v1", "start": 70, "end": 360, "title": "Fractions", "channel": "Professor Leonard"},
+                      "rule": "\(rule)", "why": "", "example": null, "mistake": "", "sourceRef": "OpenStax"}}],
+         "exercises": [
+          {"id": "00000000-0000-0000-0000-000000000001", "skill": "pa.1", "difficulty": 2, "prompt": "2 + 3", "answer": "5"},
+          {"id": "00000000-0000-0000-0000-000000000002", "skill": "pa.1", "difficulty": 2, "prompt": "4 + 4", "answer": "8"},
+          {"id": "00000000-0000-0000-0000-000000000003", "skill": "pa.1", "difficulty": 3, "prompt": "17 + 25", "answer": "42"},
+          {"id": "00000000-0000-0000-0000-000000000004", "skill": "pa.1", "difficulty": 5, "prompt": "hard", "answer": "x"},
+          {"id": "00000000-0000-0000-0000-000000000005", "skill": "pa.3", "difficulty": 2, "prompt": "1/4 + 2/4", "answer": "3/4"}]}
+        """
+        return try! CourseBundle.decode(Data(json.utf8))
+    }
+
+    @Test func rejectsOtherJSON() {
+        #expect(throws: (any Error).self) { try CourseBundle.decode(Data(#"{"format": "x"}"#.utf8)) }
+    }
+
+    @Test func importAddsSkillsBankAndDatedPlan() {
+        var s = TutorState()
+        s.profile.dailyMinutes[.math] = 15
+        #expect(bundle().apply(to: &s, now: now))
+        #expect(s.skills.count == 3)
+        #expect(s.skills["pa.3"]?.lesson?.clip?.start == 70)
+        #expect(s.bank.count == 5)
+        #expect(s.bank.allSatisfy { $0.mode == .handwriting && $0.subject == .math })
+        let units = s.plans[.math]!.units
+        #expect(units.map(\.title) == ["Whole Numbers", "Fractions"])
+        // 2 skills x 15 min at 15 min a day is 2 days; the next unit starts when it ends.
+        #expect(units[0].startDate == now)
+        #expect(units[1].startDate == units[0].endDate)
+        #expect(units[1].intuition?.videoID == "v9")
+        #expect(s.goals[.math]?.targetDate == units[1].endDate)
+        #expect(s.courses["pa"] == 1)
+    }
+
+    @Test func courseGoesBeforeUnitsFromOwnMaterial() {
+        var s = TutorState()
+        let past = now.addingTimeInterval(-86_400 * 7)
+        s.skills["alg.factor"] = Skill(key: "alg.factor", subject: .math, title: "Factoring", summary: "")
+        s.plans[.math] = LearningPlan(subject: .math, summary: "", strategy: "", units: [
+            PlanUnit(title: "Factoring toolkit", skillKeys: ["alg.factor"], startDate: past, endDate: past.addingTimeInterval(86_400), focus: "")
+        ], createdAt: past, revision: 1)
+        s.goals[.math] = Goal(subject: .math, statement: "Pass math", targetDate: past, startDate: past)
+        bundle().apply(to: &s, now: now)
+        let units = s.plans[.math]!.units
+        #expect(units.map(\.title) == ["Whole Numbers", "Fractions", "Factoring toolkit"])
+        #expect(units[0].startDate == now)
+        #expect(units[2].startDate == units[1].endDate)
+        #expect(units[2].endDate == units[2].startDate.addingTimeInterval(86_400))
+        #expect(Learner.nextExercise(subject: .math, state: { var t = s; Learner.stockFromBank(subject: .math, state: &t, now: now); return t }(), now: now)?.skillKey == "pa.1")
+        #expect(s.goals[.math]?.statement == "Pass math")
+        #expect(s.goals[.math]?.targetDate == units[2].endDate)
+    }
+
+    @Test func secondCourseFollowsTheFirst() {
+        var s = TutorState()
+        bundle().apply(to: &s, now: now)
+        var b = bundle()
+        b.id = "alg"; b.title = "Algebra"
+        b.units = [.init(title: "Equations", focus: "", skills: ["alg.1"], intuition: nil)]
+        b.skills = [.init(key: "alg.1", title: "Solve", summary: "", prerequisites: [], examples: [], lesson: nil)]
+        b.exercises = []
+        b.apply(to: &s, now: now)
+        let units = s.plans[.math]!.units
+        #expect(units.map(\.title) == ["Whole Numbers", "Fractions", "Equations"])
+        #expect(units[2].startDate == units[1].endDate)
+    }
+
+    @Test func sameVersionIsANoOp() {
+        var s = TutorState()
+        bundle().apply(to: &s, now: now)
+        #expect(!bundle().apply(to: &s, now: now))
+        #expect(s.bank.count == 5)
+        #expect(s.plans[.math]!.units.count == 2)
+    }
+
+    @Test func newerVersionUpdatesLessonsKeepsProgressAndDates() {
+        var s = TutorState()
+        bundle().apply(to: &s, now: now)
+        var known = SkillState(); known.pKnown = 0.9
+        s.skillStates["pa.1"] = known
+        let dates = s.plans[.math]!.units.map(\.startDate)
+        #expect(bundle(version: 2, rule: "Same denominator: add the tops.").apply(to: &s, now: now.addingTimeInterval(86_400 * 5)))
+        #expect(s.skills["pa.3"]?.lesson?.rule == "Same denominator: add the tops.")
+        #expect(s.skillStates["pa.1"]?.pKnown == 0.9)
+        #expect(s.bank.count == 5)
+        #expect(s.plans[.math]!.units.map(\.startDate) == dates)
+    }
+
+    @Test func practiceDrawsFromBankBeforeGenerating() {
+        var s = TutorState()
+        bundle().apply(to: &s, now: now)
+        let short = Learner.stockFromBank(subject: .math, state: &s, now: now)
+        // pa.1 is the first open skill at difficulty 2: three bank exercises within 1 of it, not the difficulty-5 one.
+        let queued = s.queue.filter { $0.skillKey == "pa.1" }
+        #expect(queued.count == 3)
+        #expect(!queued.contains { $0.difficulty == 5 })
+        #expect(!short.contains { $0.key == "pa.1" })
+        #expect(Learner.nextExercise(subject: .math, state: s, now: now)?.skillKey == "pa.1")
+    }
+
+    @Test func usedBankExercisesAreNotQueuedAgain() throws {
+        var s = TutorState()
+        bundle().apply(to: &s, now: now)
+        Learner.stockFromBank(subject: .math, state: &s, now: now)
+        let first = s.queue.first { $0.skillKey == "pa.1" }!
+        let grade = Grade(score: 1, verdict: .correct, lines: [], feedback: "", stepIssues: [], errorTags: [], misconception: "")
+        try Learner.record(first, grade: grade, usedHint: false, seconds: 30, into: &s, now: now)
+        s.queue.removeAll()
+        Learner.stockFromBank(subject: .math, state: &s, now: now)
+        #expect(!s.queue.contains { $0.id == first.id })
+    }
+
+    @Test func skillWithoutBankExercisesIsReportedShort() {
+        var s = TutorState()
+        bundle().apply(to: &s, now: now)
+        s.bank.removeAll { $0.skillKey == "pa.1" }
+        let short = Learner.stockFromBank(subject: .math, state: &s, now: now)
+        #expect(short.contains { $0.key == "pa.1" })
+    }
+}

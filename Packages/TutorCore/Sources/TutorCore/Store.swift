@@ -30,6 +30,14 @@ public actor Store {
         return name
     }
 
+    /// Course bundles waiting in `Courses/` (copied there from the Mac or the Files app).
+    public var coursesDir: URL { root.appendingPathComponent("Courses", isDirectory: true) }
+
+    public func courseFiles() -> [Data] {
+        let urls = (try? FileManager.default.contentsOfDirectory(at: coursesDir, includingPropertiesForKeys: nil)) ?? []
+        return urls.filter { $0.lastPathComponent.hasSuffix(".quire.json") }.compactMap { try? Data(contentsOf: $0) }
+    }
+
     public func materialData(_ fileName: String) throws -> Data {
         try Data(contentsOf: materialsDir.appendingPathComponent(fileName))
     }

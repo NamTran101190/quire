@@ -277,12 +277,16 @@ public struct TutorState: Codable, Sendable, Equatable {
     public var seenLessons: Set<String> = []
     /// Intuition videos (by video ID) the learner watched or skipped.
     public var watchedIntuition: Set<String> = []
+    /// Exercises from imported courses, with official answers. Practice draws from here before generating.
+    public var bank: [Exercise] = []
+    /// Imported courses: course id to bundle version.
+    public var courses: [String: Int] = [:]
 
     public init() {}
 
     enum CodingKeys: String, CodingKey {
         case profile, materials, skills, skillStates, goals, plans, queue, attempts, lastReplan, glyphs
-        case seenLessons, watchedIntuition
+        case seenLessons, watchedIntuition, bank, courses
     }
 
     /// Every field is optional on load, so state saved by an older build still opens.
@@ -300,6 +304,8 @@ public struct TutorState: Codable, Sendable, Equatable {
         glyphs = try c.decodeIfPresent([String: GlyphState].self, forKey: .glyphs) ?? [:]
         seenLessons = try c.decodeIfPresent(Set<String>.self, forKey: .seenLessons) ?? []
         watchedIntuition = try c.decodeIfPresent(Set<String>.self, forKey: .watchedIntuition) ?? []
+        bank = try c.decodeIfPresent([Exercise].self, forKey: .bank) ?? []
+        courses = try c.decodeIfPresent([String: Int].self, forKey: .courses) ?? [:]
     }
 
     public func skills(for subject: Subject) -> [Skill] {

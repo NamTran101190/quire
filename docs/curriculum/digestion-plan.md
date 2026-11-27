@@ -86,7 +86,7 @@ Each call stays under 40K tokens of content plus Claude Code's own prompt, well 
 
 ## After digestion: the build step
 
-This is the work to come back to. It runs with a stronger model, because it needs judgment.
+This runs with a stronger model, because it needs judgment. How it is built so far is in `docs/STATUS.md` ("Courses"); for wave 1 courses, the OpenStax book's objectives serve as the skill list, which settles step 2 without merging.
 
 1. Parse the OpenStax books into exercises with answers.
 2. Merge topics across a subject's sources into one skill list. Topic keys differ between sources; `roadmap_topic` groups them first.

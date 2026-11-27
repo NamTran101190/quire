@@ -28,6 +28,18 @@ final class AppModel {
 
     func load() async {
         do { state = try await store.load() } catch { self.error = "Could not load saved data: \(error.localizedDescription)" }
+        await importCourses()
+    }
+
+    /// Courses copied into Documents/Courses (`<id>.quire.json`) join the plan; newer versions update it.
+    func importCourses() async {
+        let added = await store.courseFiles().compactMap { try? CourseBundle.decode($0) }
+            .sorted { $0.id < $1.id }
+            .filter { $0.apply(to: &state) }
+        guard !added.isEmpty else { return }
+        save()
+        for subject in Set(added.map(\.subject)) { refill(subject) }
+        offerCheck = added.first?.subject
     }
 
     func save() {
@@ -133,7 +145,10 @@ final class AppModel {
 
     /// Keep a few exercises ready so feedback-to-next is instant.
     func refill(_ subject: Subject) {
-        for item in Learner.needsExercises(subject: subject, state: state) where !refilling.contains(item.key) {
+        let before = state.queue.count
+        let short = Learner.stockFromBank(subject: subject, state: &state)
+        if state.queue.count != before { save() }
+        for item in short where !refilling.contains(item.key) {
             refilling.insert(item.key)
             let snapshot = state
             Task {
@@ -204,6 +219,9 @@ final class AppModel {
     // MARK: Quick check
 
     func diagnosticExercise(_ key: String) async -> Exercise? {
+        // A course's own exercise, middle difficulty, beats writing one.
+        let banked = state.bank.filter { $0.skillKey == key }
+        if let ex = banked.first(where: { $0.difficulty == 3 }) ?? banked.first { return ex }
         let snapshot = state
         let item = ScheduledSkill(key: key, reason: .diagnostic, difficulty: 3)
         return await run("Writing a question") {
