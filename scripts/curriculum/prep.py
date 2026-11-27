@@ -126,12 +126,12 @@ def captions(vid, tmp):
 
 
 def whisper(vid, tmp):
-    """Fallback for videos without captions: local WhisperX on the audio."""
+    """Fallback for videos without captions: local Whisper large-v3-turbo on the Apple GPU (mlx-whisper)."""
     audio = os.path.join(tmp, f"{vid}.m4a")
     subprocess.run(["yt-dlp", "-f", "bestaudio[ext=m4a]/bestaudio", "-o", audio, f"https://youtu.be/{vid}"],
                    capture_output=True, check=True)
-    subprocess.run(["whisperx", audio, "--model", "small", "--device", "cpu", "--compute_type", "int8", "--language", "en",
-                    "--output_dir", tmp, "--output_format", "json"], capture_output=True, check=True)
+    subprocess.run(["mlx_whisper", audio, "--model", "mlx-community/whisper-large-v3-turbo", "--language", "en",
+                    "--output-dir", tmp, "--output-format", "json", "--verbose", "False"], capture_output=True, check=True)
     return [(x["start"], x["text"].strip()) for x in json.load(open(os.path.join(tmp, f"{vid}.json")))["segments"]]
 
 
@@ -166,7 +166,7 @@ def prep_youtube(s, d, limit, whisper_ok=True):
                 skipped += 1; continue
             if not segs:
                 try:
-                    segs, how = whisper(r["ref"], tmp), "whisperx"
+                    segs, how = whisper(r["ref"], tmp), "whisper"
                 except subprocess.CalledProcessError:
                     r["status"] = "unavailable"; write_index(d, rows)
                     print(f"{stem(r)}: no captions and no audio, marked unavailable"); continue

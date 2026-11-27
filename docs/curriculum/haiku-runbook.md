@@ -9,7 +9,7 @@ The digesting itself is done by `scripts/curriculum/prep.py run`, which starts o
 Run from the repo root (`~/dev/tutor`). All were installed and tested on 2026-11-26.
 
 - `yt-dlp`, `ffmpeg`, `deno` (yt-dlp uses it to solve YouTube's download challenge), `poppler` (the Read tool needs `pdftoppm` to open PDF page ranges): `brew install yt-dlp ffmpeg deno poppler`
-- `whisperx`, for videos without captions: `uv tool install whisperx`
+- `mlx-whisper`, for videos without captions: `uv tool install mlx-whisper` (Apple silicon only; it runs Whisper large-v3-turbo on the GPU and downloads the model on first use)
 - `uv`, which runs `prep.py` with its one dependency, `pypdf`
 - `claude`, signed in
 
@@ -27,7 +27,7 @@ Repeat until `next` prints `nothing left`. `--wave N` on `next` and `list` keeps
 
 Every command can be rerun safely. `prep` fetches only what is missing, and `run` skips units that already have a valid digest. Use `--limit N` to try a few units first, and `--jobs N` to change how many calls run at once.
 
-WhisperX takes about 10 minutes per lecture on the CPU, against about 11 seconds for captions. To keep Haiku busy, run `prep <source> --no-whisper` over a whole wave first, digest that, then prep again without the flag to transcribe the videos that have no captions.
+Transcribing takes about 13 minutes per hour of lecture, against about 11 seconds for captions. To keep Haiku busy, run `prep <source> --no-whisper` over a whole wave first, digest that, then prep again without the flag to transcribe the videos that have no captions.
 
 `scripts/curriculum/prep.py list` shows progress for every source.
 
@@ -37,7 +37,7 @@ WhisperX takes about 10 minutes per lecture on the CPU, against about 11 seconds
 
 ```bash
 scripts/curriculum/prep.py batch --kinds yt --wave 1 --no-whisper   # captioned videos of wave 1
-scripts/curriculum/prep.py batch --kinds yt --wave 1                # then the rest, with WhisperX
+scripts/curriculum/prep.py batch --kinds yt --wave 1                # then the rest, transcribed
 scripts/curriculum/prep.py batch --kinds ocw,book                   # MIT OCW and books, all waves
 ```
 
@@ -46,7 +46,7 @@ Send each batch's output to its own file in `staging/curriculum/logs/`, for exam
 Rules for running more than one job:
 
 - Each source has a lock (`.lock` in its folder, holding the job's process id). A second job skips a locked source, and a lock left by a job that died is taken over. Two jobs can never fetch or digest the same units.
-- Run at most one job with `yt` in `--kinds`. Two would double the requests to YouTube and risk being blocked. Books and OCW never touch YouTube.
+- Run at most one captions pass (`--no-whisper`) at a time. Two would double the requests to YouTube and risk being blocked. A transcribing pass (no `--no-whisper`) downloads only a few audio files an hour, so one captions pass may run beside it. Run only one transcribing pass at a time: each uses the whole GPU. Books and OCW never touch YouTube.
 - Each job runs `--jobs` Haiku calls at once (3 by default). Two jobs means 6 at a time, which uses a subscription's limit twice as fast.
 - A stopped or failed batch loses nothing: rerun the same command. Fetched units and valid digests are kept.
 

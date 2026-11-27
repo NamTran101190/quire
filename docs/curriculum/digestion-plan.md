@@ -29,7 +29,7 @@ The roadmap's links were checked one by one.
 
 Every source is split into **units**: one video, one MIT OCW problem set with its solutions, or 20 pages of a book. Haiku digests one unit at a time, each in a fresh `claude -p` call, so context never builds up. It writes one JSON file per unit: topics (each tagged with a roadmap topic), rules, common mistakes, prerequisites, worked examples with answers, and exercises with answers where the source has them.
 
-- **Videos:** the script downloads YouTube captions and merges them into one timestamped line per 30 seconds. Raw captions repeat every phrase two or three times, so this cuts tokens. Videos without captions go through WhisperX locally.
+- **Videos:** the script downloads YouTube captions and merges them into one timestamped line per 30 seconds. Raw captions repeat every phrase two or three times, so this cuts tokens. Videos without captions are transcribed locally with Whisper large-v3-turbo on the Mac's GPU.
 - **Board work:** captions mishear math and miss what is written on the board. When Haiku is unsure of any worked example, it flags the unit. A second pass saves up to 60 frames from the video (one per 20 s, duplicates dropped), and Haiku checks the unsure examples against them. In testing this recovered a problem the lecturer never read aloud.
 - **MIT OCW:** the script downloads the course zip, keeps the problem, solution and exam PDFs, and pairs each problem set with its solutions.
 - **Books:** free PDFs are split into 20-page units. A paid book joins once you put its PDF in its `raw/` folder.
