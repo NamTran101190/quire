@@ -39,11 +39,13 @@ struct PaperView: View {
             PaperLines(grid: exercise.subject == .math)
             Rectangle().fill(Color.noteInk.opacity(0.35)).frame(width: 1, height: Paper.size.height)
                 .offset(x: Paper.rule)
-            prompt
+            if exercise.audio == nil { prompt }
             if exercise.mode == .handwriting {
                 PencilCanvas(drawing: $drawing, allowFinger: allowFinger, controller: controller)
                     .allowsHitTesting(!locked)
             }
+            // Above the canvas, so Listen Again and Slower get the taps instead of the ink.
+            if exercise.audio != nil { prompt }
             ForEach(notes) { note in
                 NoteView(note: note, pick: picks[note.id], onPick: onPick)
                     .frame(width: Paper.notesWidth, alignment: .leading)
@@ -61,6 +63,7 @@ struct PaperView: View {
     private var prompt: some View {
         VStack(alignment: .leading, spacing: 16) {
             Text(exercise.prompt).font(.title2.weight(.semibold))
+            if let clip = exercise.audio { DictationControls(clip: clip) }
             if exercise.mode == .multipleChoice {
                 ForEach(exercise.choices.indices, id: \.self) { i in
                     Button { choice = i } label: {

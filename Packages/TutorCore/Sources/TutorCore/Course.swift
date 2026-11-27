@@ -25,6 +25,8 @@ public struct CourseBundle: Codable, Sendable, Equatable {
         public var difficulty: Int
         public var prompt: String
         public var answer: String
+        public var hint: String?
+        public var audio: AudioClip?
     }
 
     public var format: String
@@ -33,6 +35,8 @@ public struct CourseBundle: Codable, Sendable, Equatable {
     public var title: String
     public var subject: Subject
     public var credit: String
+    /// For a language course: the language taught, e.g. "Dutch". Becomes the learner's target language.
+    public var language: String?
     public var units: [Unit]
     public var skills: [BundleSkill]
     public var exercises: [BundleExercise]
@@ -65,8 +69,9 @@ public struct CourseBundle: Codable, Sendable, Equatable {
         state.bank.removeAll { skillKeys.contains($0.skillKey) }
         state.bank += exercises.map {
             Exercise(id: $0.id, skillKey: $0.skill, subject: subject, difficulty: $0.difficulty, mode: .handwriting,
-                     prompt: $0.prompt, referenceAnswer: $0.answer, createdAt: now)
+                     prompt: $0.prompt, referenceAnswer: $0.answer, hint: $0.hint ?? "", audio: $0.audio, createdAt: now)
         }
+        if subject == .language, let language { state.profile.targetLanguage = language }
 
         // Courses come first, in import order; units from the learner's own material follow them.
         var plan = state.plans[subject] ?? LearningPlan(subject: subject, summary: title, strategy: "", units: [], createdAt: now, revision: 0)

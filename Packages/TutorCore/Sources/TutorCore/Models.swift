@@ -166,15 +166,17 @@ public struct Exercise: Codable, Sendable, Identifiable, Equatable {
     public var referenceAnswer: String
     public var solutionSteps: [String]
     public var hint: String
+    /// Dictation: the learner hears this clip and writes what they heard (`referenceAnswer`).
+    public var audio: AudioClip?
     public var createdAt: Date
 
     public init(id: UUID = UUID(), skillKey: String, subject: Subject, difficulty: Int, mode: AnswerMode,
                 prompt: String, choices: [String] = [], correctChoice: Int? = nil, referenceAnswer: String,
-                solutionSteps: [String] = [], hint: String = "", createdAt: Date = .now) {
+                solutionSteps: [String] = [], hint: String = "", audio: AudioClip? = nil, createdAt: Date = .now) {
         self.id = id; self.skillKey = skillKey; self.subject = subject; self.difficulty = difficulty
         self.mode = mode; self.prompt = prompt; self.choices = choices; self.correctChoice = correctChoice
         self.referenceAnswer = referenceAnswer; self.solutionSteps = solutionSteps; self.hint = hint
-        self.createdAt = createdAt
+        self.audio = audio; self.createdAt = createdAt
     }
 }
 

@@ -26,7 +26,7 @@ struct QuireApp: App {
 
 /// Launch options. Release builds always start normally; debug builds accept
 /// `-demo` (sample data, canned model, separate store), `-stage <pdf>` (real model, separate store,
-/// reads the PDF as math material on first run), `-tab <name>`, `-session <subject>` and `-clip`.
+/// reads the PDF as math material on first run), `-tab <name>`, `-session <subject>`, `-courses` (with `-demo`: import the bundles in the demo store) and `-clip`.
 enum Launch {
     @MainActor static func makeModel() -> AppModel {
         #if DEBUG
@@ -51,6 +51,11 @@ enum Launch {
         if isDemo {
             model.state = args.contains("-lessons") ? DemoData.lessonState() : DemoData.state()
             if args.contains("-review") { model.pendingImport = DemoData.pendingImport(model.state) }
+            if args.contains("-courses") {  // bundles in the demo store's Courses/
+                model.state.queue.removeAll { $0.subject == .language }  // start on the course, not demo items
+                await model.importCourses()
+                if session != nil { model.offerCheck = nil }
+            }
             return
         }
         if let path = stagePath {

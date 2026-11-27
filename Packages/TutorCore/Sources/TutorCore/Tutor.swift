@@ -161,6 +161,7 @@ public struct Tutor: Sendable {
             Reference answer: \(exercise.referenceAnswer)
             Reference steps: \(exercise.solutionSteps.joined(separator: " | "))
 
+            \(exercise.audio != nil ? Self.dictationRule : "")
             The image is the learner's handwritten answer. \(Self.expectedContent(exercise.subject))
             \(Handwriting.graderNote(profile))
             They may cross out work or rewrite a line below a mistake instead of erasing: grade their
@@ -210,6 +211,7 @@ public struct Tutor: Sendable {
         The learner's handwritten answer, as they confirmed it, line by line:
         \(lines.enumerated().map { "\($0.offset + 1). \($0.element.text)" }.joined(separator: "\n"))
 
+        \(exercise.audio != nil ? Self.dictationRule : "")
         Grade this text exactly as given. Return the same lines in "lines" with empty "alternatives",
         a short margin "note" per line (never the fix), and "slip" true on the first line with a mistake only. Check each line of working, not only the
         final answer. Accept any correct method or wording. Partial credit for right method with a slip.
@@ -227,6 +229,16 @@ public struct Tutor: Sendable {
         for i in out.lines.indices { out.lines[i].alternatives = [] }
         return out
     }
+
+    /// The Delft method's dictation bar: 80% of words right passes.
+    static let dictationRule = """
+    This is a dictation: the learner heard the reference sentence read aloud and wrote what they heard. \
+    Do not accept other wordings: compare word by word with the reference. A word counts as right only if \
+    spelled exactly; ignore capitals and punctuation. score = right words / reference words. Verdict: \
+    correct when every word is right, partial when at least 80% are, otherwise incorrect. Mark each wrong \
+    or missing word as a step issue, with the right spelling in "fix". errorTags name the kind of slip \
+    ("spelling", "missed-word", "word-boundary", "verb-ending").
+    """
 
     /// Telling the reader what kind of writing to expect removes many misreads (2 vs z, 1 vs l, 0 vs o).
     static func expectedContent(_ subject: Subject) -> String {

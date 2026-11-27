@@ -1,0 +1,517 @@
+#!/usr/bin/env python3
+"""Build Quire's Dutch courses from the parsed Delftse methode books.
+
+Usage: delft_build.py audio|grammar|assemble|all [--book nva|twr] [--jobs N] [--limit N]
+
+  audio     re-encode each lesson MP3 to mono AAC (staging/curriculum/dutch/<book>/m4a/)
+  grammar   Opus writes each lesson's grammar lesson and exercises and solves the book's gap texts
+            that the parser could not answer; a second, blind Opus solve keeps only answers both agree on
+  assemble  write <book>.quire.json: per lesson a words, a gap-fill, a grammar and a dictation skill
+
+Inputs: <book>/parsed.json (delft.py), <book>/whisper/lesNN.json (mlx_whisper with word timestamps).
+Costs go to staging/curriculum/build/<book>/runs.tsv.
+"""
+import argparse
+import concurrent.futures as cf
+import difflib
+import json
+import os
+import re
+import subprocess
+import sys
+import time
+import uuid
+
+sys.path.insert(0, os.path.dirname(__file__))
+from build import REPO, claude  # noqa: E402
+
+DATA = os.path.join(REPO, "staging", "curriculum")
+DUTCH = os.path.join(DATA, "dutch")
+NS = uuid.UUID("3b7c1f52-8a41-4e8e-9b0e-5d2a6c0f9e17")
+
+BOOKS = {
+    "nva": {"title": "Nederlands voor anderstaligen", "short": "", "grammar_pages": (202, 244),
+            "credit": "Delftse methode: Nederlands voor anderstaligen (Boom, 2018). Personal copy.", "version": 1},
+    "twr": {"title": "Tweede ronde", "short": "TR ", "grammar_pages": (14, 35),
+            "credit": "Delftse methode: Tweede ronde (Boom, 2016). Personal copy.", "version": 1},
+}
+
+
+def load(book):
+    data = json.load(open(os.path.join(DUTCH, book, "parsed.json")))
+    if book == "nva":
+        for lesson in data["lessons"]:
+            audio_fixes(book, lesson)
+    return data
+
+
+def audio_fixes(book, lesson):
+    """Where the ligature repair guessed wrong (hoeft for hoef), the audio says which word it is: take the
+    transcript's word when the two differ only in letters a lost ligature could hold."""
+    path = os.path.join(DUTCH, book, "whisper", f"les{lesson['n']:02d}.json")
+    if not os.path.exists(path):
+        return
+    heard = [w["word"].strip().strip(".,?!:;\"'") for s in json.load(open(path))["segments"] for w in s.get("words", [])]
+    spans = list(TOK.finditer(lesson["text"]))
+    words = [m.group(0) for m in spans]
+    bare = lambda w: re.sub(r"[ftijl]", "", w.lower())
+    fixes = {}
+    sm = difflib.SequenceMatcher(None, [key(w) for w in words], [key(w) for w in heard], autojunk=False)
+    for op, i1, i2, j1, j2 in sm.get_opcodes():
+        a, b = words[i1:i2], heard[j1:j2]
+        if op == "replace" and len(a) == len(b) == 1 and "f" in (a[0] + b[0]).lower() and \
+                bare(a[0]) == bare(b[0]) and not b[0].isdigit():
+            fixes[i1] = b[0].capitalize() if a[0][0].isupper() else b[0].lower()
+    text = lesson["text"]
+    for i in sorted(fixes, reverse=True):  # only at the positions that disagree with the audio
+        m = spans[i]
+        text = text[:m.start()] + fixes[i] + text[m.end():]
+        pair = lesson["aligned"][i] if i < len(lesson["aligned"]) else None
+        if pair and pair[0] == m.group(0):
+            pair[1] = fixes[i] if pair[1] == pair[0] else pair[1]
+            pair[0] = fixes[i]
+    lesson["text"] = text
+
+
+def outdir(book, *parts):
+    d = os.path.join(DATA, "build", book, *parts)
+    os.makedirs(d, exist_ok=True)
+    return d
+
+
+def log(book, step, name, cost, t0, err=""):
+    with open(os.path.join(outdir(book), "runs.tsv"), "a") as f:
+        f.write("\t".join([time.strftime("%Y-%m-%d %H:%M:%S"), step, name, f"{cost:.4f}",
+                           f"{time.time() - t0:.0f}s", err or "ok"]) + "\n")
+
+
+# ---------------------------------------------------------------- audio
+
+def cmd_audio(book):
+    src, dst = os.path.join(DUTCH, book, "audio"), os.path.join(DUTCH, book, "m4a")
+    os.makedirs(dst, exist_ok=True)
+    for f in sorted(os.listdir(src)):
+        out = os.path.join(dst, f.replace(".mp3", ".m4a"))
+        if not os.path.exists(out):
+            subprocess.run(["ffmpeg", "-v", "error", "-i", os.path.join(src, f), "-ac", "1", "-c:a", "aac",
+                            "-b:a", "48k", out], check=True)
+    print(book, "audio", len(os.listdir(dst)), "files")
+
+
+# ---------------------------------------------------------------- grammar
+
+def grammar_sections(book):
+    """Grammar chapter split into numbered sections (layout text)."""
+    first, last = BOOKS[book]["grammar_pages"]
+    text = subprocess.run(["pdftotext", "-layout", "-f", str(first), "-l", str(last),
+                           os.path.join(DUTCH, book, "book.pdf"), "-"], capture_output=True, text=True).stdout
+    text = text.replace("\f", "\n")
+    secs, cur = {}, None
+    for line in text.splitlines():
+        m = re.match(r"^(\d{1,2}) (\S.{0,70})$", line)
+        if m and (cur is None or int(m[1]) == cur + 1):
+            cur = int(m[1])
+            secs[cur] = [line]
+        elif cur is not None:
+            secs[cur].append(line)
+    return {k: "\n".join(v).strip() for k, v in secs.items()}
+
+
+def refs(lesson, book):
+    """Grammar section numbers a lesson's box points to."""
+    nums = re.findall(r"[Gg]rammatica\s*\(?([\d, en]+)\)?", lesson["grammar"])
+    return sorted({int(n) for group in nums for n in re.findall(r"\d+", group)})
+
+
+def blanks(text):
+    return len(re.findall(r"_{3,}", text))
+
+
+GRAMMAR_PROMPT = """You are writing part of a self-study Dutch course for an adult English speaker, built on the Delft method textbook "{book}", lesson {n}: "{title}".
+
+The lesson text (Dutch):
+{text}
+
+The textbook's grammar box for this lesson (extracted from a table layout; columns may be scrambled):
+{box}
+
+The grammar sections it refers to:
+{sections}
+{extra}
+Write:
+- title: the grammar point in a few words of English, e.g. "Perfect tense: hebben or zijn".
+- summary: one sentence saying what the learner can do after this.
+- lesson: "rule" (2 to 4 plain English sentences, Dutch examples in single quotes), "why" (one sentence on when it matters), "example" ({{"problem": "...", "steps": ["1 to 3 short lines"], "answer": "..."}}, built on a sentence from the lesson text), "mistake" (the most common learner error and how to avoid it).
+- exercises: 8 short exercises on this grammar point. Instructions in English, content in Dutch. Each is answered by handwriting one word or one short sentence and has exactly one correct answer (say which form or word order you want, so no other answer is right). Use words from this lesson and earlier ones. Mix: write the right form, transform a sentence, correct an error. Difficulty: two at 2, four at 3, two at 4. "hint": a nudge that does not give the answer away.
+{extra_rule}
+Reply with only this JSON:
+{{"title": "...", "summary": "...", "lesson": {{"rule": "...", "why": "...", "example": {{"problem": "...", "steps": ["..."], "answer": "..."}}, "mistake": "..."}},
+ "exercises": [{{"prompt": "...", "answer": "...", "hint": "...", "difficulty": 3}}]{extra_json}}}"""
+
+FILL_PART = """
+The textbook's gap exercise "{name}" (blanks are _____; a blank right after letters, like kinder_____, wants only the rest of that word):
+{gaps}
+"""
+
+VERIFY_PROMPT = """Answer these Dutch exercises from a course on the Delft method textbook "{book}", lesson {n}.
+
+The lesson text (Dutch):
+{text}
+
+Exercises (answer each with the single expected word or short sentence, nothing else):
+{exercises}
+{extra}
+Reply with only this JSON:
+{{"exercises": ["answer 1", "answer 2", ...]{extra_json}}}"""
+
+
+def same(a, b):
+    f = lambda s: re.sub(r"[^\w' ]", "", s.lower().replace("’", "'")).split()
+    return f(a) == f(b)
+
+
+def grammar_one(book, lesson, sections):
+    path = os.path.join(outdir(book, "grammar"), f"{lesson['n']:02d}.json")
+    if os.path.exists(path):
+        return 0.0
+    t0 = time.time()
+    extras, extra_rule, extra_json = [], [], []
+    tasks = {}
+    if book == "twr" and blanks(lesson["fill"]):
+        tasks["fill"] = lesson["fill"]
+    if lesson["gap_count"] == 0 and blanks(lesson["gap_text"]):
+        tasks["gaps"] = lesson["gap_text"]
+    for k, gaps in tasks.items():
+        name = "Vul in" if k == "fill" else "the lesson text with gaps"
+        extras.append(FILL_PART.format(name=name, gaps=gaps))
+        extra_rule.append(f'- {k}: the answer to each blank of {name}, in order ({blanks(gaps)} blanks). Use the lesson text.')
+        extra_json.append(f', "{k}": ["answer to blank 1", "..."]')
+    secs = "\n\n".join(sections[r] for r in refs(lesson, book) if r in sections) or "(none named)"
+    prompt = GRAMMAR_PROMPT.format(book=BOOKS[book]["title"], n=lesson["n"], title=lesson["title"], text=lesson["text"],
+                                   box=lesson["grammar"] or "(none)", sections=secs, extra="".join(extras),
+                                   extra_rule="\n".join(extra_rule), extra_json="".join(extra_json))
+    cost = 0.0
+    try:
+        out, c = claude(prompt, "medium")
+        cost += c
+        exs = out.get("exercises", [])
+        vextra = "".join(FILL_PART.format(name="Vul in" if k == "fill" else "the lesson text with gaps", gaps=g)
+                         for k, g in tasks.items())
+        vjson = "".join(f', "{k}": ["answer to blank 1", "..."]' for k in tasks)
+        check, c = claude(VERIFY_PROMPT.format(
+            book=BOOKS[book]["title"], n=lesson["n"], text=lesson["text"],
+            exercises="\n".join(f"{i + 1}. {e['prompt']}" for i, e in enumerate(exs)),
+            extra=vextra, extra_json=vjson), "low")
+        cost += c
+        theirs = check.get("exercises", [])
+        out["exercises"] = [e for i, e in enumerate(exs) if i < len(theirs) and same(e["answer"], theirs[i])]
+        out["dropped"] = len(exs) - len(out["exercises"])
+        for k in tasks:
+            a, b = out.get(k, []), check.get(k, [])
+            # Keep a blank's answer only when both solves agree; None marks a blank left out.
+            out[k] = [x if i < len(b) and same(x, b[i]) else None for i, x in enumerate(a)] \
+                if len(a) == blanks(tasks[k]) else []
+            out[k + "_text"] = tasks[k]
+        out["n"] = lesson["n"]
+        json.dump(out, open(path, "w"), ensure_ascii=False, indent=1)
+        log(book, "grammar", str(lesson["n"]), cost, t0)
+    except Exception as e:  # noqa: BLE001
+        log(book, "grammar", str(lesson["n"]), cost, t0, str(e)[:200])
+    return cost
+
+
+def cmd_grammar(book, jobs, limit=None):
+    data, sections = load(book), grammar_sections(book)
+    lessons = data["lessons"][:limit] if limit else data["lessons"]
+    total = 0.0
+    with cf.ThreadPoolExecutor(jobs) as ex:
+        for c in ex.map(lambda l: grammar_one(book, l, sections), lessons):
+            total += c
+    done = len(os.listdir(outdir(book, "grammar")))
+    print(f"{book} grammar: {done}/{len(data['lessons'])} lessons, ${total:.2f} this run")
+
+
+# ---------------------------------------------------------------- assemble
+
+TOK = re.compile(r"_+|[\wÀ-ÿ'-]+")
+
+
+def toks(s):
+    return TOK.findall(s)
+
+
+def key(t):
+    return t.lower().strip("-'")
+
+
+def sentences(text):
+    out = []
+    text = re.sub(r"(?<![.?!:\"'”])\n", " ", text)  # a turn wrapped onto the next line
+    for para in text.split("\n"):
+        out += [s for s in re.split(r"(?<=[.?!])\s+(?=[\"'‘“A-ZÀ-Ý0-9])", para.strip()) if s]
+    return out
+
+
+def timings(book, n, sents):
+    """Each sentence's (start, end) in the lesson audio, or None where the audio does not match the text."""
+    path = os.path.join(DUTCH, book, "whisper", f"les{n:02d}.json")
+    if not os.path.exists(path):
+        return [None] * len(sents)
+    words = [w for s in json.load(open(path))["segments"] for w in s.get("words", [])]
+    wk = [key(w["word"].strip().strip(".,?!:;\"'")) for w in words]
+    stoks = [[key(t) for t in toks(s)] for s in sents]
+    flat = [t for st in stoks for t in st]
+    owner = [i for i, st in enumerate(stoks) for _ in st]
+    match = {}
+    sm = difflib.SequenceMatcher(None, flat, wk, autojunk=False)
+    for a, b, size in sm.get_matching_blocks():
+        for k in range(size):
+            match[a + k] = b + k
+    out, pos = [], 0
+    for i, st in enumerate(stoks):
+        idx = list(range(pos, pos + len(st)))
+        pos += len(st)
+        hit = [match[j] for j in idx if j in match]
+        if not st or len(hit) < 0.85 * len(st) or idx[0] not in match or idx[-1] not in match:
+            out.append(None)
+            continue
+        first, last = words[match[idx[0]]], words[match[idx[-1]]]
+        nxt = words[match[idx[-1]] + 1]["start"] if match[idx[-1]] + 1 < len(words) else last["end"] + 0.5
+        start = max(0.0, first["start"] - 0.2)
+        end = min(nxt, last["end"] + 0.35)
+        out.append((round(start, 2), round(end, 2)))
+    return out
+
+
+def article(nl):
+    """'bevolking (de)' -> 'de bevolking'; 'hangt ervan af (afhangen van)' -> ('hangt ervan af', 'afhangen van')."""
+    m = re.fullmatch(r"(.+?)\s*\((de|het|de/het)\)", nl)
+    if m:
+        return f"{m[2]} {m[1]}", None
+    m = re.fullmatch(r"(.+?)\s*\((.+)\)", nl)
+    if m:
+        return m[1], m[2]
+    return nl, None
+
+
+def vocab_exercises(book, lesson, skill, sents):
+    out = []
+    for w in lesson["words"]:
+        nl, en = w["nl"].strip(), w["en"].strip()
+        if not nl or not en:
+            continue
+        answer, base = article(nl)
+        form = re.sub(r"^(de|het) ", "", answer)
+        context = next((s for s in sents if re.search(rf"(?<![\wÀ-ÿ]){re.escape(form)}(?![\wÀ-ÿ])", s)), None)
+        if en.startswith("="):
+            prompt = f"Write the Dutch expression that means: {en[1:].strip()}"
+        else:
+            prompt = f"Write in Dutch: {en}" + (" (a noun: with de or het)" if answer != nl and base is None else "")
+        if context and len(context) < 220:
+            blanked = re.sub(rf"(?<![\wÀ-ÿ]){re.escape(form)}(?![\wÀ-ÿ])", "_____", context, count=1)
+            prompt += f"\nFrom the text: ‘{blanked}’"
+        ref = answer + (f" ({base})" if base else "")
+        hint = f"It starts with ‘{form[0]}’" + (f" and has {len(form.split())} words." if " " in form else ".")
+        out.append(ex(book, skill, 2, prompt, ref, hint, f"w{lesson['n']}-{nl}"))
+    return out
+
+
+def gap_chunks(aligned, sents):
+    """Group the text's sentences into chunks with up to about four gaps; aligned = [[token, missing]]."""
+    chunks, cur, gaps, pos = [], [], [], 0
+    for s in sents:
+        st = toks(s)
+        seg = aligned[pos:pos + len(st)]
+        pos += len(st)
+        if [t for t, _ in seg] != st:
+            return []  # tokenisation drifted: no safe answers
+        cur.append((s, seg))
+        gaps += [m for _, m in seg if m]
+        if len(gaps) >= 3 or len(cur) == 3:
+            if gaps:
+                chunks.append(cur)
+            cur, gaps = [], []
+    if cur and gaps:
+        chunks.append(cur)
+    return chunks
+
+
+def render_chunk(chunk):
+    n, parts, answers = 0, [], []
+    for s, seg in chunk:
+        out, cursor = [], 0
+        for tok, miss in seg:
+            i = s.index(tok, cursor)
+            out.append(s[cursor:i])
+            if miss:
+                n += 1
+                keep = tok[: len(tok) - len(miss)]
+                out.append(f"{keep}({n}) _____")
+                answers.append(f"({n}) {miss}")
+            else:
+                out.append(tok)
+            cursor = i + len(tok)
+        out.append(s[cursor:])
+        parts.append("".join(out))
+    return " ".join(parts), "  ".join(answers), n
+
+
+def solved_gap_text(text, answers):
+    """A gap text with model answers (None = no agreed answer) -> chunks of (prompt, answer, count)."""
+    pieces = re.split(r"(_{3,})", text)
+    sents_out, cur, ans, n, k = [], "", [], 0, 0
+    for p in pieces:
+        if re.fullmatch(r"_{3,}", p):
+            a = answers[k] if k < len(answers) else None
+            k += 1
+            if a is None:
+                cur += "…"
+                ans.append(None)
+                continue
+            n += 1
+            cur += f"({n}) _____"
+            ans.append(f"({n}) {a}")
+        else:
+            for frag in re.split(r"(?<=[.?!])\s+", p):
+                cur += frag
+                if re.search(r"[.?!]$", frag) and n >= 3:
+                    sents_out.append((cur.strip(), "  ".join(a for a in ans if a), n))
+                    cur, ans, n = "", [], 0
+                elif re.search(r"[.?!]$", frag):
+                    cur += " "
+    if n:
+        sents_out.append((cur.strip(), "  ".join(a for a in ans if a), n))
+    # Renumber within each chunk.
+    out = []
+    for prompt, answer, count in sents_out:
+        nums = re.findall(r"\((\d+)\) _____", prompt)
+        for new, old in enumerate(nums, 1):
+            prompt = prompt.replace(f"({old}) _____", f"[{new}] _____", 1)
+            answer = re.sub(rf"\({old}\) ", f"[{new}] ", answer, count=1)
+        out.append((prompt.replace("[", "(").replace("]", ")"), answer.replace("[", "(").replace("]", ")"), count))
+    return out
+
+
+def ex(book, skill, difficulty, prompt, answer, hint="", seed="", audio=None):
+    e = {"id": str(uuid.uuid5(NS, f"{book}|{skill}|{seed or prompt}")), "skill": skill, "difficulty": difficulty,
+         "prompt": prompt, "answer": answer}
+    if hint:
+        e["hint"] = hint
+    if audio:
+        e["audio"] = audio
+    return e
+
+
+GAP_PROMPT = "Fill in the gaps. Write the missing words in order, with their numbers."
+DICTATION_PROMPT = "Listen and write exactly what you hear."
+STEPS = ("Delft method: listen while reading along until you understand every sentence. Then listen without the text "
+         "and repeat each sentence aloud in the pause. You know the text when you can write it from the audio.")
+
+
+def cmd_assemble(book):
+    cfg, data = BOOKS[book], load(book)
+    units, skills, exercises = [], [], []
+    stats = {"words": 0, "gaps": 0, "dictation": 0, "grammar": 0, "no_audio": 0}
+    m4a = os.path.join(DUTCH, book, "m4a")
+    for lesson in data["lessons"]:
+        n, title = lesson["n"], lesson["title"]
+        base = f"{book}.{n:02d}"
+        sents = sentences(lesson["text"])
+        audio_file = f"{book}/les{n:02d}.m4a"
+        has_audio = os.path.exists(os.path.join(m4a, f"les{n:02d}.m4a"))
+        full = {"file": audio_file, "start": 0} if has_audio else None
+        page = f"{cfg['title']}, les {n}, p. {lesson['pages'][0]}"
+        g = os.path.join(outdir(book, "grammar"), f"{n:02d}.json")
+        gram = json.load(open(g)) if os.path.exists(g) else None
+
+        k_words, k_text, k_dict, k_gram = f"{base}.woorden", f"{base}.tekst", f"{base}.dictee", f"{base}.grammatica"
+        questions = "\n".join(lesson["questions"])
+        text_lesson = {"audio": full, "rule": lesson["text"],
+                       "why": STEPS + (f"\n\nVragen:\n{questions}" if questions else ""),
+                       "mistake": "", "sourceRef": page}
+        skills.append({"key": k_words, "title": f"Words: {title}", "summary": f"The {len(lesson['words'])} new words of les {n}.",
+                       "prerequisites": [], "examples": [],
+                       "lesson": {"rule": "\n".join(f"{w['nl']}: {w['en']}" for w in lesson["words"]),
+                                  "why": "Learn them in the text: each word is printed in italics where it first appears.",
+                                  "mistake": "", "sourceRef": page + " (word list)"}})
+        skills.append({"key": k_text, "title": f"Text: {title}", "summary": "Fill the gaps in the lesson text from memory.",
+                       "prerequisites": [k_words], "examples": [], "lesson": text_lesson})
+        unit_skills = [k_words, k_text]
+
+        vs = vocab_exercises(book, lesson, k_words, sents)
+        exercises += vs
+        stats["words"] += len(vs)
+
+        gx = []
+        for chunk in gap_chunks(lesson["aligned"], sents):
+            prompt, answer, count = render_chunk(chunk)
+            gx.append(ex(book, k_text, 3, f"{GAP_PROMPT}\n\n{prompt}", answer, seed=prompt))
+        if gram and gram.get("gaps"):
+            for prompt, answer, count in solved_gap_text(gram["gaps_text"], gram["gaps"]):
+                if count:
+                    gx.append(ex(book, k_text, 3, f"{GAP_PROMPT}\n\n{prompt}", answer, seed=prompt))
+        exercises += gx
+        stats["gaps"] += len(gx)
+
+        if gram:
+            skills.append({"key": k_gram, "title": gram["title"], "summary": gram["summary"],
+                           "prerequisites": [k_words], "examples": [],
+                           "lesson": {**gram["lesson"], "sourceRef": f"{cfg['title']}, les {n}, grammar"}})
+            unit_skills.append(k_gram)
+            for e in gram["exercises"]:
+                exercises.append(ex(book, k_gram, int(e.get("difficulty", 3)), e["prompt"], e["answer"], e.get("hint", "")))
+                stats["grammar"] += 1
+            if gram.get("fill"):
+                # Without a gap version of the text, the "Vul in" (a retelling) is the text skill's practice.
+                target = k_text if not gx else k_gram
+                for prompt, answer, count in solved_gap_text(gram["fill_text"], gram["fill"]):
+                    if count:
+                        exercises.append(ex(book, target, 3, f"{GAP_PROMPT}\n\n{prompt}", answer, seed=prompt))
+                        stats["gaps" if target == k_text else "grammar"] += 1
+
+        if has_audio:
+            dx = []
+            for s, t in zip(sents, timings(book, n, sents)):
+                words = len(toks(s))
+                if t is None or words < 3 or words > 22:
+                    continue
+                dx.append(ex(book, k_dict, 3 if words <= 10 else 4, DICTATION_PROMPT, s, seed=s,
+                             audio={"file": audio_file, "start": t[0], "end": t[1]}))
+            if dx:
+                skills.append({"key": k_dict, "title": f"Dictation: {title}",
+                               "summary": "Write the lesson's sentences from the audio, 80% of words right or better.",
+                               "prerequisites": [k_text], "examples": [], "lesson": text_lesson})
+                unit_skills.append(k_dict)
+                exercises += dx
+                stats["dictation"] += len(dx)
+        else:
+            stats["no_audio"] += 1
+        units.append({"title": f"{cfg['short']}{n}. {title}", "focus": "", "skills": unit_skills, "intuition": None})
+
+    bundle = {"format": "quire-curriculum", "version": cfg["version"], "id": book, "title": cfg["title"],
+              "subject": "language", "credit": cfg["credit"], "language": "Dutch",
+              "units": units, "skills": skills, "exercises": exercises}
+    path = os.path.join(outdir(book), f"{book}.quire.json")
+    json.dump(bundle, open(path, "w"), ensure_ascii=False)
+    print(f"{book}: {len(units)} units, {len(skills)} skills, {len(exercises)} exercises "
+          f"({stats}), {os.path.getsize(path) / 1e6:.2f} MB -> {path}")
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("step", choices=["audio", "grammar", "assemble", "all"])
+    ap.add_argument("--book", choices=list(BOOKS), action="append")
+    ap.add_argument("--jobs", type=int, default=4)
+    ap.add_argument("--limit", type=int)
+    a = ap.parse_args()
+    for book in a.book or list(BOOKS):
+        if a.step in ("audio", "all"):
+            cmd_audio(book)
+        if a.step in ("grammar", "all"):
+            cmd_grammar(book, a.jobs, a.limit)
+        if a.step in ("assemble", "all"):
+            cmd_assemble(book)
+
+
+if __name__ == "__main__":
+    main()

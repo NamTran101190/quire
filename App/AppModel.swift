@@ -42,6 +42,9 @@ final class AppModel {
         offerCheck = added.first?.subject
     }
 
+    /// Where a course's audio clip lives on this device.
+    func audioURL(_ clip: AudioClip) -> URL { store.coursesDir.appendingPathComponent(clip.file) }
+
     func save() {
         let snapshot = state
         Task { try? await store.save(snapshot) }

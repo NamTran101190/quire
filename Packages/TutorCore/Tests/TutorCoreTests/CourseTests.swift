@@ -28,6 +28,40 @@ import Testing
         return try! CourseBundle.decode(Data(json.utf8))
     }
 
+    @Test func languageCourseSetsTargetLanguageAndKeepsAudio() throws {
+        let json = """
+        {"format": "quire-curriculum", "version": 1, "id": "nva", "title": "Nederlands voor anderstaligen",
+         "subject": "language", "credit": "Delftse methode", "language": "Dutch",
+         "units": [{"title": "Les 1", "focus": "", "skills": ["nva.1.dictee"], "intuition": null}],
+         "skills": [{"key": "nva.1.dictee", "title": "Dictee", "summary": "", "prerequisites": [], "examples": [],
+                     "lesson": {"audio": {"file": "nva/les01.m4a", "start": 0}, "rule": "Hallo, ik ben Inge.",
+                                "why": "", "mistake": "", "sourceRef": ""}}],
+         "exercises": [{"id": "00000000-0000-0000-0000-000000000009", "skill": "nva.1.dictee", "difficulty": 3,
+                        "prompt": "Listen and write what you hear.", "answer": "Hallo, ik ben Inge.",
+                        "audio": {"file": "nva/les01.m4a", "start": 2.5, "end": 4.1}}]}
+        """
+        var s = TutorState()
+        s.profile.targetLanguage = "English"
+        #expect(try CourseBundle.decode(Data(json.utf8)).apply(to: &s, now: now))
+        #expect(s.profile.targetLanguage == "Dutch")
+        #expect(s.bank.first?.audio == AudioClip(file: "nva/les01.m4a", start: 2.5, end: 4.1))
+        #expect(s.skills["nva.1.dictee"]?.lesson?.audio?.file == "nva/les01.m4a")
+        #expect(s.plans[.language]?.units.count == 1)
+    }
+
+    @Test func dictationIsGradedWordByWord() async throws {
+        let llm = FakeLLM([#"{"score":1,"verdict":"correct","lines":[],"feedback":"","stepIssues":[],"errorTags":[],"misconception":""}"#])
+        let ex = Exercise(skillKey: "nva.1.dictee", subject: .language, difficulty: 3, mode: .handwriting,
+                          prompt: "Listen and write what you hear.", referenceAnswer: "Hallo, ik ben Inge.",
+                          audio: AudioClip(file: "nva/les01.m4a", start: 2.5, end: 4.1))
+        _ = try await Tutor(llm: llm).grade(ex, answer: .handwriting(png: Data()), profile: Profile())
+        #expect(llm.prompts[0].contains("This is a dictation"))
+        let plain = FakeLLM([#"{"score":1,"verdict":"correct","lines":[],"feedback":"","stepIssues":[],"errorTags":[],"misconception":""}"#])
+        var other = ex; other.audio = nil
+        _ = try await Tutor(llm: plain).grade(other, answer: .handwriting(png: Data()), profile: Profile())
+        #expect(!plain.prompts[0].contains("This is a dictation"))
+    }
+
     @Test func rejectsOtherJSON() {
         #expect(throws: (any Error).self) { try CourseBundle.decode(Data(#"{"format": "x"}"#.utf8)) }
     }

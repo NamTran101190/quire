@@ -37,8 +37,24 @@ public struct VideoClip: Codable, Sendable, Equatable, Hashable {
 }
 
 /// What the learner sees before the first exercise of a skill, and on demand.
+/// A stretch of a course's audio file (a lesson text read aloud), for listening and dictation.
+public struct AudioClip: Codable, Sendable, Equatable, Hashable {
+    /// Path inside the Courses folder, e.g. "nva/les22.m4a".
+    public var file: String
+    /// Seconds into the file.
+    public var start: Double
+    /// Seconds into the file; nil plays to the end.
+    public var end: Double?
+
+    public init(file: String, start: Double = 0, end: Double? = nil) {
+        self.file = file; self.start = start; self.end = end
+    }
+}
+
 public struct Lesson: Codable, Sendable, Equatable {
     public var clip: VideoClip?
+    /// The lesson text read aloud: the learner listens before practice.
+    public var audio: AudioClip?
     public var rule: String
     public var why: String
     public var example: WorkedExample?
@@ -46,9 +62,9 @@ public struct Lesson: Codable, Sendable, Equatable {
     /// Where the lesson comes from, e.g. "Spivak, Calculus, p. 12". Empty if only from video.
     public var sourceRef: String
 
-    public init(clip: VideoClip? = nil, rule: String, why: String = "", example: WorkedExample? = nil,
+    public init(clip: VideoClip? = nil, audio: AudioClip? = nil, rule: String, why: String = "", example: WorkedExample? = nil,
                 mistake: String = "", sourceRef: String = "") {
-        self.clip = clip; self.rule = rule; self.why = why; self.example = example
+        self.clip = clip; self.audio = audio; self.rule = rule; self.why = why; self.example = example
         self.mistake = mistake; self.sourceRef = sourceRef
     }
 }

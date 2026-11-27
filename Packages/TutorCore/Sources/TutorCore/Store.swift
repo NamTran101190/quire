@@ -31,7 +31,7 @@ public actor Store {
     }
 
     /// Course bundles waiting in `Courses/` (copied there from the Mac or the Files app).
-    public var coursesDir: URL { root.appendingPathComponent("Courses", isDirectory: true) }
+    public nonisolated var coursesDir: URL { root.appendingPathComponent("Courses", isDirectory: true) }
 
     public func courseFiles() -> [Data] {
         let urls = (try? FileManager.default.contentsOfDirectory(at: coursesDir, includingPropertiesForKeys: nil)) ?? []

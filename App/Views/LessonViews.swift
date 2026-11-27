@@ -100,6 +100,11 @@ struct LessonView: View {
     private var clipColumn: some View {
         VStack(alignment: .leading, spacing: 14) {
             Text(skill.title).font(.largeTitle.bold())
+            if let audio = lesson.audio {
+                LessonAudioPlayer(clip: audio)
+                Text("Listen while you read, then listen again without the text, repeating each sentence aloud.")
+                    .font(.footnote).foregroundStyle(.secondary)
+            }
             if let clip = lesson.clip {
                 ClipPlayer(clip: clip)
                 ClipRange(clip: clip, videoSeconds: videoSeconds)
