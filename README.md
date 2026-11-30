@@ -1,76 +1,31 @@
 # Quire
 
-An iPad tutor for one learner and two subjects: a foreign language and math. You follow a path of prebuilt courses, or add your own material, and practise by writing answers with Apple Pencil. Claude checks the handwriting, and a local learner model decides what comes next. When there is no API credit, practice switches to multiple choice graded on the iPad.
+An iPad tutor for a foreign language and math. You write your answers with Apple Pencil, the tutor reads your handwriting and marks your work line by line, and a learner model decides what you practise next.
 
-| Today | Math path | Exam |
+| Today | Path | Exam |
 |---|---|---|
-| ![Today: one session over both subjects, and the goals](docs/screenshots/today.png) | ![Math path: milestones and modules](docs/screenshots/path-math.png) | ![A timed module exam](docs/screenshots/exam.png) |
+| ![Today: one session over both subjects, and the goals](docs/screenshots/today.png) | ![Path: milestones and modules](docs/screenshots/path-math.png) | ![A timed module exam](docs/screenshots/exam.png) |
 
-| Math library | Settings |
+| Library | Settings |
 |---|---|
-| ![Math library: books and video courses by milestone](docs/screenshots/library-math.png) | ![Settings: AI grading or multiple choice, and the grader](docs/screenshots/settings.png) |
+| ![Library: the books and videos behind each course](docs/screenshots/library-math.png) | ![Settings: AI marking or multiple choice](docs/screenshots/settings.png) |
 
-Simulator screenshots with the app's demo data. The exam's exercises come from OpenStax Prealgebra 2e (CC BY-NC-SA 4.0).
+## What it does
 
-## How it works
+- **Two subjects, kept apart.** A Dutch | Math switcher picks the subject. Today, Path, Library, Progress and Settings stay the same for both.
+- **A path to follow.** Each subject is a path of milestones. A milestone is a course, made of modules and smaller sections, in teaching order.
+- **Lessons first.** A new skill opens with a short lesson: a video clip, the rule, a worked example and the most common mistake.
+- **Write, then see what the tutor read.** Each line of your working gets a note in the margin. When a character is unclear, you confirm what you meant before anything is marked. A misread never counts against you.
+- **Feedback that leaves the work to you.** The tutor points at your first wrong step and keeps the fix hidden until you ask for it.
+- **Quizzes and exams.** Each section ends with a short quiz and each module with a timed exam, with no hints and marks only at the end. Pass with 80% to mark the module done. Nothing is locked: you can open any module, or take its exam early to test out.
+- **Practice that adapts.** Only your first try at an exercise counts. Skills you have learned come back for review at growing intervals, and the difficulty moves to keep you at the right level.
+- **Language practice.** Dictation from the course audio, words used in sentences of your own, gap texts, questions on each text and grammar drills.
+- **Works without AI.** Switch to multiple choice and the iPad checks your answers itself, with no connection or cost. It can also switch on its own when AI marking is unavailable.
+- **Your own material.** Add a PDF, a scan, photos or text, and the tutor turns it into skills to practise.
+- **Progress and pacing.** Set a goal and a date. The plan shows whether you are on track and offers ways to catch up.
 
-1. **Path.** A Dutch | Math switcher sits apart from the tabs. Each subject has a path of milestones, one course each, made of modules (a book chapter, or one Dutch lesson) and sections (a book section, or one part of a lesson). Each section ends with a short quiz and each module with a timed exam: no hints, marks at hand-in, 80% to pass. Locks are advisory, so any module can be opened, and "Test out" means taking a module's exam early.
-2. **Today.** One session covers both subjects for their daily minutes, or just one with One Subject. A new unit opens with a short intuition video, a new skill with its lesson: a clip from a lecture, the rule, a worked example and the common mistake. Then practice.
-3. **Practice.** Write on the paper and tap Check. The grader's reading of each line appears in the margin. Unclear characters ("2 or z?") are confirmed before anything is graded, and a misread never counts. The feedback names the first wrong step and keeps the fix behind a tap. Dutch adds dictation from the course audio and words used in your own sentences.
-4. **Adapting.** Only a first attempt updates the learner model.
-   - Mastery: Bayesian Knowledge Tracing with partial credit. Hints and picked answers count as weaker evidence.
-   - Review: mastered skills come back at growing intervals. A miss resets the interval.
-   - Difficulty: moves to keep your success rate around 70 to 85%.
-   - Pacing: compares skills mastered with time used, and Claude rebuilds the plan when you fall behind or get ahead.
-5. **Library.** Each subject's library lists the books, video courses and audio its courses were built from, by milestone. Books open in a PDF reader. Your own PDFs, scans, photos and text go in too, and Claude turns them into skills.
+## Status
 
-## Courses
+A personal project, built for one learner on one iPad.
 
-Courses are JSON bundles (`<id>.quire.json`) copied into the app's `Documents/Tutor/Courses/`. The scripts in `scripts/curriculum/` build them on a Mac, and the bundles are not in this repo.
-
-- **Math:** Pre-algebra, Algebra, then Precalculus and trigonometry. OpenStax books give the skills, in book order, and the exercises with official answers. Lesson clips come from Professor Leonard's lectures, with Khan Academy and others as supplements. Claude Haiku digested about 3,700 parts of lecture videos and books from a self-study roadmap (`docs/curriculum/`), so the later subjects (calculus to graduate topics) can be built the same way.
-- **Dutch:** built from the owner's own copies of the Delftse methode books and audio, which are copyrighted and stay out of the repo.
-- **Multiple choice:** every exercise gets four options: rules for spelling slips and number answers, Haiku for the rest, each one checked.
-
-## Layout
-
-| Path | What |
-|---|---|
-| `App/` | SwiftUI iPad app: paths and exams, practice on a PencilKit canvas, lessons with video, library, progress, settings |
-| `Packages/TutorCore/` | Platform-free logic: models, learner model, scheduler, pacing, paths and exams, course import, Claude client, prompts |
-| `scripts/curriculum/` | Course builds: digestion with Haiku, OpenStax parsing, lessons, multiple-choice options |
-| `docs/STATUS.md` | Where work stands and what is not checked yet |
-| `docs/curriculum/` | The roadmap's sources and the digestion plan |
-| `project.yml` | XcodeGen spec. `Quire.xcodeproj` is generated from it and not committed. |
-
-## Run it
-
-You need Xcode 26 and an iPad with Apple Pencil (or the iPad simulator).
-
-```sh
-brew install xcodegen   # once
-xcodegen generate       # after adding or moving files
-open Quire.xcodeproj
-```
-
-In Xcode, set your team under Signing and change the bundle ID (`local.quire.app`) to one of your own. Run it on the iPad, then open Settings in the app and paste an Anthropic API key. The iPad keychain stores the key. Calls go straight from the iPad to the API, which is fine for one person but not for an App Store release.
-
-To look around without a key, launch a debug build with `-demo` (sample data, canned model). `docs/STATUS.md` lists the other launch flags.
-
-## Tests
-
-```sh
-cd Packages/TutorCore && swift test
-```
-
-Model calls are faked in tests; nothing hits the API.
-
-## Model calls
-
-The app calls the Claude API over raw HTTP with structured JSON output and streaming. Grading uses the model chosen in Settings: Sonnet by default, or Haiku or Opus. On 62 recorded answers, Sonnet agreed with Opus's verdict 58 times and Haiku 57. Reading material, planning and writing exercises use Opus. Course builds on the Mac call Claude through the `claude` CLI: Opus for lessons and video mapping, Haiku for digestion and multiple-choice options.
-
-## Not done yet
-
-- Proof grading, needed before the proof-heavy subjects become courses.
-- AI marking of a whole exam has not been tried on the device.
-- No speaking practice. One learner per device, no sync.
+Exercise text in the exam screenshot: OpenStax, CC BY-NC-SA 4.0.
