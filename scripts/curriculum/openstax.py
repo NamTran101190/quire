@@ -129,7 +129,7 @@ def parse_module(path):
     root = ET.parse(path).getroot()
     title = root.find(".//md:title", NS).text.strip()
     content = root.find(f"{C}content")
-    objectives, extra = [], {"key_concepts": "", "howto": []}
+    objectives, extra = [], {"key_concepts": "", "howto": [], "pool": []}
     by_title = {}
     for sec in content.findall(f"{C}section"):
         cls = sec.get("class", "")
@@ -139,6 +139,16 @@ def parse_module(path):
             extra["key_concepts"] = text(sec)
             continue
         if cls == "section-exercises":
+            # Books in the college algebra bundle group exercises by type (Verbal, Algebraic...), not by
+            # objective. Those go to a pool that build.py's assign step files under objectives.
+            for sub in sec.findall(f"{C}section"):
+                if sub.get("class") == "practice-perfect":
+                    continue
+                group = text(sub.find(f"{C}title")) if sub.find(f"{C}title") is not None else ""
+                if group.strip().lower() == "technology":
+                    continue  # needs a graphing calculator
+                for n in sub.iter(f"{C}exercise"):
+                    extra["pool"].append({**exercise(n), "group": group.strip()})
             for sub in sec.iter(f"{C}section"):
                 if sub.get("class") != "practice-perfect":
                     continue
@@ -164,14 +174,14 @@ def parse_module(path):
             t = local(n)
             if t == "para" and n.find(f".//{C}exercise") is None:
                 paras.append(text(n))
-            if t == "note" and n.get("class") == "howto":
+            if t == "note" and {"howto", "how-to", "how-to-notitle"} & set(n.get("class", "").split()):
                 extra["howto"].append(text(n))
         obj["text"] = "\n".join(p for p in paras if p)
         for ex in sec.iter(f"{C}example"):
             for e in ex.findall(f"{C}exercise"):
                 obj["examples"].append(exercise(e))
         for note in sec.iter(f"{C}note"):
-            if note.get("class") == "try":
+            if "try" in note.get("class", "").split():
                 for e in note.findall(f"{C}exercise"):
                     obj["tries"].append(exercise(e))
         objectives.append(obj)
@@ -196,6 +206,8 @@ def main(repo, slug, out):
     n = lambda k, f=lambda e: True: sum(1 for o in objs for e in o[k] if f(e))
     usable = lambda e: e["answer"] and not e["has_media"]
     print(f"{slug}: {len(chapters)} chapters, {sum(len(c['sections']) for c in chapters)} sections, {len(objs)} objectives")
+    pool = [e for c in chapters for s in c["sections"] for e in s["pool"]]
+    print(f"pool {len(pool)} ({sum(1 for e in pool if usable(e))} with answer and no figure)")
     print(f"examples {n('examples')}, try-its {n('tries')} ({n('tries', usable)} usable), "
           f"practice {n('practice')} ({n('practice', usable)} with answer and no figure)")
 

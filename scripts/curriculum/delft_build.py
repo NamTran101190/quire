@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """Build Quire's Dutch courses from the parsed Delftse methode books.
 
-Usage: delft_build.py audio|grammar|assemble|all [--book nva|twr] [--jobs N] [--limit N]
+Usage: delft_build.py audio|grammar|mc|assemble|all [--book nva|twr] [--jobs N] [--limit N]
 
   audio     re-encode each lesson MP3 to mono AAC (staging/curriculum/dutch/<book>/m4a/)
   grammar   Opus writes each lesson's grammar lesson and exercises and solves the book's gap texts
             that the parser could not answer; a second, blind Opus solve keeps only answers both agree on
-  assemble  write <book>.quire.json: per lesson a words, a gap-fill, a grammar and a dictation skill
+  mc        multiple choice options, Haiku for what the rules cannot do (~20 exercises per call, --limit = batches)
+  assemble  write <book>.quire.json: per lesson a words, a gap-fill, a grammar and a dictation skill; stage the
+            PDFs in build/<book>/files/ for copying to the iPad
 
 Inputs: <book>/parsed.json (delft.py), <book>/whisper/lesNN.json (mlx_whisper with word timestamps).
 Costs go to staging/curriculum/build/<book>/runs.tsv.
@@ -15,6 +17,7 @@ import argparse
 import concurrent.futures as cf
 import difflib
 import json
+from collections import Counter
 import os
 import re
 import subprocess
@@ -24,6 +27,7 @@ import uuid
 
 sys.path.insert(0, os.path.dirname(__file__))
 from build import REPO, claude  # noqa: E402
+import mc  # noqa: E402
 
 DATA = os.path.join(REPO, "staging", "curriculum")
 DUTCH = os.path.join(DATA, "dutch")
@@ -31,9 +35,9 @@ NS = uuid.UUID("3b7c1f52-8a41-4e8e-9b0e-5d2a6c0f9e17")
 
 BOOKS = {
     "nva": {"title": "Nederlands voor anderstaligen", "short": "", "grammar_pages": (202, 244),
-            "credit": "Delftse methode: Nederlands voor anderstaligen (Boom, 2018). Personal copy.", "version": 1},
+            "credit": "Delftse methode: Nederlands voor anderstaligen (Boom, 2018). Personal copy.", "version": 5},
     "twr": {"title": "Tweede ronde", "short": "TR ", "grammar_pages": (14, 35),
-            "credit": "Delftse methode: Tweede ronde (Boom, 2016). Personal copy.", "version": 1},
+            "credit": "Delftse methode: Tweede ronde (Boom, 2016). Personal copy.", "version": 5},
 }
 
 
@@ -248,7 +252,7 @@ def sentences(text):
     out = []
     text = re.sub(r"(?<![.?!:\"'”])\n", " ", text)  # a turn wrapped onto the next line
     for para in text.split("\n"):
-        out += [s for s in re.split(r"(?<=[.?!])\s+(?=[\"'‘“A-ZÀ-Ý0-9])", para.strip()) if s]
+        out += [s for s in re.split(r"(?<=[.?!])\s+(?=[\"'‘“A-ZÀ-Ý0-9])", para.strip()) if re.search(r"\w", s)]
     return out
 
 
@@ -295,24 +299,29 @@ def article(nl):
 
 
 def vocab_exercises(book, lesson, skill, sents):
+    """One exercise per word: recall it from the English and use it in a sentence of your own."""
     out = []
+    seen = Counter(w["en"].strip().lower() for w in lesson["words"])
     for w in lesson["words"]:
         nl, en = w["nl"].strip(), w["en"].strip()
         if not nl or not en:
             continue
         answer, base = article(nl)
         form = re.sub(r"^(de|het) ", "", answer)
+        if seen[en.lower()] > 1:  # several Dutch words share this meaning (je, jij, u): say which one
+            en += f" (the {len(form)}-letter word starting with ‘{form[0]}’)"
         context = next((s for s in sents if re.search(rf"(?<![\wÀ-ÿ]){re.escape(form)}(?![\wÀ-ÿ])", s)), None)
-        if en.startswith("="):
-            prompt = f"Write the Dutch expression that means: {en[1:].strip()}"
-        else:
-            prompt = f"Write in Dutch: {en}" + (" (a noun: with de or het)" if answer != nl and base is None else "")
+        meaning = f"the expression that means: {en[1:].strip()}" if en.startswith("=") else f"the word for: {en}"
+        prompt = f"Write your own Dutch sentence with {meaning}" + (" (a noun: with de or het)" if answer != nl and base is None else "")
+        word = answer + (f" ({base})" if base else "")
+        hint = f"It starts with ‘{form[0]}’."
         if context and len(context) < 220:
             blanked = re.sub(rf"(?<![\wÀ-ÿ]){re.escape(form)}(?![\wÀ-ÿ])", "_____", context, count=1)
-            prompt += f"\nFrom the text: ‘{blanked}’"
-        ref = answer + (f" ({base})" if base else "")
-        hint = f"It starts with ‘{form[0]}’" + (f" and has {len(form.split())} words." if " " in form else ".")
-        out.append(ex(book, skill, 2, prompt, ref, hint, f"w{lesson['n']}-{nl}"))
+            hint += f" In the text: ‘{blanked}’"
+        ref = f"For example: {context}" if context and len(context) < 220 else word
+        e = ex(book, skill, 2, prompt, ref, hint, f"w{lesson['n']}-{nl}")
+        e["sentence"] = word
+        out.append(e)
     return out
 
 
@@ -408,11 +417,46 @@ STEPS = ("Delft method: listen while reading along until you understand every se
          "and repeat each sentence aloud in the pause. You know the text when you can write it from the audio.")
 
 
+def sources(book, lessons, picks):
+    """The library: book PDF, English word list, lesson audio (already on the iPad as <book>/lesNN.m4a) and the
+    Dutch videos picked per lesson. PDFs are hard-linked into build/<book>/files/."""
+    title, out = BOOKS[book]["title"], []
+    for name, sid, kind, label, detail in (("book.pdf", "book", "book", title, f"Book, {len(lessons)} lessons"),
+                                           ("words-en.pdf", "words-en", "book", f"{title}: English word list", "Word list")):
+        src, dst = os.path.join(DUTCH, book, name), os.path.join(outdir(book, "files"), name)
+        if os.path.exists(src) and not os.path.exists(dst):
+            os.link(src, dst)
+        if os.path.exists(dst):
+            out.append({"id": f"{book}-{sid}", "kind": kind, "title": label, "detail": detail, "file": name, "videos": []})
+    out.append({"id": f"{book}-audio", "kind": "audio", "title": f"{title}: lesson audio",
+                "detail": f"{len(lessons)} lessons", "file": None, "videos": []})
+    vids = {}
+    for p in picks:
+        for v in (p["big_picture"], p["main"]):
+            if v and v["id"] not in vids:
+                info = os.path.join(outdir(book, "videos", "cand"), v["id"] + ".info.json")
+                secs = json.load(open(info)).get("duration") if os.path.exists(info) else None
+                vids[v["id"]] = {"id": v["id"], "title": v["title"], "seconds": int(secs or v["end"])}
+    if vids:
+        out.append({"id": f"{book}-videos", "kind": "videos", "title": f"{title}: Dutch videos",
+                    "detail": f"Video course, {len(vids)} videos", "file": None, "videos": list(vids.values())})
+    return out
+
+
+def cmd_mc(book, jobs, limit=None):
+    exs = json.load(open(os.path.join(outdir(book), f"{book}.quire.json")))["exercises"]
+    mc.run(DATA, book, "language", exs, claude, log, jobs, limit)
+
+
 def cmd_assemble(book):
     cfg, data = BOOKS[book], load(book)
     units, skills, exercises = [], [], []
     stats = {"words": 0, "gaps": 0, "dictation": 0, "grammar": 0, "no_audio": 0}
     m4a = os.path.join(DUTCH, book, "m4a")
+    vpath = os.path.join(DUTCH, book, "visuals.json")
+    visuals = json.load(open(vpath)) if os.path.exists(vpath) else {}
+    stats.update(figures=0, videos=0, quiz=0)
+    picks = []
     for lesson in data["lessons"]:
         n, title = lesson["n"], lesson["title"]
         base = f"{book}.{n:02d}"
@@ -426,14 +470,23 @@ def cmd_assemble(book):
 
         k_words, k_text, k_dict, k_gram = f"{base}.woorden", f"{base}.tekst", f"{base}.dictee", f"{base}.grammatica"
         questions = "\n".join(lesson["questions"])
-        text_lesson = {"audio": full, "rule": lesson["text"],
+        vis = visuals.get(str(n), {})
+        figs = [f"{book}/fig/{f}" for f in vis.get("figures", [])]
+        pages = [f"{book}/pages/{f}" for f in vis.get("pages", [])]
+        stats["figures"] += len(figs)
+        vp = os.path.join(outdir(book, "videos", "pick"), f"{n:02d}.json")
+        vid = json.load(open(vp)) if os.path.exists(vp) else None
+        vid = vid if vid and not vid.get("none") else None
+        if vid:
+            picks.append(vid)
+        text_lesson = {"heading": "Text", "audio": full, "images": figs or None, "pages": pages or None, "rule": lesson["text"],
                        "why": STEPS + (f"\n\nVragen:\n{questions}" if questions else ""),
                        "mistake": "", "sourceRef": page}
         skills.append({"key": k_words, "title": f"Words: {title}", "summary": f"The {len(lesson['words'])} new words of les {n}.",
                        "prerequisites": [], "examples": [],
-                       "lesson": {"rule": "\n".join(f"{w['nl']}: {w['en']}" for w in lesson["words"]),
+                       "lesson": {"heading": "Words", "rule": "\n".join(f"{w['nl']}: {w['en']}" for w in lesson["words"]),
                                   "why": "Learn them in the text: each word is printed in italics where it first appears.",
-                                  "mistake": "", "sourceRef": page + " (word list)"}})
+                                  "mistake": "", "sourceRef": page + " (word list)", "pages": pages or None}})
         skills.append({"key": k_text, "title": f"Text: {title}", "summary": "Fill the gaps in the lesson text from memory.",
                        "prerequisites": [k_words], "examples": [], "lesson": text_lesson})
         unit_skills = [k_words, k_text]
@@ -469,6 +522,23 @@ def cmd_assemble(book):
                         exercises.append(ex(book, target, 3, f"{GAP_PROMPT}\n\n{prompt}", answer, seed=prompt))
                         stats["gaps" if target == k_text else "grammar"] += 1
 
+        if vid:
+            k_nl = f"{base}.nederland"
+            m = vid["main"]
+            skills.append({"key": k_nl, "title": f"Nederland: {title}",
+                           "summary": "A video about the Netherlands on this lesson's topic, with a short quiz.",
+                           "prerequisites": [k_text], "examples": [],
+                           "lesson": {"clip": {"videoID": m["id"], "start": int(m["start"]), "end": int(m["end"]),
+                                               "title": m["title"], "channel": m["channel"]},
+                                      "heading": "About the Netherlands", "rule": vid["note"], "why": vid.get("note_en", ""), "mistake": "",
+                                      "sourceRef": f"From the video ({m['channel']}) and {cfg['title']}, les {n}"}})
+            unit_skills.append(k_nl)
+            stats["videos"] += 1
+            for q in vid["quiz"]:
+                exercises.append({**ex(book, k_nl, 3, q["question"], q["options"][q["correct"]], seed=q["question"]),
+                                  "choices": q["options"], "correct": q["correct"]})
+                stats["quiz"] += 1
+
         if has_audio:
             dx = []
             for s, t in zip(sents, timings(book, n, sents)):
@@ -486,11 +556,15 @@ def cmd_assemble(book):
                 stats["dictation"] += len(dx)
         else:
             stats["no_audio"] += 1
-        units.append({"title": f"{cfg['short']}{n}. {title}", "focus": "", "skills": unit_skills, "intuition": None})
+        bp = vid["big_picture"] if vid else None
+        units.append({"title": f"{cfg['short']}{n}. {title}", "focus": "", "skills": unit_skills,
+                      "intuition": {"videoID": bp["id"], "start": int(bp["start"]), "end": int(bp["end"]),
+                                    "title": bp["title"], "channel": bp["channel"]} if bp else None})
 
+    stats.update(mc.merged(DATA, book, "language", exercises))
     bundle = {"format": "quire-curriculum", "version": cfg["version"], "id": book, "title": cfg["title"],
               "subject": "language", "credit": cfg["credit"], "language": "Dutch",
-              "units": units, "skills": skills, "exercises": exercises}
+              "sources": sources(book, data["lessons"], picks), "units": units, "skills": skills, "exercises": exercises}
     path = os.path.join(outdir(book), f"{book}.quire.json")
     json.dump(bundle, open(path, "w"), ensure_ascii=False)
     print(f"{book}: {len(units)} units, {len(skills)} skills, {len(exercises)} exercises "
@@ -499,7 +573,7 @@ def cmd_assemble(book):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("step", choices=["audio", "grammar", "assemble", "all"])
+    ap.add_argument("step", choices=["audio", "grammar", "mc", "assemble", "all"])
     ap.add_argument("--book", choices=list(BOOKS), action="append")
     ap.add_argument("--jobs", type=int, default=4)
     ap.add_argument("--limit", type=int)
@@ -509,6 +583,8 @@ def main():
             cmd_audio(book)
         if a.step in ("grammar", "all"):
             cmd_grammar(book, a.jobs, a.limit)
+        if a.step == "mc":
+            cmd_mc(book, a.jobs, a.limit)
         if a.step in ("assemble", "all"):
             cmd_assemble(book)
 

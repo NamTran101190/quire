@@ -172,12 +172,41 @@ MARKERS = {
 }
 
 
-def paragraphs(lines) -> list[str]:
-    """Join wrapped body lines. A new paragraph starts at an indent or a blank gap; an isolated line
-    without closing punctuation is a figure title and is dropped."""
+def numbered(text: str, strict: bool = True) -> list[str]:
+    """'1 Hoe laat? 2 Wat doe je om 8 uur? 3 ...' -> one item per number, counting up from the first
+    number found (a later list may restart at 1). Strict: an item number follows a finished question,
+    so "om 8 uur" and "groep 1 en 2" do not start items; where that finds no list (questions mixed with
+    a table), plain counting is used. Text before the first number is an item of its own."""
+    cands = [m for m in re.finditer(r"(?:^|\s)(\d+) (?=\S)", text)
+             if not strict or not text[:m.start()].strip() or re.search(r"[?.!)’'”]$", text[:m.start()].strip())]
+    if not cands:
+        return numbered(text, False) if strict else ([text.strip()] if text.strip() else [])
+    k, cuts = int(cands[0][1]), []
+    for m in cands:
+        if int(m[1]) == k or (strict and int(m[1]) == 1 and k > 3):  # a second list starts again at 1
+            cuts.append(m.start())
+            k = int(m[1]) + 1
+    if strict and len(cuts) < 2:
+        return numbered(text, False)
+    bounds = ([0] if text[:cuts[0]].strip() else []) + cuts + [len(text)]
+    return [text[x:y].strip() for x, y in zip(bounds, bounds[1:]) if text[x:y].strip()]
+
+
+def paragraphs(lines, hanging=False) -> list[str]:
+    """Join wrapped body lines. A new paragraph starts at an indent (with hanging=True: at a line back at
+    the margin, as in NVA's dialogues) or a blank gap; an isolated line without closing punctuation is a
+    figure title and is dropped."""
     margins = collections.defaultdict(lambda: 1e9)
     for page, x0, _, _ in lines:
         margins[page] = min(margins[page], x0)
+    # Blocks are runs of lines without a blank gap. A block with no indented line is prose: only the
+    # gaps split it, even in a book with hanging dialogue indents.
+    block, blocks = 0, []
+    for i, (page, x0, y0, t) in enumerate(lines):
+        if i and (lines[i - 1][0] != page or y0 - lines[i - 1][2] > 26):
+            block += 1
+        blocks.append(block)
+    indented_blocks = {b for b, (page, x0, _, _) in zip(blocks, lines) if x0 > margins[page] + 8}
     paras, cur = [], []
     for i, (page, x0, y0, t) in enumerate(lines):
         prev = lines[i - 1] if i else None
@@ -186,7 +215,11 @@ def paragraphs(lines) -> list[str]:
         near_next = nxt and nxt[0] == page and nxt[2] - y0 < 26
         if not near_prev and not near_next and not re.search(r"[.?!:;,'\"…»>]$", t):
             continue
-        if cur and (x0 > margins[page] + 8 or (prev and prev[0] == page and y0 - prev[2] > 26)):
+        indented = x0 > margins[page] + 8
+        # A line back at the margin opens a new turn only after a finished sentence (narration between
+        # turns sits at the margin too, wrapped mid-sentence).
+        turn = blocks[i] in indented_blocks and re.search(r"[.?!:\"”»…]$", cur[-1]) if cur else False
+        if cur and ((indented != hanging and (not hanging or turn)) or (prev and prev[0] == page and y0 - prev[2] > 26)):
             paras.append(" ".join(cur))
             cur = []
         cur.append(t)
@@ -283,13 +316,16 @@ def parse(book: str, root: Path, wordlist: Path) -> dict:
         if book == "twr":
             # The gap version starts at the first blank, under a repeat of the title.
             cut = next((i for i, l in enumerate(text_lines) if "___" in l[3]), None)
-            if cut and cut > 0 and text_lines[cut - 1][3] == title:
-                cut -= 1
+            # The gap version opens with the title again, sometimes followed by a line without blanks.
+            if cut:
+                back = next((i for i in range(cut - 1, max(-1, cut - 4), -1) if text_lines[i][3] == title), None)
+                if back is not None:
+                    cut = back
             gaps_lines = [l for l in text_lines[cut:] if l[3] != title] if cut else []
             text_lines = text_lines[:cut] if cut else text_lines
         else:
             gaps_lines = sec["gaps"]
-        paras = [fix(p) for p in paragraphs(text_lines)]
+        paras = [fix(p) for p in paragraphs(text_lines, hanging=book == "nva")]
         if paras and paras[0].startswith("Les "):
             paras = paras[1:]
         # NVA marks dialogue turns with > and »: one turn per line.
@@ -298,7 +334,7 @@ def parse(book: str, root: Path, wordlist: Path) -> dict:
         text = re.sub(r"\n+", "\n", text)
         gap_text = fix(" ".join(l[3] for l in gaps_lines))
         aligned = find_gaps(text, gap_text) if gap_text else []
-        questions = [fix(q) for q in re.split(r"\s(?=\d \S)", " ".join(l[3] for l in sec["questions"])) if q.strip()]
+        questions = numbered(fix(" ".join(l[3] for l in sec["questions"])))
         out.append({
             "n": n, "title": title_fixed, "pages": [start, stop], "text": text,
             "gap_count": sum(1 for g in aligned if g[1]),
