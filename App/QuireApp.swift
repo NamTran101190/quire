@@ -54,7 +54,7 @@ enum Launch {
             if args.contains("-courses") {  // bundles in the demo store's Courses/
                 model.state.queue.removeAll { $0.subject == .language }  // start on the course, not demo items
                 await model.importCourses()
-                if session != nil || value("-exam") != nil { model.offerCheck = nil }
+                if session != nil || value("-exam") != nil || args.contains("-noCheck") { model.offerCheck = nil }
                 if value("-lessonsAt") == "lesson" {  // skip the Big Picture videos, which the simulator cannot play
                     for unit in model.state.plans[.language]?.units ?? [] { if let c = unit.intuition { model.state.markBigPictureDone(c) } }
                 }

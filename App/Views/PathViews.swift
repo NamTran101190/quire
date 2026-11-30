@@ -61,7 +61,7 @@ struct PathView: View {
         .busyStatus()
         #if DEBUG
         .task(id: model.state.outlines.count) {  // `-exam quiz|module`: open the Up Next quiz, or the recommended module's exam
-            guard sitting == nil, let kind = Launch.value("-exam"), let path = LearningPath.current(subject, state: model.state),
+            guard sitting == nil, let kind = Launch.value("-exam"), ["quiz", "module"].contains(kind), let path = LearningPath.current(subject, state: model.state),
                   let next = Exams.recommended(path, state: model.state) else { return }
             sit(kind == "module" ? next : nextQuiz(next, model.state) ?? next)
         }
