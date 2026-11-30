@@ -100,7 +100,14 @@ final class SessionFlow {
         else { return }
         checking = true
         defer { checking = false }
-        guard let g = await model.submit(exercise, answer: answer) else { return }
+        guard let g = await model.submit(exercise, answer: answer) else {
+            // AI grading failed and practice switched to picking: offer this exercise that way, or the next one.
+            if model.usesChoice, exercise.mode == .handwriting {
+                if let picking = exercise.choiceVersion { self.exercise = picking; drawing = PKDrawing(); choice = nil }
+                else { load(model) }
+            }
+            return
+        }
         show(g, placeNotes: placeNotes)
         if firstGrade == nil { firstGrade = g }
         await reveal()

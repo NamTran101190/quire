@@ -8,6 +8,8 @@ import VisionKit
 /// Where material arrives: files, scans, photos, pasted text. New skills are reviewed before they join the map.
 struct LibraryView: View {
     @Environment(AppModel.self) private var model
+    /// Set: one subject's library, with its courses' sources first. Nil: every upload.
+    var subject: Subject? = nil
 
     @State private var pending: PendingMaterial?
     @State private var showFiles = false
@@ -18,7 +20,8 @@ struct LibraryView: View {
 
     var body: some View {
         List {
-            let unplanned = Subject.allCases.filter { !model.unplannedSkills($0).isEmpty }
+            if let subject { CourseSourceSections(subject: subject) }
+            let unplanned = (subject.map { [$0] } ?? Subject.allCases).filter { !model.unplannedSkills($0).isEmpty }
             if !unplanned.isEmpty {
                 let count = unplanned.map { model.unplannedSkills($0).count }.reduce(0, +)
                 Section {
@@ -33,11 +36,12 @@ struct LibraryView: View {
                     }
                 }
             }
+            let materials = model.state.materials.filter { subject == nil || $0.subject == subject }
             Section {
-                if model.state.materials.isEmpty {
+                if materials.isEmpty {
                     Text("Nothing here yet. Add a PDF, a scan, photos or text with the plus button.")
                 }
-                ForEach(model.state.materials.reversed()) { m in
+                ForEach(materials.reversed()) { m in
                     HStack(spacing: 14) {
                         SubjectTile(subject: m.subject, size: 26)
                         VStack(alignment: .leading, spacing: 2) {
@@ -49,13 +53,13 @@ struct LibraryView: View {
                     .swipeActions { Button("Remove", role: .destructive) { model.deleteMaterial(m) } }
                 }
             } header: {
-                Text("On This iPad")
+                Text(subject == nil ? "On This iPad" : "My Uploads")
             } footer: {
                 Text("Drag files here from Files, Mail or Safari.")
             }
         }
         .listStyle(.insetGrouped)
-        .navigationTitle("Library")
+        .navigationTitle(subject.map { "\($0.name(model.state.profile)) Library" } ?? "Library")
         .busyStatus()
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
@@ -116,7 +120,7 @@ struct LibraryView: View {
             }
         }
         .sheet(item: $pending) { p in
-            ImportSheet(material: p) { title, subject in
+            ImportSheet(material: p, subject: subject ?? .language) { title, subject in
                 pending = nil
                 Task { await model.readMaterial(data: p.data, kind: p.kind, title: title, subject: subject) }
             }
@@ -145,9 +149,9 @@ struct PendingMaterial: Identifiable {
 /// Name it and pick a subject before the model reads it.
 struct ImportSheet: View {
     let material: PendingMaterial
+    @State var subject: Subject
     var onImport: (String, Subject) -> Void
     @State private var title = ""
-    @State private var subject: Subject = .language
     @Environment(\.dismiss) private var dismiss
     @Environment(AppModel.self) private var model
 

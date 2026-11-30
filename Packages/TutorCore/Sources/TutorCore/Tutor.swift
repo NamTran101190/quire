@@ -162,6 +162,7 @@ public struct Tutor: Sendable {
             Reference steps: \(exercise.solutionSteps.joined(separator: " | "))
 
             \(exercise.audio != nil ? Self.dictationRule : "")
+            \(exercise.sentenceWord.map(Self.sentenceRule) ?? "")
             The image is the learner's handwritten answer. \(Self.expectedContent(exercise.subject))
             \(Handwriting.graderNote(profile))
             They may cross out work or rewrite a line below a mistake instead of erasing: grade their
@@ -212,6 +213,7 @@ public struct Tutor: Sendable {
         \(lines.enumerated().map { "\($0.offset + 1). \($0.element.text)" }.joined(separator: "\n"))
 
         \(exercise.audio != nil ? Self.dictationRule : "")
+        \(exercise.sentenceWord.map(Self.sentenceRule) ?? "")
         Grade this text exactly as given. Return the same lines in "lines" with empty "alternatives",
         a short margin "note" per line (never the fix), and "slip" true on the first line with a mistake only. Check each line of working, not only the
         final answer. Accept any correct method or wording. Partial credit for right method with a slip.
@@ -239,6 +241,19 @@ public struct Tutor: Sendable {
     or missing word as a step issue, with the right spelling in "fix". errorTags name the kind of slip \
     ("spelling", "missed-word", "word-boundary", "verb-ending").
     """
+
+    /// Vocabulary in context: the learner recalls the word and uses it in a sentence of their own.
+    static func sentenceRule(_ word: String) -> String {
+        """
+        The learner was given only the English meaning and had to write their own Dutch sentence using the \
+        word "\(word)". The reference is one example; accept any sentence. Correct: the word is there, in any \
+        fitting form (conjugated verb, plural, diminutive), with this meaning and the right article, and the \
+        sentence is correct Dutch. Partial: the word is right but the sentence has a grammar or spelling slip, \
+        or the article is wrong. Incorrect: the word is missing, misspelled beyond one letter, or used with \
+        another meaning. A one-word answer is incorrect. errorTags name the slip ("article", "word-order", \
+        "verb-ending", "spelling", "wrong-word", "no-sentence").
+        """
+    }
 
     /// Telling the reader what kind of writing to expect removes many misreads (2 vs z, 1 vs l, 0 vs o).
     static func expectedContent(_ subject: Subject) -> String {

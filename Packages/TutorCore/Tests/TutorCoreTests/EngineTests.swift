@@ -149,6 +149,15 @@ import Testing
         #expect(body["thinking"] == nil)
     }
 
+    @Test func haikuRequestLeavesOutFallback() throws {
+        let req = try ClaudeClient(apiKey: "k", model: "claude-haiku-5-5").request(system: "s", input: [.text("hi")],
+                                                                                  schema: [:], effort: .low)
+        let body = try JSONDecoder().decode(JSONValue.self, from: req.httpBody!)
+        #expect(body["model"] == "claude-haiku-5-5")
+        #expect(body["fallbacks"] == nil)
+        #expect(req.value(forHTTPHeaderField: "anthropic-beta") == nil)
+    }
+
     @Test func missingKeyThrows() {
         #expect(throws: LLMError.missingAPIKey) {
             try ClaudeClient(apiKey: "").request(system: "", input: [], schema: [:], effort: .low)

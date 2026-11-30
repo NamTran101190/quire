@@ -8,6 +8,13 @@ public struct CourseBundle: Codable, Sendable, Equatable {
         public var focus: String
         public var skills: [String]
         public var intuition: VideoClip?
+        /// The book's sections. Missing (Dutch lessons): each skill is its own section.
+        public var sections: [UnitSection]?
+    }
+
+    public struct UnitSection: Codable, Sendable, Equatable {
+        public var title: String
+        public var skills: [String]
     }
 
     public struct BundleSkill: Codable, Sendable, Equatable {
@@ -27,6 +34,13 @@ public struct CourseBundle: Codable, Sendable, Equatable {
         public var answer: String
         public var hint: String?
         public var audio: AudioClip?
+        /// Multiple choice: the options and the index of the right one. Graded on the device.
+        public var choices: [String]?
+        public var correct: Int?
+        /// Vocabulary: the learner writes their own sentence with this word.
+        public var sentence: String?
+        /// Options for answering by picking, the right one first.
+        public var mc: ChoiceOptions?
     }
 
     public var format: String
@@ -40,6 +54,8 @@ public struct CourseBundle: Codable, Sendable, Equatable {
     public var units: [Unit]
     public var skills: [BundleSkill]
     public var exercises: [BundleExercise]
+    /// The books, videos and audio the course was built from, for the Library.
+    public var sources: [LibrarySource]?
 
     public static let formatName = "quire-curriculum"
 
@@ -58,6 +74,7 @@ public struct CourseBundle: Codable, Sendable, Equatable {
     public func apply(to state: inout TutorState, now: Date = .now) -> Bool {
         if let have = state.courses[id], have >= version { return false }
         let skillKeys = Set(skills.map(\.key))
+        let mcByID = Dictionary(exercises.compactMap { e in e.mc.map { (e.id, $0) } }, uniquingKeysWith: { a, _ in a })
 
         for s in skills {
             var skill = state.skills[s.key] ?? Skill(key: s.key, subject: subject, title: s.title, summary: s.summary)
@@ -68,9 +85,15 @@ public struct CourseBundle: Codable, Sendable, Equatable {
 
         state.bank.removeAll { skillKeys.contains($0.skillKey) }
         state.bank += exercises.map {
-            Exercise(id: $0.id, skillKey: $0.skill, subject: subject, difficulty: $0.difficulty, mode: .handwriting,
-                     prompt: $0.prompt, referenceAnswer: $0.answer, hint: $0.hint ?? "", audio: $0.audio, createdAt: now)
+            Exercise(id: $0.id, skillKey: $0.skill, subject: subject, difficulty: $0.difficulty,
+                     mode: $0.choices == nil ? .handwriting : .multipleChoice, prompt: $0.prompt,
+                     choices: $0.choices ?? [], correctChoice: $0.correct, referenceAnswer: $0.answer,
+                     hint: $0.hint ?? "", audio: $0.audio, sentenceWord: $0.sentence, createdAt: now)
         }
+        for i in state.bank.indices where state.bank[i].choiceOptions == nil {
+            if let mc = mcByID[state.bank[i].id] { state.bank[i].choiceOptions = mc }
+        }
+        state.outlines[id] = outline
         if subject == .language, let language { state.profile.targetLanguage = language }
 
         // Courses come first, in import order; units from the learner's own material follow them.
@@ -116,6 +139,19 @@ public struct CourseBundle: Codable, Sendable, Equatable {
     }
 }
 
+extension CourseBundle {
+    /// Modules and sections for the path view. A unit without sections gets one section per skill,
+    /// titled with the skill's name (a Dutch lesson's Words, Text, Grammar... parts).
+    public var outline: CourseOutline {
+        let titles = Dictionary(skills.map { ($0.key, $0.title) }, uniquingKeysWith: { a, _ in a })
+        let modules = units.map { u in
+            CourseOutline.Module(title: u.title, sections: u.sections.map { $0.map { CourseOutline.Section(title: $0.title, skillKeys: $0.skills) } }
+                ?? u.skills.map { CourseOutline.Section(title: titles[$0] ?? $0, skillKeys: [$0]) })
+        }
+        return CourseOutline(id: id, title: title, subject: subject, modules: modules, sources: sources ?? [])
+    }
+}
+
 extension Learner {
     /// Move unused bank exercises into the queue for scheduled skills that are short of exercises.
     /// Returns the skills still short, which need generated exercises.
@@ -135,4 +171,5 @@ extension Learner {
         }
         return short
     }
+
 }

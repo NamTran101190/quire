@@ -1,0 +1,135 @@
+import Foundation
+import Testing
+@testable import TutorCore
+
+@Suite struct PathTests {
+    let now = Date(timeIntervalSince1970: 1_800_000_000)
+
+    /// Two chapters: chapter 1 has two sections, chapter 2 none (one section per skill).
+    func bundle() -> CourseBundle {
+        let ex = (1...12).map { i in
+            let skill = ["pa.1.1.1", "pa.1.1.2", "pa.1.2.1", "pa.2.1.1"][i % 4]
+            let mc = i % 2 == 0 ? #", "mc": {"options": ["\#(i)", "x", "y", "z"]}"# : ""
+            return #"{"id": "00000000-0000-0000-0000-0000000000\#(String(format: "%02d", i))", "skill": "\#(skill)", "difficulty": 3, "prompt": "q\#(i)", "answer": "\#(i)"\#(mc)}"#
+        }.joined(separator: ",")
+        let json = """
+        {"format": "quire-curriculum", "version": 1, "id": "pa", "title": "Pre-algebra", "subject": "math", "credit": "",
+         "units": [{"title": "Whole Numbers", "focus": "", "skills": ["pa.1.1.1", "pa.1.1.2", "pa.1.2.1"], "intuition": null,
+                    "sections": [{"title": "1.1 Intro", "skills": ["pa.1.1.1", "pa.1.1.2"]}, {"title": "1.2 Add", "skills": ["pa.1.2.1"]}]},
+                   {"title": "Fractions", "focus": "", "skills": ["pa.2.1.1"], "intuition": null}],
+         "skills": [
+          {"key": "pa.1.1.1", "title": "Read numbers", "summary": "", "prerequisites": [], "examples": [], "lesson": null},
+          {"key": "pa.1.1.2", "title": "Round numbers", "summary": "", "prerequisites": [], "examples": [], "lesson": null},
+          {"key": "pa.1.2.1", "title": "Add", "summary": "", "prerequisites": [], "examples": [], "lesson": null},
+          {"key": "pa.2.1.1", "title": "Add fractions", "summary": "", "prerequisites": [], "examples": [], "lesson": null}],
+         "exercises": [\(ex)],
+         "sources": [{"id": "book", "kind": "book", "title": "OpenStax Prealgebra 2e", "detail": "Book", "file": "book.pdf"},
+                     {"id": "leo", "kind": "videos", "title": "Leonard", "detail": "2 videos",
+                      "videos": [{"id": "abc", "title": "Lecture 1", "seconds": 600}]}]}
+        """
+        return try! CourseBundle.decode(Data(json.utf8))
+    }
+
+    func imported() -> TutorState {
+        var s = TutorState()
+        bundle().apply(to: &s, now: now)
+        return s
+    }
+
+    @Test func importKeepsModulesSectionsAndSources() {
+        let s = imported()
+        let o = s.outlines["pa"]
+        #expect(o?.modules.map(\.title) == ["Whole Numbers", "Fractions"])
+        #expect(o?.modules[0].sections.map(\.title) == ["1.1 Intro", "1.2 Add"])
+        #expect(o?.modules[1].sections.map(\.title) == ["Add fractions"])  // no sections: one per skill
+        #expect(o?.sources.map(\.kind) == [.book, .videos])
+        #expect(o?.sources[1].videos.first?.seconds == 600)
+        #expect(s.bank.filter { $0.choiceOptions != nil }.count == 6)
+    }
+
+    @Test func pathUsesImportedMilestonesAndRemembersTheChoice() {
+        var s = imported()
+        s.outlines["prealgebra"] = s.outlines["pa"]
+        let path = LearningPath.current(.math, state: s)
+        #expect(path?.id == "math-foundations")
+        #expect(path?.milestones(s).count == 1)
+        #expect(LearningPath.current(.language, state: s) == nil)
+    }
+
+    @Test func quizSpreadsAcrossTheSectionsSkills() throws {
+        let s = imported()
+        let paper = try #require(Exams.make(ExamScope(course: "pa", module: 0, section: 0), state: s))
+        #expect(paper.exercises.count == 6)  // 3 exercises each for pa.1.1.1 and pa.1.1.2; quiz size is 8
+        #expect(Set(paper.exercises.map(\.skillKey)) == ["pa.1.1.1", "pa.1.1.2"])
+        #expect(paper.timeLimit == 16 * 60)
+        #expect(paper.title == "Quiz: 1.1 Intro")
+    }
+
+    @Test func choiceOnlyPaperUsesPickingVersions() throws {
+        let s = imported()
+        let paper = try #require(Exams.make(ExamScope(course: "pa", module: 0), state: s, choiceOnly: true))
+        #expect(paper.exercises.allSatisfy { $0.mode == .multipleChoice && $0.isChoiceVersion == true })
+        let e = paper.exercises[0]
+        #expect(e.choices.count == 4)
+        #expect(e.choices[e.correctChoice!] == e.referenceAnswer)
+    }
+
+    @Test func choiceVersionIsStableAndKeepsTheRightAnswer() throws {
+        let e = try #require(imported().bank.first { $0.choiceOptions != nil })
+        let a = try #require(e.choiceVersion), b = try #require(e.choiceVersion)
+        #expect(a.choices == b.choices)
+        #expect(a.choices[a.correctChoice!] == e.choiceOptions!.options[0])
+    }
+
+    @Test func passingRecordsAttemptsAndMarksSkillsReady() throws {
+        var s = imported()
+        let scope = ExamScope(course: "pa", module: 0, section: 1)
+        let paper = try #require(Exams.make(scope, state: s))
+        let grades = Dictionary(uniqueKeysWithValues: paper.exercises.map { ($0.id, Grade(score: 1, verdict: .correct, feedback: "")) })
+        let r = Exams.finish(paper, grades: grades, seconds: 60, into: &s, now: now)
+        #expect(r.passed)
+        #expect(s.attempts.count == paper.exercises.count)
+        #expect(s.state("pa.1.2.1").pKnown >= Mastery.readyAt)
+        #expect(Exams.passed(scope, state: s))
+        #expect(Exams.recommended(LearningPath(id: "t", title: "", subject: .math, courseIDs: ["pa"]), state: s)
+                == ExamScope(course: "pa", module: 0))
+    }
+
+    @Test func failingListsWeakSkillsAndUnansweredScoreZero() throws {
+        var s = imported()
+        let scope = ExamScope(course: "pa", module: 0, section: 0)
+        let paper = try #require(Exams.make(scope, state: s))
+        let first = paper.exercises[0]
+        let r = Exams.finish(paper, grades: [first.id: Grade(score: 1, verdict: .correct, feedback: "")],
+                             seconds: 60, into: &s, now: now)
+        #expect(!r.passed)
+        #expect(r.marks == 1 && r.total == paper.exercises.count)
+        #expect(!r.weakSkills.isEmpty)
+        #expect(s.attempts.count == 1)
+    }
+
+    @Test func choiceOnlyFlagSetByPickingAndClearedByWriting() throws {
+        var s = imported()
+        let e = try #require(s.bank.first { $0.choiceOptions != nil })
+        let picked = try #require(e.choiceVersion)
+        try Learner.record(picked, grade: Grade(score: 1, verdict: .correct, feedback: ""), usedHint: false, seconds: 5, into: &s, now: now)
+        #expect(s.choiceOnlySkills.contains(e.skillKey))
+        let written = Grade(score: 1, verdict: .correct, lines: [LineReading(text: "4")], feedback: "")
+        try Learner.record(e, grade: written, usedHint: false, seconds: 5, into: &s, now: now)
+        #expect(!s.choiceOnlySkills.contains(e.skillKey))
+    }
+
+    @Test func paperNeverRepeatsAnExerciseID() throws {
+        var s = imported()
+        var twin = s.bank[0]
+        twin.prompt = "a different exercise with the same id"
+        s.bank.append(twin)
+        let paper = try #require(Exams.make(ExamScope(course: "pa", module: 0), state: s))
+        #expect(Set(paper.exercises.map(\.id)).count == paper.exercises.count)
+    }
+
+    @Test func oldStateWithoutPathFieldsStillLoads() throws {
+        let s = try JSONDecoder().decode(TutorState.self, from: Data("{}".utf8))
+        #expect(s.outlines.isEmpty && s.examResults.isEmpty && s.choiceOnlySkills.isEmpty)
+    }
+}

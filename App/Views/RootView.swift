@@ -2,7 +2,7 @@ import SwiftUI
 import TutorCore
 
 enum AppTab: Hashable {
-    case today, library, progress, plan(Subject), settings
+    case today, progress, path(Subject), subjectLibrary(Subject), settings
 }
 
 struct RootView: View {
@@ -16,16 +16,16 @@ struct RootView: View {
             Tab("Today", systemImage: "sun.max", value: AppTab.today) {
                 NavigationStack { TodayView() }
             }
-            Tab("Library", systemImage: "books.vertical", value: AppTab.library) {
-                NavigationStack { LibraryView() }
-            }
             Tab("Progress", systemImage: "chart.bar.xaxis", value: AppTab.progress) {
                 NavigationStack { ProgressScreen() }
             }
-            TabSection("Plans") {
-                ForEach(Subject.allCases) { subject in
-                    Tab(subject.name(model.state.profile), systemImage: subject.symbol, value: AppTab.plan(subject)) {
-                        NavigationStack { PlanView(subject: subject) }
+            ForEach(Subject.allCases) { subject in
+                TabSection(subject.name(model.state.profile)) {
+                    Tab("Path", systemImage: "point.topleft.down.to.point.bottomright.curvepath", value: AppTab.path(subject)) {
+                        NavigationStack { PathView(subject: subject) }
+                    }
+                    Tab("Library", systemImage: "books.vertical", value: AppTab.subjectLibrary(subject)) {
+                        NavigationStack { LibraryView(subject: subject) }
                     }
                 }
             }

@@ -105,6 +105,7 @@ struct LessonView: View {
                 Text("Listen while you read, then listen again without the text, repeating each sentence aloud.")
                     .font(.footnote).foregroundStyle(.secondary)
             }
+            if let pages = lesson.pages, !pages.isEmpty { BookPagesButton(pages: pages) }
             if let clip = lesson.clip {
                 ClipPlayer(clip: clip)
                 ClipRange(clip: clip, videoSeconds: videoSeconds)
@@ -120,10 +121,11 @@ struct LessonView: View {
 
     private var textColumn: some View {
         VStack(alignment: .leading, spacing: 22) {
-            LessonSection(title: "The Rule") {
-                Text(lesson.rule).font(.title3)
-                if !lesson.why.isEmpty { Text(lesson.why) }
+            LessonSection(title: lesson.heading ?? "The Rule") {
+                Paragraphs(text: lesson.rule).font(.title3)
+                if !lesson.why.isEmpty { Paragraphs(text: lesson.why) }
             }
+            if let images = lesson.images, !images.isEmpty { LessonPictures(images: images) }
             if let ex = lesson.example {
                 LessonSection(title: "Worked Example") {
                     Text(ex.problem)
@@ -239,4 +241,27 @@ struct FloatingClip: View {
 
 extension VideoClip: @retroactive Identifiable {
     public var id: String { "\(videoID)@\(start)" }
+}
+
+/// Text with a gap between its lines, so dialogue turns and paragraphs read as separate blocks.
+/// A short line ending in a colon ("Vragen:") is a subheading; a blank line leaves a wider gap.
+struct Paragraphs: View {
+    let text: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 22) {
+            ForEach(Array(text.components(separatedBy: "\n\n").enumerated()), id: \.offset) { _, block in
+                VStack(alignment: .leading, spacing: 12) {
+                    ForEach(Array(block.split(separator: "\n").enumerated()), id: \.offset) { _, line in
+                        let heading = line.count < 40 && line.hasSuffix(":")
+                        Text(String(line))
+                            .fontWeight(heading ? .semibold : nil)
+                            .lineSpacing(4)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+            }
+        }
+        .frame(maxWidth: 680, alignment: .leading)
+    }
 }

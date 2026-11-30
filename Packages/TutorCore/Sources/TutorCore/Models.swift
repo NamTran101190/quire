@@ -168,16 +168,31 @@ public struct Exercise: Codable, Sendable, Identifiable, Equatable {
     public var hint: String
     /// Dictation: the learner hears this clip and writes what they heard (`referenceAnswer`).
     public var audio: AudioClip?
+    /// A word to use in the learner's own sentence: any correct sentence that uses it passes.
+    public var sentenceWord: String?
+    /// Prepared options for answering by picking (no-AI mode). See `choiceVersion`.
+    public var choiceOptions: ChoiceOptions?
+    /// True on the picking version of a written exercise.
+    public var isChoiceVersion: Bool?
     public var createdAt: Date
 
     public init(id: UUID = UUID(), skillKey: String, subject: Subject, difficulty: Int, mode: AnswerMode,
                 prompt: String, choices: [String] = [], correctChoice: Int? = nil, referenceAnswer: String,
-                solutionSteps: [String] = [], hint: String = "", audio: AudioClip? = nil, createdAt: Date = .now) {
+                solutionSteps: [String] = [], hint: String = "", audio: AudioClip? = nil, sentenceWord: String? = nil,
+                createdAt: Date = .now) {
         self.id = id; self.skillKey = skillKey; self.subject = subject; self.difficulty = difficulty
         self.mode = mode; self.prompt = prompt; self.choices = choices; self.correctChoice = correctChoice
         self.referenceAnswer = referenceAnswer; self.solutionSteps = solutionSteps; self.hint = hint
-        self.audio = audio; self.createdAt = createdAt
+        self.audio = audio; self.sentenceWord = sentenceWord; self.createdAt = createdAt
     }
+}
+
+/// A written exercise's multiple-choice form: options with the right one first, and a prompt when
+/// the written one cannot be answered by picking ("Write your own sentence..." becomes "Which sentence...").
+public struct ChoiceOptions: Codable, Sendable, Equatable {
+    public var prompt: String?
+    public var options: [String]
+    public init(prompt: String? = nil, options: [String]) { self.prompt = prompt; self.options = options }
 }
 
 public enum Verdict: String, Codable, Sendable { case correct, partial, incorrect }
@@ -283,12 +298,19 @@ public struct TutorState: Codable, Sendable, Equatable {
     public var bank: [Exercise] = []
     /// Imported courses: course id to bundle version.
     public var courses: [String: Int] = [:]
+    /// Each imported course's modules, sections and sources, by course id.
+    public var outlines: [String: CourseOutline] = [:]
+    /// The path the learner picked for each subject (a `LearningPath` id).
+    public var selectedPaths: [Subject: String] = [:]
+    public var examResults: [ExamResult] = []
+    /// Skills passed only by picking answers. They ask to be written out once AI grading is on again.
+    public var choiceOnlySkills: Set<String> = []
 
     public init() {}
 
     enum CodingKeys: String, CodingKey {
         case profile, materials, skills, skillStates, goals, plans, queue, attempts, lastReplan, glyphs
-        case seenLessons, watchedIntuition, bank, courses
+        case seenLessons, watchedIntuition, bank, courses, outlines, selectedPaths, examResults, choiceOnlySkills
     }
 
     /// Every field is optional on load, so state saved by an older build still opens.
@@ -308,6 +330,10 @@ public struct TutorState: Codable, Sendable, Equatable {
         watchedIntuition = try c.decodeIfPresent(Set<String>.self, forKey: .watchedIntuition) ?? []
         bank = try c.decodeIfPresent([Exercise].self, forKey: .bank) ?? []
         courses = try c.decodeIfPresent([String: Int].self, forKey: .courses) ?? [:]
+        outlines = try c.decodeIfPresent([String: CourseOutline].self, forKey: .outlines) ?? [:]
+        selectedPaths = try c.decodeIfPresent([Subject: String].self, forKey: .selectedPaths) ?? [:]
+        examResults = try c.decodeIfPresent([ExamResult].self, forKey: .examResults) ?? []
+        choiceOnlySkills = try c.decodeIfPresent(Set<String>.self, forKey: .choiceOnlySkills) ?? []
     }
 
     public func skills(for subject: Subject) -> [Skill] {

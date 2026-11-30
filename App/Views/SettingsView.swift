@@ -20,6 +20,46 @@ struct SettingsView: View {
                 Text("Stored in this iPad's keychain. Calls go straight from the iPad to the Claude API.")
             }
 
+            Section {
+                Picker("Answering", selection: $model.answerMode) {
+                    VStack(alignment: .leading) {
+                        Text("Write It, AI Checks")
+                        Text("Handwriting with Apple Pencil, graded by Claude. Uses API credit.")
+                    }.tag(AnswerSetting.ai)
+                    VStack(alignment: .leading) {
+                        Text("Multiple Choice, No AI")
+                        Text("Pick from options, checked on the iPad. Works offline and costs nothing.")
+                    }.tag(AnswerSetting.choice)
+                }
+                .pickerStyle(.inline)
+                .labelsHidden()
+            } header: {
+                Text("Answering")
+            } footer: {
+                Text("Applies to practice, quizzes and exams. A skill passed only by multiple choice is marked, and asks to be written out once you switch back.")
+            }
+
+            if model.answerMode == .ai {
+                Section {
+                    Picker("Grader", selection: $model.graderModel) {
+                        ForEach(GraderModel.allCases, id: \.self) { Text($0.title).tag($0) }
+                    }
+                    Toggle(isOn: $model.fallbackToChoice) {
+                        VStack(alignment: .leading) {
+                            Text("Switch to Multiple Choice When AI Fails")
+                            Text("Out of credit, no connection, or the API is down").font(.subheadline).foregroundStyle(.secondary)
+                        }
+                    }
+                    if model.aiUnavailable {
+                        Button("AI Grading Failed: Try It Again") { model.retryAI() }
+                    }
+                } header: {
+                    Text("AI Grading")
+                } footer: {
+                    Text(model.graderModel.note)
+                }
+            }
+
             Section("Languages") {
                 LabeledContent("Feedback In") {
                     TextField("Your language", text: $model.state.profile.nativeLanguage).multilineTextAlignment(.trailing)

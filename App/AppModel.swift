@@ -25,6 +25,11 @@ final class AppModel {
     }
 
     var tutor: Tutor { Tutor(llm: llmOverride ?? ClaudeClient(apiKey: apiKey)) }
+    /// The model that grades answers, chosen in Settings. Kept on this iPad, not in the learner's state.
+    var graderModel: GraderModel = GraderModel(rawValue: UserDefaults.standard.string(forKey: "graderModel") ?? "") ?? .sonnet {
+        didSet { UserDefaults.standard.set(graderModel.rawValue, forKey: "graderModel") }
+    }
+    var grader: Tutor { Tutor(llm: llmOverride ?? ClaudeClient(apiKey: apiKey, model: graderModel.rawValue)) }
 
     func load() async {
         do { state = try await store.load() } catch { self.error = "Could not load saved data: \(error.localizedDescription)" }
@@ -43,7 +48,9 @@ final class AppModel {
     }
 
     /// Where a course's audio clip lives on this device.
-    func audioURL(_ clip: AudioClip) -> URL { store.coursesDir.appendingPathComponent(clip.file) }
+    func audioURL(_ clip: AudioClip) -> URL { courseFileURL(clip.file) }
+    /// Where a course file (audio, picture, book page) lives on this device.
+    func courseFileURL(_ path: String) -> URL { store.coursesDir.appendingPathComponent(path) }
 
     func save() {
         let snapshot = state
@@ -142,8 +149,30 @@ final class AppModel {
 
     // MARK: Practice
 
+    /// How answers are given, chosen in Settings. Kept on this iPad.
+    var answerMode: AnswerSetting = AnswerSetting(rawValue: UserDefaults.standard.string(forKey: "answerMode") ?? "") ?? .ai {
+        didSet { UserDefaults.standard.set(answerMode.rawValue, forKey: "answerMode") }
+    }
+    /// Switch to multiple choice when an AI grading call fails (no credit, no connection, API down).
+    var fallbackToChoice: Bool = UserDefaults.standard.object(forKey: "fallbackToChoice") as? Bool ?? true {
+        didSet { UserDefaults.standard.set(fallbackToChoice, forKey: "fallbackToChoice") }
+    }
+    /// Set when AI grading failed; cleared by the next grade that works, or by a new launch.
+    var aiUnavailable = false
+    /// Practice and exams use picking versions of exercises, graded on the iPad.
+    var usesChoice: Bool { answerMode == .choice || (fallbackToChoice && aiUnavailable) }
+
     func nextExercise(_ subject: Subject) -> Exercise? {
-        Learner.nextExercise(subject: subject, state: state)
+        guard usesChoice else { return Learner.nextExercise(subject: subject, state: state) }
+        let used = Set(state.attempts.map(\.exerciseID))
+        for item in Scheduler.next(subject: subject, state: state) {
+            if let e = state.queue.first(where: { $0.skillKey == item.key && $0.choiceVersion != nil })?.choiceVersion { return e }
+            let banked = state.bank.filter { $0.skillKey == item.key && !used.contains($0.id) && $0.choiceVersion != nil }
+            if let e = banked.min(by: { abs($0.difficulty - item.difficulty) < abs($1.difficulty - item.difficulty) })?.choiceVersion {
+                return e
+            }
+        }
+        return nil
     }
 
     /// Keep a few exercises ready so feedback-to-next is instant.
@@ -151,6 +180,7 @@ final class AppModel {
         let before = state.queue.count
         let short = Learner.stockFromBank(subject: subject, state: &state)
         if state.queue.count != before { save() }
+        guard !usesChoice else { return }  // writing exercises needs the model
         for item in short where !refilling.contains(item.key) {
             refilling.insert(item.key)
             let snapshot = state
@@ -170,12 +200,28 @@ final class AppModel {
     /// so retries after feedback and misreads never count toward mastery.
     func submit(_ exercise: Exercise, answer: Tutor.Answer) async -> Grade? {
         let profile = state.profile
-        return await run("Checking") { try await self.tutor.grade(exercise, answer: answer, profile: profile) }
+        if case .choice = answer { return try? await grader.grade(exercise, answer: answer, profile: profile) }
+        let g = await run("Checking") { try await self.grader.grade(exercise, answer: answer, profile: profile) }
+        noteAI(worked: g != nil)
+        return g
     }
+
+    /// After an AI call: remember whether grading works, and say so when practice switches to picking.
+    private func noteAI(worked: Bool) {
+        if worked { aiUnavailable = false; return }
+        guard !aiUnavailable else { return }
+        aiUnavailable = true
+        if fallbackToChoice, answerMode == .ai {
+            error = (error.map { $0 + "\n\n" } ?? "") + "Practice switches to multiple choice until AI grading works again."
+        }
+    }
+
+    /// Try AI grading again after it failed (Settings, or the banner in a session).
+    func retryAI() { aiUnavailable = false }
 
     func confirm(_ grade: Grade, picks: [Int: String], exercise: Exercise) async -> Grade? {
         let profile = state.profile
-        return await run("Checking") { try await self.tutor.confirm(grade, picks: picks, exercise: exercise, profile: profile) }
+        return await run("Checking") { try await self.grader.confirm(grade, picks: picks, exercise: exercise, profile: profile) }
     }
 
     /// Called when the learner moves on, so a retry after feedback doesn't count twice.
@@ -219,6 +265,46 @@ final class AppModel {
         state.attempts.filter { $0.subject == subject && $0.at > now.addingTimeInterval(-30 * 86_400) && $0.grade.errorTags.contains(tag) }.count
     }
 
+    // MARK: Paths and exams
+
+    func selectPath(_ path: LearningPath) {
+        state.selectedPaths[path.subject] = path.id
+        save()
+    }
+
+    func examPaper(_ scope: ExamScope) -> ExamPaper? { Exams.make(scope, state: state, choiceOnly: usesChoice) }
+
+    /// Grade a handed-in paper, a few answers at a time. A missing grade means its call failed.
+    func gradeExam(_ paper: ExamPaper, answers: [UUID: Tutor.Answer]) async -> [UUID: Grade] {
+        let profile = state.profile, grader = grader
+        busy.append("Marking")
+        defer { if let i = busy.firstIndex(of: "Marking") { busy.remove(at: i) } }
+        var out: [UUID: Grade] = [:]
+        var failed = false
+        await withTaskGroup(of: (UUID, Grade?).self) { group in
+            var pending = paper.exercises.filter { answers[$0.id] != nil }[...]
+            func addNext() {
+                guard let e = pending.popFirst(), let a = answers[e.id] else { return }
+                group.addTask { (e.id, try? await grader.grade(e, answer: a, profile: profile)) }
+            }
+            for _ in 0..<4 { addNext() }
+            for await (id, g) in group {
+                if let g { out[id] = g } else { failed = true }
+                addNext()
+            }
+        }
+        if answers.values.contains(where: { if case .handwriting = $0 { true } else { false } }) { noteAI(worked: !failed) }
+        return out
+    }
+
+    func finishExam(_ paper: ExamPaper, grades: [UUID: Grade], seconds: Double) -> ExamResult {
+        let r = Exams.finish(paper, grades: grades, seconds: seconds, into: &state)
+        Learner.pruneQueue(&state)
+        save()
+        refill(state.outlines[paper.scope.course]?.subject ?? .math)
+        return r
+    }
+
     // MARK: Quick check
 
     func diagnosticExercise(_ key: String) async -> Exercise? {
@@ -255,6 +341,35 @@ final class AppModel {
         let learn = items.first { $0.reason == .learn || $0.reason == .remediate }
         return SubjectSession(subject: subject, minutes: state.profile.dailyMinutes[subject] ?? 20, reviews: reviews,
                               nextSkill: learn.flatMap { state.skills[$0.key]?.title })
+    }
+}
+
+/// How the learner answers: written and graded by Claude, or picked from options and graded on the iPad.
+enum AnswerSetting: String, CaseIterable {
+    case ai, choice
+}
+
+/// Which Claude model grades answers. Sonnet is the default: in a test on 62 recorded answers it
+/// agreed with Opus's verdict on 58 of them, at half the price.
+enum GraderModel: String, CaseIterable {
+    case sonnet = "claude-sonnet-5-5"
+    case haiku = "claude-haiku-5-5"
+    case opus = "claude-opus-5-5"
+
+    var title: String {
+        switch self {
+        case .sonnet: "Sonnet"
+        case .haiku: "Haiku"
+        case .opus: "Opus"
+        }
+    }
+
+    var note: String {
+        switch self {
+        case .sonnet: "Sonnet grades at half the cost of Opus."
+        case .haiku: "Haiku costs about 1/40 of Opus. It can miss what an exercise asks for."
+        case .opus: "Opus is the most careful grader and the most expensive."
+        }
     }
 }
 

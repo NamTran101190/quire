@@ -54,7 +54,16 @@ enum Launch {
             if args.contains("-courses") {  // bundles in the demo store's Courses/
                 model.state.queue.removeAll { $0.subject == .language }  // start on the course, not demo items
                 await model.importCourses()
-                if session != nil { model.offerCheck = nil }
+                if session != nil || value("-exam") != nil { model.offerCheck = nil }
+                if value("-lessonsAt") == "lesson" {  // skip the Big Picture videos, which the simulator cannot play
+                    for unit in model.state.plans[.language]?.units ?? [] { if let c = unit.intuition { model.state.markBigPictureDone(c) } }
+                }
+                if value("-lessonsAt") == "paper" {  // skip Big Picture and lessons: open straight on an exercise
+                    for unit in model.state.plans[.language]?.units ?? [] {
+                        if let c = unit.intuition { model.state.markBigPictureDone(c) }
+                        for k in unit.skillKeys { model.state.markLessonSeen(k) }
+                    }
+                }
             }
             return
         }
@@ -95,11 +104,12 @@ enum Launch {
     static var autoPick: Bool { args.contains("-autoPick") }
     static var tab: AppTab? {
         switch value("-tab") {
-        case "library": .library
         case "progress": .progress
         case "settings": .settings
-        case "plan-math": .plan(.math)
-        case "plan-language": .plan(.language)
+        case "path-math": .path(.math)
+        case "path-language": .path(.language)
+        case "library-math": .subjectLibrary(.math)
+        case "library-language": .subjectLibrary(.language)
         default: nil
         }
     }

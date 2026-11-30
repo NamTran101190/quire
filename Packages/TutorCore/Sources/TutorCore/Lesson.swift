@@ -53,8 +53,14 @@ public struct AudioClip: Codable, Sendable, Equatable, Hashable {
 
 public struct Lesson: Codable, Sendable, Equatable {
     public var clip: VideoClip?
+    /// Heading over `rule` when it is not a rule, e.g. "Text" for a language lesson's reading text.
+    public var heading: String?
     /// The lesson text read aloud: the learner listens before practice.
     public var audio: AudioClip?
+    /// Pictures that go with the lesson (paths inside the Courses folder), e.g. the textbook's figures.
+    public var images: [String]?
+    /// The textbook pages the lesson comes from, as images (paths inside the Courses folder).
+    public var pages: [String]?
     public var rule: String
     public var why: String
     public var example: WorkedExample?

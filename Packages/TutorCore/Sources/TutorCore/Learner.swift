@@ -15,6 +15,14 @@ public enum Learner {
             state.state(exercise.skillKey), score: grade.score, mode: exercise.mode,
             difficulty: exercise.difficulty, usedHint: usedHint, at: now)
         state.queue.removeAll { $0.id == exercise.id }
+        // A skill passed only by picking is flagged until it is written out once.
+        if exercise.mode == .handwriting {
+            state.choiceOnlySkills.remove(exercise.skillKey)
+        } else if exercise.isChoiceVersion == true, grade.score >= 0.8,
+                  // Written answers carry the grader's line readings; picked ones have none.
+                  !state.attempts.contains(where: { $0.skillKey == exercise.skillKey && !$0.grade.lines.isEmpty }) {
+            state.choiceOnlySkills.insert(exercise.skillKey)
+        }
     }
 
     /// The exercise to show next, if one is queued for a scheduled skill.

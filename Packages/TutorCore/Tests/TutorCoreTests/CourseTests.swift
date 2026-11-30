@@ -49,6 +49,26 @@ import Testing
         #expect(s.plans[.language]?.units.count == 1)
     }
 
+    @Test func multipleChoiceAndPicturesComeThrough() throws {
+        let json = """
+        {"format": "quire-curriculum", "version": 1, "id": "twr", "title": "Tweede ronde", "subject": "language",
+         "credit": "", "units": [{"title": "17", "focus": "", "skills": ["twr.17.nederland"], "intuition": null}],
+         "skills": [{"key": "twr.17.nederland", "title": "Nederland", "summary": "", "prerequisites": [], "examples": [],
+                     "lesson": {"rule": "De Deltawerken...", "why": "", "mistake": "", "sourceRef": "",
+                                "images": ["twr/fig/a.jpg"], "pages": ["twr/pages/p106.jpg"]}}],
+         "exercises": [{"id": "00000000-0000-0000-0000-000000000010", "skill": "twr.17.nederland", "difficulty": 3,
+                        "prompt": "Wanneer was de watersnoodramp?", "answer": "1953",
+                        "choices": ["1916", "1953", "1932", "1986"], "correct": 1}]}
+        """
+        var s = TutorState()
+        try CourseBundle.decode(Data(json.utf8)).apply(to: &s, now: now)
+        let ex = try #require(s.bank.first)
+        #expect(ex.mode == .multipleChoice)
+        #expect(ex.choices.count == 4 && ex.correctChoice == 1)
+        #expect(s.skills["twr.17.nederland"]?.lesson?.images == ["twr/fig/a.jpg"])
+        #expect(s.skills["twr.17.nederland"]?.lesson?.pages == ["twr/pages/p106.jpg"])
+    }
+
     @Test func dictationIsGradedWordByWord() async throws {
         let llm = FakeLLM([#"{"score":1,"verdict":"correct","lines":[],"feedback":"","stepIssues":[],"errorTags":[],"misconception":""}"#])
         let ex = Exercise(skillKey: "nva.1.dictee", subject: .language, difficulty: 3, mode: .handwriting,
@@ -168,5 +188,28 @@ import Testing
         s.bank.removeAll { $0.skillKey == "pa.1" }
         let short = Learner.stockFromBank(subject: .math, state: &s, now: now)
         #expect(short.contains { $0.key == "pa.1" })
+    }
+
+    @Test func sentenceWordComesThroughAndChangesTheGrading() async throws {
+        let json = """
+        {"format": "quire-curriculum", "version": 1, "id": "nva", "title": "NVA", "subject": "language", "credit": "",
+         "units": [{"title": "1", "focus": "", "skills": ["nva.01.woorden"], "intuition": null}],
+         "skills": [{"key": "nva.01.woorden", "title": "Woorden", "summary": "", "prerequisites": [], "examples": [], "lesson": null}],
+         "exercises": [{"id": "00000000-0000-0000-0000-000000000020", "skill": "nva.01.woorden", "difficulty": 2,
+                        "prompt": "Write your own Dutch sentence with the word for: teacher", "answer": "Ik ben de docent.",
+                        "sentence": "de docent"}]}
+        """
+        var s = TutorState()
+        try CourseBundle.decode(Data(json.utf8)).apply(to: &s, now: now)
+        let ex = try #require(s.bank.first)
+        #expect(ex.sentenceWord == "de docent")
+        let reply = #"{"score":1,"verdict":"correct","lines":[],"feedback":"","stepIssues":[],"errorTags":[],"misconception":""}"#
+        let llm = FakeLLM([reply])
+        _ = try await Tutor(llm: llm).grade(ex, answer: .handwriting(png: Data()), profile: Profile())
+        #expect(llm.prompts[0].contains("own Dutch sentence using the word \"de docent\""))
+        var plain = ex; plain.sentenceWord = nil
+        let other = FakeLLM([reply])
+        _ = try await Tutor(llm: other).grade(plain, answer: .handwriting(png: Data()), profile: Profile())
+        #expect(!other.prompts[0].contains("own Dutch sentence using"))
     }
 }

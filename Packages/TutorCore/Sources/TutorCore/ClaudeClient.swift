@@ -95,6 +95,7 @@ public struct ClaudeClient: LLMClient {
     var session: URLSession
 
     public static let defaultModel = "claude-opus-5-5"
+    var hasFallback: Bool { !model.hasPrefix("claude-haiku") }
     static let endpoint = URL(string: "https://api.anthropic.com/v1/messages")!
 
     public init(apiKey: String, model: String = ClaudeClient.defaultModel, maxTokens: Int = 32_000,
@@ -105,7 +106,7 @@ public struct ClaudeClient: LLMClient {
     public func request(system: String, input: [LLMInput], schema: JSONValue, effort: Effort) throws -> URLRequest {
         guard !apiKey.isEmpty else { throw LLMError.missingAPIKey }
         // Adaptive thinking is always on for this model; effort sets its depth.
-        let body: JSONValue = [
+        var fields: [String: JSONValue] = [
             "model": .string(model),
             "max_tokens": .number(Double(maxTokens)),
             "stream": true,
@@ -115,16 +116,18 @@ public struct ClaudeClient: LLMClient {
                 "effort": .string(effort.rawValue),
                 "format": ["type": "json_schema", "schema": schema],
             ],
-            // On a safety decline, the API retries on a fallback model inside the same call.
-            "fallbacks": "default",
         ]
+        // On a safety decline, the API retries on a fallback model inside the same call.
+        // Haiku has no server-side fallback and rejects the field.
+        if hasFallback { fields["fallbacks"] = "default" }
+        let body = JSONValue.object(fields)
         var req = URLRequest(url: Self.endpoint)
         req.httpMethod = "POST"
         req.timeoutInterval = 600
         req.setValue("application/json", forHTTPHeaderField: "content-type")
         req.setValue(apiKey, forHTTPHeaderField: "x-api-key")
         req.setValue("2026-10-21", forHTTPHeaderField: "anthropic-version")
-        req.setValue("server-side-fallback-2026-07-01", forHTTPHeaderField: "anthropic-beta")
+        if hasFallback { req.setValue("server-side-fallback-2026-07-01", forHTTPHeaderField: "anthropic-beta") }
         req.httpBody = try JSONEncoder().encode(body)
         return req
     }
