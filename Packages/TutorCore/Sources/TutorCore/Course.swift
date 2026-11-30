@@ -74,6 +74,12 @@ public struct CourseBundle: Codable, Sendable, Equatable {
     public func apply(to state: inout TutorState, now: Date = .now) -> Bool {
         if let have = state.courses[id], have >= version { return false }
         let skillKeys = Set(skills.map(\.key))
+        // Skills a newer version dropped (a part removed from every lesson) leave with their exercises.
+        // Attempts stay, as history.
+        let gone = Set(state.skills.keys.filter { $0.hasPrefix(id + ".") && !skillKeys.contains($0) })
+        for k in gone { state.skills[k] = nil; state.skillStates[k] = nil }
+        state.bank.removeAll { gone.contains($0.skillKey) }
+        state.queue.removeAll { gone.contains($0.skillKey) }
         let mcByID = Dictionary(exercises.compactMap { e in e.mc.map { (e.id, $0) } }, uniquingKeysWith: { a, _ in a })
 
         for s in skills {

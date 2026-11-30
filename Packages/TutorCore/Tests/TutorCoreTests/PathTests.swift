@@ -128,6 +128,20 @@ import Testing
         #expect(Set(paper.exercises.map(\.id)).count == paper.exercises.count)
     }
 
+    @Test func newerVersionDropsSkillsItNoLongerHas() throws {
+        var s = imported()
+        s.skills["pa.9.nederland"] = Skill(key: "pa.9.nederland", subject: .math, title: "Old part", summary: "")
+        s.bank.append(Exercise(skillKey: "pa.9.nederland", subject: .math, difficulty: 3, mode: .handwriting, prompt: "q", referenceAnswer: "a"))
+        s.skills["other.1"] = Skill(key: "other.1", subject: .math, title: "Another course", summary: "")
+        var b = bundle()
+        b.version = 2
+        #expect(b.apply(to: &s, now: now))
+        #expect(s.skills["pa.9.nederland"] == nil)
+        #expect(!s.bank.contains { $0.skillKey == "pa.9.nederland" })
+        #expect(s.skills["other.1"] != nil)
+        #expect(s.skills["pa.1.1.1"] != nil)
+    }
+
     @Test func oldStateWithoutPathFieldsStillLoads() throws {
         let s = try JSONDecoder().decode(TutorState.self, from: Data("{}".utf8))
         #expect(s.outlines.isEmpty && s.examResults.isEmpty && s.choiceOnlySkills.isEmpty)

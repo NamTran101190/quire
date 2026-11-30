@@ -240,7 +240,7 @@ struct ModuleView: View {
 
     private func examSize(_ subject: Subject) -> String {
         subject == .language
-            ? "15 questions from all five parts and 2 from earlier lessons. Time limit 20 minutes. No hints, marks at the end. Pass with 80%."
+            ? "15 questions from all four parts and 2 from earlier lessons. Time limit 20 minutes. No hints, marks at the end. Pass with 80%."
             : "20 questions from every section and 4 from earlier modules. Time limit 40 minutes. No hints, marks at the end. Pass with 80%."
     }
 
