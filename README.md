@@ -2,6 +2,16 @@
 
 An iPad tutor for one learner and two subjects: a foreign language and math. Add your study material, set a goal and a date, and practise by writing answers with Apple Pencil. Claude reads the material, builds the plan, writes the exercises and checks your handwriting. A local learner model tracks each skill and changes the plan when you fall behind or get ahead.
 
+| Today | Math path | Exam |
+|---|---|---|
+| ![Today: the session and goals](docs/screenshots/today.png) | ![Math path: milestones and modules](docs/screenshots/path-math.png) | ![A timed module exam](docs/screenshots/exam.png) |
+
+| Math library | Settings |
+|---|---|
+| ![Math library: books and video courses by milestone](docs/screenshots/library-math.png) | ![Settings: AI grading or multiple choice](docs/screenshots/settings.png) |
+
+Simulator screenshots with the app's demo data. Exercises in the exam come from OpenStax Prealgebra 2e (CC BY-NC-SA 4.0).
+
 ## How it works
 
 1. **Library.** Add a PDF, a photo, a camera scan or pasted text, and pick a subject. Claude splits it into small skills with prerequisites and short examples from the source. The skills join one skill map per subject.
