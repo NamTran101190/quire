@@ -44,6 +44,9 @@ enum Launch {
 
     @MainActor static func prepare(_ model: AppModel) async {
         #if DEBUG
+        if let t = value("-tab") {  // path-math, library-language: also pick the subject
+            if t.hasSuffix("-math") { model.subject = .math } else if t.hasSuffix("-language") { model.subject = .language }
+        }
         if args.contains("-landscape"),
            let scene = UIApplication.shared.connectedScenes.first as? UIWindowScene {
             scene.requestGeometryUpdate(.iOS(interfaceOrientations: .landscapeRight))
@@ -106,10 +109,8 @@ enum Launch {
         switch value("-tab") {
         case "progress": .progress
         case "settings": .settings
-        case "path-math": .path(.math)
-        case "path-language": .path(.language)
-        case "library-math": .subjectLibrary(.math)
-        case "library-language": .subjectLibrary(.language)
+        case "path", "path-math", "path-language": .path
+        case "library", "library-math", "library-language": .library
         default: nil
         }
     }

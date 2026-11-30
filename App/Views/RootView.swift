@@ -2,7 +2,7 @@ import SwiftUI
 import TutorCore
 
 enum AppTab: Hashable {
-    case today, progress, path(Subject), subjectLibrary(Subject), settings
+    case today, path, library, progress, settings
 }
 
 struct RootView: View {
@@ -16,18 +16,14 @@ struct RootView: View {
             Tab("Today", systemImage: "sun.max", value: AppTab.today) {
                 NavigationStack { TodayView() }
             }
+            Tab("Path", systemImage: "point.topleft.down.to.point.bottomright.curvepath", value: AppTab.path) {
+                NavigationStack { PathView(subject: model.subject).subjectSwitcher() }
+            }
+            Tab("Library", systemImage: "books.vertical", value: AppTab.library) {
+                NavigationStack { LibraryView(subject: model.subject).subjectSwitcher() }
+            }
             Tab("Progress", systemImage: "chart.bar.xaxis", value: AppTab.progress) {
                 NavigationStack { ProgressScreen() }
-            }
-            ForEach(Subject.allCases) { subject in
-                TabSection(subject.name(model.state.profile)) {
-                    Tab("Path", systemImage: "point.topleft.down.to.point.bottomright.curvepath", value: AppTab.path(subject)) {
-                        NavigationStack { PathView(subject: subject) }
-                    }
-                    Tab("Library", systemImage: "books.vertical", value: AppTab.subjectLibrary(subject)) {
-                        NavigationStack { LibraryView(subject: subject) }
-                    }
-                }
             }
             Tab("Settings", systemImage: "gearshape", value: AppTab.settings) {
                 NavigationStack { SettingsView() }
@@ -53,6 +49,28 @@ struct RootView: View {
             Text(model.error ?? "")
         }
     }
+}
+
+/// The Dutch | Math switcher in the top-left corner. It picks which subject Path and Library show,
+/// kept apart from the tabs, which move between screens.
+struct SubjectSwitcher: ViewModifier {
+    @Environment(AppModel.self) private var model
+    func body(content: Content) -> some View {
+        @Bindable var model = model
+        content.toolbar {
+            ToolbarItem(placement: .topBarLeading) {
+                Picker("Subject", selection: $model.subject) {
+                    ForEach(Subject.allCases) { s in Text(s.name(model.state.profile)).tag(s) }
+                }
+                .pickerStyle(.segmented)
+                .fixedSize()
+            }
+        }
+    }
+}
+
+extension View {
+    func subjectSwitcher() -> some View { modifier(SubjectSwitcher()) }
 }
 
 /// Shows work in progress in the toolbar, such as "Reading Algebra 1".

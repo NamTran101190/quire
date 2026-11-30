@@ -149,6 +149,11 @@ final class AppModel {
 
     // MARK: Practice
 
+    /// The subject Path and Library show, picked with the switcher. Kept on this iPad.
+    var subject: Subject = Subject(rawValue: UserDefaults.standard.string(forKey: "subject") ?? "") ?? .language {
+        didSet { UserDefaults.standard.set(subject.rawValue, forKey: "subject") }
+    }
+
     /// How answers are given, chosen in Settings. Kept on this iPad.
     var answerMode: AnswerSetting = AnswerSetting(rawValue: UserDefaults.standard.string(forKey: "answerMode") ?? "") ?? .ai {
         didSet { UserDefaults.standard.set(answerMode.rawValue, forKey: "answerMode") }
