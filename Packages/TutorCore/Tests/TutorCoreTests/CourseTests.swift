@@ -170,6 +170,22 @@ import Testing
         #expect(Learner.nextExercise(subject: .math, state: s, now: now)?.skillKey == "pa.1")
     }
 
+    @Test func fallbackExercisesComeAfterPrimaryOnes() {
+        // OpenStax is the fallback: its exercises wait even when they sit closer to the skill's difficulty.
+        var b = bundle()
+        b.exercises = (1...5).map { i in
+            CourseBundle.BundleExercise(id: UUID(uuidString: "00000000-0000-0000-0000-00000000001\(i)")!, skill: "pa.1",
+                                        difficulty: i <= 2 ? 2 : 3, prompt: "q\(i)", answer: "a", fallback: i <= 2 ? true : nil)
+        }
+        var s = TutorState()
+        b.apply(to: &s, now: now)
+        #expect(s.bank.filter { $0.isFallback == true }.count == 2)
+        Learner.stockFromBank(subject: .math, state: &s, now: now)
+        let queued = s.queue.filter { $0.skillKey == "pa.1" }
+        #expect(queued.count == 3)
+        #expect(!queued.contains { $0.isFallback == true })
+    }
+
     @Test func usedBankExercisesAreNotQueuedAgain() throws {
         var s = TutorState()
         bundle().apply(to: &s, now: now)

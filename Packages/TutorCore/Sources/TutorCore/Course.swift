@@ -41,6 +41,8 @@ public struct CourseBundle: Codable, Sendable, Equatable {
         public var sentence: String?
         /// Options for answering by picking, the right one first.
         public var mc: ChoiceOptions?
+        /// From a fallback source (OpenStax): served only after the skill's other exercises.
+        public var fallback: Bool?
     }
 
     public var format: String
@@ -94,7 +96,8 @@ public struct CourseBundle: Codable, Sendable, Equatable {
             Exercise(id: $0.id, skillKey: $0.skill, subject: subject, difficulty: $0.difficulty,
                      mode: $0.choices == nil ? .handwriting : .multipleChoice, prompt: $0.prompt,
                      choices: $0.choices ?? [], correctChoice: $0.correct, referenceAnswer: $0.answer,
-                     hint: $0.hint ?? "", audio: $0.audio, sentenceWord: $0.sentence, createdAt: now)
+                     hint: $0.hint ?? "", audio: $0.audio, sentenceWord: $0.sentence,
+                     isFallback: $0.fallback == true ? true : nil, createdAt: now)
         }
         for i in state.bank.indices where state.bank[i].choiceOptions == nil {
             if let mc = mcByID[state.bank[i].id] { state.bank[i].choiceOptions = mc }
@@ -170,7 +173,10 @@ extension Learner {
             let have = state.queue.filter { $0.skillKey == item.key && abs($0.difficulty - item.difficulty) <= 1 }.count
             let picks = state.bank
                 .filter { $0.skillKey == item.key && !used.contains($0.id) && abs($0.difficulty - item.difficulty) <= 1 }
-                .sorted { abs($0.difficulty - item.difficulty) < abs($1.difficulty - item.difficulty) }
+                .sorted { a, b in  // primary sources first, then nearest difficulty
+                    (a.isFallback == true) != (b.isFallback == true) ? b.isFallback == true
+                        : abs(a.difficulty - item.difficulty) < abs(b.difficulty - item.difficulty)
+                }
                 .prefix(minQueued + 1 - have)
             state.queue += picks
             if have + picks.count < minQueued { short.append(item) }

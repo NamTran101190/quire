@@ -174,16 +174,18 @@ public struct Exercise: Codable, Sendable, Identifiable, Equatable {
     public var choiceOptions: ChoiceOptions?
     /// True on the picking version of a written exercise.
     public var isChoiceVersion: Bool?
+    /// True when it comes from a fallback source (OpenStax); the skill's other exercises go first.
+    public var isFallback: Bool?
     public var createdAt: Date
 
     public init(id: UUID = UUID(), skillKey: String, subject: Subject, difficulty: Int, mode: AnswerMode,
                 prompt: String, choices: [String] = [], correctChoice: Int? = nil, referenceAnswer: String,
                 solutionSteps: [String] = [], hint: String = "", audio: AudioClip? = nil, sentenceWord: String? = nil,
-                createdAt: Date = .now) {
+                isFallback: Bool? = nil, createdAt: Date = .now) {
         self.id = id; self.skillKey = skillKey; self.subject = subject; self.difficulty = difficulty
         self.mode = mode; self.prompt = prompt; self.choices = choices; self.correctChoice = correctChoice
         self.referenceAnswer = referenceAnswer; self.solutionSteps = solutionSteps; self.hint = hint
-        self.audio = audio; self.sentenceWord = sentenceWord; self.createdAt = createdAt
+        self.audio = audio; self.sentenceWord = sentenceWord; self.isFallback = isFallback; self.createdAt = createdAt
     }
 }
 

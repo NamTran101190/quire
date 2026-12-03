@@ -69,8 +69,8 @@ public struct LearningPath: Sendable, Equatable, Identifiable {
     public var courseIDs: [String]
 
     public static let all: [LearningPath] = [
-        LearningPath(id: "math-foundations", title: "Foundations to Precalculus", subject: .math,
-                     courseIDs: ["prealgebra", "algebra", "precalculus"]),
+        LearningPath(id: "math-foundations", title: "Foundations to Calculus and Statistics", subject: .math,
+                     courseIDs: ["prealgebra", "algebra", "precalculus", "calculus", "statistics"]),
         LearningPath(id: "dutch-delft", title: "Delftse methode, 0 to B1", subject: .language, courseIDs: ["nva", "twr"]),
     ]
 
@@ -172,12 +172,13 @@ public enum Exams {
                 if choiceOnly, e.choiceVersion == nil { continue }
                 byKey[e.skillKey, default: []].append(e)
             }
-            // Unused first, then ones not seen lately; middle difficulty first within each.
+            // Unused first, then ones not seen lately; primary sources before fallback ones; middle difficulty first.
             for k in byKey.keys {
                 byKey[k]?.sort { a, b in
                     let ra = used.contains(a.id) ? (recentExam.contains(a.id) ? 2 : 1) : 0
                     let rb = used.contains(b.id) ? (recentExam.contains(b.id) ? 2 : 1) : 0
-                    return ra != rb ? ra < rb : abs(a.difficulty - 3) < abs(b.difficulty - 3)
+                    let fa = a.isFallback == true, fb = b.isFallback == true
+                    return ra != rb ? ra < rb : fa != fb ? fb : abs(a.difficulty - 3) < abs(b.difficulty - 3)
                 }
             }
             return byKey
