@@ -69,8 +69,9 @@ public struct LearningPath: Sendable, Equatable, Identifiable {
     public var courseIDs: [String]
 
     public static let all: [LearningPath] = [
-        LearningPath(id: "math-foundations", title: "Foundations to Calculus and Statistics", subject: .math,
-                     courseIDs: ["prealgebra", "algebra", "precalculus", "calculus", "statistics"]),
+        LearningPath(id: "math-foundations", title: "Pre-algebra to Differential Equations", subject: .math,
+                     courseIDs: ["prealgebra", "algebra", "precalculus", "calculus", "statistics",
+                                 "linear-algebra", "ode", "discrete-math"]),
         LearningPath(id: "dutch-delft", title: "Delftse methode, 0 to B1", subject: .language, courseIDs: ["nva", "twr"]),
     ]
 
