@@ -8,6 +8,9 @@ Usage: delft_build.py audio|grammar|mc|assemble|all [--book nva|twr] [--jobs N] 
             that the parser could not answer; a second, blind Opus solve keeps only answers both agree on
   extra     Opus answers the textbook's closed questions, adds closed questions on the text and 8 more grammar
             exercises per lesson; a blind second solve keeps only answers both agree on
+  deep      Opus makes each lesson complete and mostly multiple choice: facts for every word (de/het, plural, verb
+            forms, with wrong options), comprehension covering every paragraph, every grammar point (10+ exercises);
+            a blind Sonnet solve keeps only what it agrees with. Meaning questions come from the word list, no model
   mc        multiple choice options, Haiku for what the rules cannot do (~20 exercises per call, --limit = batches)
   assemble  write <book>.quire.json: per lesson a words, a gap-fill, a grammar and a dictation skill; stage the
             PDFs in build/<book>/files/ for copying to the iPad
@@ -37,9 +40,9 @@ NS = uuid.UUID("3b7c1f52-8a41-4e8e-9b0e-5d2a6c0f9e17")
 
 BOOKS = {
     "nva": {"title": "Nederlands voor anderstaligen", "short": "", "grammar_pages": (202, 244),
-            "credit": "Delftse methode: Nederlands voor anderstaligen (Boom, 2018). Personal copy.", "version": 6},
+            "credit": "Delftse methode: Nederlands voor anderstaligen (Boom, 2018). Personal copy.", "version": 7},
     "twr": {"title": "Tweede ronde", "short": "TR ", "grammar_pages": (14, 35),
-            "credit": "Delftse methode: Tweede ronde (Boom, 2016). Personal copy.", "version": 6},
+            "credit": "Delftse methode: Tweede ronde (Boom, 2016). Personal copy.", "version": 7},
 }
 
 
@@ -311,6 +314,212 @@ def cmd_extra(book, jobs, limit=None):
     with cf.ThreadPoolExecutor(jobs) as ex:
         total = sum(ex.map(lambda l: extra_one(book, l), lessons))
     print(f"{book} extra: {len(os.listdir(outdir(book, 'extra')))}/42 lessons, ${total:.2f} this run")
+
+
+# ---------------------------------------------------------------- deep (complete coverage, mostly multiple choice)
+
+DEEP_PROMPT = """You are making a self-study Dutch course thorough and demanding, for an adult English speaker. It is built
+on the Delft method textbook "{book}", lesson {n}: "{title}". Most exercises are multiple choice, graded on the device;
+make the wrong options plausible: the mistakes a learner at this level really makes, never silly ones.
+
+The lesson text (Dutch):
+{text}
+
+The textbook's questions on the text:
+{questions}
+
+The lesson's grammar box (from a table layout; columns may be scrambled):
+{box}
+
+The grammar sections it refers to:
+{sections}
+
+The lesson's new words (Dutch: English):
+{words}
+
+Write three lists.
+1. words: for EVERY word above, in order: "nl" (as given), "pos" (noun, verb, adjective, adverb, phrase or other).
+   Nouns: "article" (de or het) and "plural" with "plural_wrong" (3 wrong plurals). Leave the plural out for nouns with
+   none. Verbs: "infinitive", "past" (simple past singular) with "past_wrong" (3), and "perfect" (auxiliary + past
+   participle, e.g. "heeft gewerkt", "is gegaan") with "perfect_wrong" (3, including the wrong auxiliary). Others: just
+   nl and pos. For a separable verb or phrase, give the verb's own forms.
+2. comprehension: multiple-choice questions in Dutch that together cover EVERY paragraph of the text (at least two per
+   paragraph, more for long ones), plus every textbook question that the text alone answers. Ask about facts, reasons,
+   times, people, sequence, and what words in context mean. 4 options each, the right one first.
+3. grammar: EVERY grammar point in the box and its sections, each with at least 10 exercises, from easy to hard.
+   Instructions in English, content in Dutch, using this lesson's words. At least 7 per point are multiple choice
+   ("mc": 4 options, right one first: choose the form, the word order, the correct sentence, the error). The rest are
+   written ("write"): rewrite or correct a sentence, with exactly one correct answer (say which form or order is wanted).
+   Difficulty 2 to 4, at least a third at 4 (several changes at once, or a trap).
+
+Reply with only this JSON:
+{{"words": [{{"nl": "...", "pos": "noun", "article": "de", "plural": "...", "plural_wrong": ["...", "...", "..."]}},
+            {{"nl": "...", "pos": "verb", "infinitive": "...", "past": "...", "past_wrong": ["..."], "perfect": "...", "perfect_wrong": ["..."]}}],
+ "comprehension": [{{"question": "...", "options": ["right", "wrong", "wrong", "wrong"]}}],
+ "grammar": [{{"point": "short English title", "exercises": [
+    {{"type": "mc", "prompt": "...", "options": ["right", "...", "...", "..."], "difficulty": 3}},
+    {{"type": "write", "prompt": "...", "answer": "...", "hint": "a nudge, not the answer", "difficulty": 4}}]}}]}}"""
+
+DEEP_CHECK = """Solve these Dutch exercises on the Delft method textbook "{book}", lesson {n}, without help.
+
+The lesson text (Dutch):
+{text}
+
+A. For each word, give its facts: nouns "article" and "plural" (null if none); verbs "past" (simple past singular)
+   and "perfect" (auxiliary + participle, e.g. "heeft gewerkt"). Others: {{}}.
+{words}
+
+B. Multiple choice: give the number of the right option (options are numbered from 0).
+{mcs}
+
+C. Write the single expected answer.
+{writes}
+
+Reply with only this JSON:
+{{"words": [{{"article": "de", "plural": "..."}}, {{"past": "...", "perfect": "..."}}, {{}}],
+ "mc": [0, 2], "write": ["..."]}}"""
+
+
+def deep_one(book, lesson, sections):
+    """Complete practice for one lesson: word facts (article, plural, verb forms), comprehension over every paragraph,
+    every grammar point. Opus writes; a blind Sonnet solve keeps only what it agrees with."""
+    path = os.path.join(outdir(book, "deep"), f"{lesson['n']:02d}.json")
+    if os.path.exists(path):
+        return 0.0
+    t0, cost = time.time(), 0.0
+    qs = [re.sub(r"^\d+\s*", "", q).strip() for q in lesson["questions"]]
+    secs = "\n\n".join(sections[r] for r in refs(lesson, book) if r in sections) or "(none named)"
+    try:
+        out, c = claude(DEEP_PROMPT.format(
+            book=BOOKS[book]["title"], n=lesson["n"], title=lesson["title"], text=lesson["text"],
+            questions="\n".join(f"{i + 1}. {q}" for i, q in enumerate(qs)) or "(none)", box=lesson["grammar"] or "(none)",
+            sections=secs, words="\n".join(f"{w['nl']}: {w['en']}" for w in lesson["words"])), "medium")
+        cost += c
+        words = out.get("words", [])
+        mcs = [("c", x) for x in out.get("comprehension", []) if len(x.get("options", [])) == 4] + \
+              [("g", x, g["point"]) for g in out.get("grammar", []) for x in g.get("exercises", [])
+               if x.get("type") == "mc" and len(x.get("options", [])) == 4]
+        writes = [(x, g["point"]) for g in out.get("grammar", []) for x in g.get("exercises", [])
+                  if x.get("type") == "write" and x.get("answer")]
+        # The checker sees options in a shuffled order, so "right one first" cannot leak.
+        orders = [sorted(range(4), key=lambda i, k=f"{lesson['n']}{j}": uuid.uuid5(NS, f"{k}{i}").hex) for j in range(len(mcs))]
+        mc_lines = "\n".join(f"{j + 1}. {m[1].get('question') or m[1].get('prompt')}\n" +
+                             "\n".join(f"   {i}) {m[1]['options'][o]}" for i, o in enumerate(orders[j])) for j, m in enumerate(mcs))
+        check, c = claude(DEEP_CHECK.format(
+            book=BOOKS[book]["title"], n=lesson["n"], text=lesson["text"],
+            words="\n".join(f"{i + 1}. {w['nl']} ({w.get('pos', '')})" for i, w in enumerate(words)),
+            mcs=mc_lines or "(none)", writes="\n".join(f"{i + 1}. {x['prompt']}" for i, (x, _) in enumerate(writes)) or "(none)"),
+            "medium", model="claude-sonnet-5-5")
+        cost += c
+        cw, cm, cx = check.get("words", []), check.get("mc", []), check.get("write", [])
+        res = {"n": lesson["n"], "words": [], "comprehension": [], "grammar": [], "dropped": 0}
+        for i, w in enumerate(words):
+            theirs = cw[i] if i < len(cw) and isinstance(cw[i], dict) else {}
+            keep = {"nl": w.get("nl", ""), "pos": w.get("pos", "")}
+            for f in ("article", "plural", "past", "perfect"):
+                if w.get(f):
+                    if theirs.get(f) and same(w[f], theirs[f]) and w[f] not in (w.get(f + "_wrong") or []):
+                        keep[f] = w[f]
+                        if f + "_wrong" in w:
+                            keep[f + "_wrong"] = [x for x in w[f + "_wrong"] if not same(x, w[f])][:3]
+                    else:
+                        res["dropped"] += 1
+            res["words"].append(keep)
+        for j, m in enumerate(mcs):
+            if j < len(cm) and isinstance(cm[j], int) and 0 <= cm[j] < 4 and orders[j][cm[j]] == 0:
+                if m[0] == "c":
+                    res["comprehension"].append(m[1])
+                else:
+                    res["grammar"].append({**m[1], "point": m[2]})
+            else:
+                res["dropped"] += 1
+        for i, (x, point) in enumerate(writes):
+            if i < len(cx) and same(x["answer"], str(cx[i])):
+                res["grammar"].append({**x, "point": point})
+            else:
+                res["dropped"] += 1
+        json.dump(res, open(path, "w"), ensure_ascii=False, indent=1)
+        log(book, "deep", str(lesson["n"]), cost, t0)
+    except Exception as e:  # noqa: BLE001
+        log(book, "deep", str(lesson["n"]), cost, t0, str(e)[:200])
+    return cost
+
+
+def cmd_deep(book, jobs, limit=None):
+    data, sections = load(book), grammar_sections(book)
+    lessons = data["lessons"][:limit] if limit else data["lessons"]
+    with cf.ThreadPoolExecutor(jobs) as ex_:
+        total = sum(ex_.map(lambda l: deep_one(book, l, sections), lessons))
+    print(f"{book} deep: {len(os.listdir(outdir(book, 'deep')))}/{len(data['lessons'])} lessons, ${total:.2f} this run")
+
+
+def choice(book, skill, difficulty, prompt, right, wrong, seed):
+    """A multiple-choice exercise, graded on the device: options shuffled stably, the right one's index kept."""
+    opts = [right] + [w for w in wrong if w and w != right][:3]
+    order = sorted(range(len(opts)), key=lambda i: uuid.uuid5(NS, f"{seed}|{i}").hex)
+    e = ex(book, skill, difficulty, prompt, right, seed=seed)
+    e["choices"], e["correct"] = [opts[i] for i in order], order.index(0)
+    return e
+
+
+def shown(text, field):
+    """A word-list entry as an option: 'huisvrouw (de)' -> 'de huisvrouw'; 'x = y' keeps x; '= meaning' drops '='."""
+    t = text.strip()
+    if field == "nl":
+        t = article(t.split(" = ")[0].strip())[0]
+    return t.lstrip("= ").strip()
+
+
+def deep_exercises(book, lesson, deep, k_words, k_text, k_gram, all_words):
+    """Multiple choice for every word (meaning both ways, de/het, plural, verb forms), comprehension, grammar."""
+    out, n = [], lesson["n"]
+    words = [w for w in lesson["words"] if w["nl"].strip() and w["en"].strip()]
+    facts = {f["nl"]: f for f in deep.get("words", [])}
+    clean = lambda w: w["nl"].strip() and w["en"].strip() and " = " not in w["en"]  # "x = y" in English: a wrapped line
+    pool = [w for w in all_words if clean(w)]
+
+    def others(w, field, k=3):
+        near = sorted((x for x in pool if x[field].strip().lower() != w[field].strip().lower()),
+                      key=lambda x: (abs(x.get("n", 0) - w.get("n", 0)), uuid.uuid5(NS, x["nl"] + w["nl"]).hex))
+        seen, got = set(), []
+        for x in near:
+            v = shown(x[field], field)
+            if v.lower() not in seen and v.lower() != shown(w[field], field).lower():
+                seen.add(v.lower()); got.append(v)
+            if len(got) == k:
+                break
+        return got
+
+    for w in words:
+        nl, en = w["nl"].strip(), shown(w["en"], "en")
+        word = shown(nl, "nl")
+        if clean(w):
+          out.append(choice(book, k_words, 2, f"What does ‘{word}’ mean?", en, others(w, "en"), f"mean|{n}|{nl}"))
+          out.append(choice(book, k_words, 2, f"Which Dutch word means ‘{en}’?", word, others(w, "nl"), f"nl|{n}|{nl}"))
+        f = facts.get(w["nl"], {})
+        bare = re.sub(r"^(de|het) ", "", word)
+        if f.get("article"):
+            out.append(choice(book, k_words, 2, f"De or het: ___ {bare}", f["article"], ["het" if f["article"] == "de" else "de"],
+                              f"art|{n}|{nl}"))
+        if f.get("plural") and len(f.get("plural_wrong", [])) >= 2:
+            out.append(choice(book, k_words, 3, f"The plural of ‘{bare}’", f["plural"], f["plural_wrong"], f"pl|{n}|{nl}"))
+        if f.get("past") and len(f.get("past_wrong", [])) >= 2:
+            out.append(choice(book, k_words, 3, f"Simple past, singular (ik/hij): ‘{f.get('infinitive') or bare}’",
+                              f["past"], f["past_wrong"], f"past|{n}|{nl}"))
+        if f.get("perfect") and len(f.get("perfect_wrong", [])) >= 2:
+            out.append(choice(book, k_words, 4, f"Perfect tense, with hij: ‘{f.get('infinitive') or bare}’",
+                              f["perfect"], f["perfect_wrong"], f"perf|{n}|{nl}"))
+    for q in deep.get("comprehension", []):
+        out.append(choice(book, k_text, 3, q["question"], q["options"][0], q["options"][1:], f"comp|{n}|{q['question']}"))
+    if k_gram:
+        for x in deep.get("grammar", []):
+            prompt = f"{x['point']}: {x['prompt']}"
+            d = max(2, min(4, int(x.get("difficulty", 3))))
+            if x.get("type") == "mc":
+                out.append(choice(book, k_gram, d, prompt, x["options"][0], x["options"][1:], f"gmc|{n}|{x['prompt']}"))
+            else:
+                out.append(ex(book, k_gram, d, prompt, x["answer"], x.get("hint", ""), f"gw|{n}|{x['prompt']}"))
+    return out
 
 
 # ---------------------------------------------------------------- assemble
@@ -601,6 +810,13 @@ def cmd_assemble(book):
                         exercises.append(ex(book, target, 3, f"{GAP_PROMPT}\n\n{prompt}", answer, seed=prompt))
                         stats["gaps" if target == k_text else "grammar"] += 1
 
+        dp = os.path.join(outdir(book, "deep"), f"{n:02d}.json")
+        if os.path.exists(dp):
+            deep = deep_exercises(book, lesson, json.load(open(dp)), k_words, k_text, k_gram if gram else None,
+                                  [w for l in data["lessons"] for w in l["words"]])
+            exercises += deep
+            stats["deep"] = stats.get("deep", 0) + len(deep)
+
         if has_audio:
             dx = []
             for s, t in zip(sents, timings(book, n, sents)):
@@ -620,6 +836,8 @@ def cmd_assemble(book):
             stats["no_audio"] += 1
         units.append({"title": f"{cfg['short']}{n}. {title}", "focus": "", "skills": unit_skills, "intuition": None})
 
+    seen = set()  # a word or prompt repeated within a lesson makes the same id: keep the first
+    exercises = [e for e in exercises if not (e["id"] in seen or seen.add(e["id"]))]
     stats.update(mc.merged(DATA, book, "language", exercises))
     bundle = {"format": "quire-curriculum", "version": cfg["version"], "id": book, "title": cfg["title"],
               "subject": "language", "credit": cfg["credit"], "language": "Dutch",
@@ -632,7 +850,7 @@ def cmd_assemble(book):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("step", choices=["audio", "grammar", "extra", "mc", "assemble", "all"])
+    ap.add_argument("step", choices=["audio", "grammar", "extra", "deep", "mc", "assemble", "all"])
     ap.add_argument("--book", choices=list(BOOKS), action="append")
     ap.add_argument("--jobs", type=int, default=4)
     ap.add_argument("--limit", type=int)
@@ -644,6 +862,8 @@ def main():
             cmd_grammar(book, a.jobs, a.limit)
         if a.step in ("extra", "all"):
             cmd_extra(book, a.jobs, a.limit)
+        if a.step in ("deep", "all"):
+            cmd_deep(book, a.jobs, a.limit)
         if a.step == "mc":
             cmd_mc(book, a.jobs, a.limit)
         if a.step in ("assemble", "all"):
