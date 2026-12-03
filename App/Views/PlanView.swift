@@ -226,7 +226,9 @@ struct EditGoalSheet: View {
                     DatePicker("By", selection: $targetDate, in: Date.now..., displayedComponents: .date)
                     Stepper("\(minutes) min a day", value: $minutes, in: 5...120, step: 5)
                 } footer: {
-                    Text("Saving rebuilds the plan from your skills and progress.")
+                    Text(CoursePlan.hasCourses(subject, state: model.state)
+                         ? "Saving keeps your courses in path order and re-dates the units not started to your minutes a day."
+                         : "Saving rebuilds the plan from your skills and progress.")
                 }
             }
             .navigationTitle("Edit Goal")

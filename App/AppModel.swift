@@ -30,10 +30,19 @@ final class AppModel {
         didSet { UserDefaults.standard.set(graderModel.rawValue, forKey: "graderModel") }
     }
     var grader: Tutor { Tutor(llm: llmOverride ?? ClaudeClient(apiKey: apiKey, model: graderModel.rawValue)) }
+    /// Reading a whole book at high effort can pass 32,000 output tokens, thinking included.
+    var reader: Tutor { Tutor(llm: llmOverride ?? ClaudeClient(apiKey: apiKey, maxTokens: 64_000)) }
 
     func load() async {
         do { state = try await store.load() } catch { self.error = "Could not load saved data: \(error.localizedDescription)" }
         await importCourses()
+        // Plans from before goals followed the path: course units in import order, a goal naming the first course.
+        var fixed = state
+        for subject in Subject.allCases where CoursePlan.hasCourses(subject, state: fixed) {
+            if CoursePlan.needsRelayout(subject, state: fixed) { CoursePlan.relayout(subject, state: &fixed) }
+            CoursePlan.syncGoal(subject, state: &fixed, whenStale: true)
+        }
+        if fixed != state { state = fixed; save() }
     }
 
     /// Courses copied into Documents/Courses (`<id>.quire.json`) join the plan; newer versions update it.
@@ -42,6 +51,10 @@ final class AppModel {
             .sorted { $0.id < $1.id }
             .filter { $0.apply(to: &state) }
         guard !added.isEmpty else { return }
+        for subject in Set(added.map(\.subject)) {
+            CoursePlan.relayout(subject, state: &state)
+            CoursePlan.syncGoal(subject, state: &state)
+        }
         save()
         for subject in Set(added.map(\.subject)) { refill(subject) }
         offerCheck = added.first?.subject
@@ -83,7 +96,7 @@ final class AppModel {
             case .image: .image(data, mediaType: "image/jpeg")
             case .text: .text(String(decoding: data, as: UTF8.self))
             }
-            let found = try await tutor.extractSkills(from: input, title: title, subject: subject,
+            let found = try await reader.extractSkills(from: input, title: title, subject: subject,
                                                       profile: state.profile, existing: state.skills(for: subject))
             pendingImport = PendingImport(material: Material(subject: subject, title: title, kind: kind, fileName: fileName),
                                           review: SkillReview(found: found, map: state))
@@ -120,8 +133,16 @@ final class AppModel {
         goal.statement = statement
         goal.targetDate = targetDate
         state.goals[subject] = goal
+        let minutesChanged = state.profile.dailyMinutes[subject] != minutes
         state.profile.dailyMinutes[subject] = minutes
         save()
+        // Courses fix the content and order: re-date them; only a plan of the learner's own material needs the model.
+        if CoursePlan.hasCourses(subject, state: state) {
+            if minutesChanged { CoursePlan.relayout(subject, state: &state) }
+            save()
+            refill(subject)
+            return
+        }
         await rebuildPlan(subject)
     }
 

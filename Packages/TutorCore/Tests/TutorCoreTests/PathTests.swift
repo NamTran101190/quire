@@ -50,6 +50,47 @@ import Testing
         #expect(saved.focus.isEmpty)
     }
 
+    func course(_ id: String, _ title: String) -> CourseBundle {
+        let json = """
+        {"format": "quire-curriculum", "version": 1, "id": "\(id)", "title": "\(title)", "subject": "math", "credit": "",
+         "units": [{"title": "\(title) 1", "focus": "", "skills": ["\(id).1"], "intuition": null},
+                   {"title": "\(title) 2", "focus": "", "skills": ["\(id).2"], "intuition": null}],
+         "skills": [{"key": "\(id).1", "title": "a", "summary": "", "prerequisites": [], "examples": [], "lesson": null},
+                    {"key": "\(id).2", "title": "b", "summary": "", "prerequisites": [], "examples": [], "lesson": null}],
+         "exercises": []}
+        """
+        return try! CourseBundle.decode(Data(json.utf8))
+    }
+
+    @Test func coursePlanFollowsThePathAndTheGoalNamesItsLastCourse() {
+        var s = TutorState()
+        // Imported out of path order, as a batch import sorted by id does.
+        course("algebra", "Algebra").apply(to: &s, now: now)
+        course("prealgebra", "Pre-algebra").apply(to: &s, now: now)
+        #expect(s.goals[.math]?.statement == "Finish Algebra")
+        let later = now.addingTimeInterval(-1)  // nothing has started yet
+        #expect(CoursePlan.needsRelayout(.math, state: s, now: later))
+        CoursePlan.relayout(.math, state: &s, now: later)
+        #expect(s.plans[.math]!.units.map(\.title) == ["Pre-algebra 1", "Pre-algebra 2", "Algebra 1", "Algebra 2"])
+        #expect(!CoursePlan.needsRelayout(.math, state: s, now: later))
+        CoursePlan.syncGoal(.math, state: &s)
+        #expect(s.goals[.math]?.statement == "Finish Algebra")
+        #expect(s.goals[.math]?.targetDate == s.plans[.math]!.units.last!.endDate)
+        // Fewer minutes a day: longer units, a later end (one-skill units never go under 2 days).
+        let end = s.plans[.math]!.units.last!.endDate
+        s.profile.dailyMinutes[.math] = 5
+        CoursePlan.relayout(.math, state: &s, now: later)
+        #expect(s.plans[.math]!.units.last!.endDate > end)
+        // A date the learner set on an up-to-date goal survives a launch-time sync.
+        s.goals[.math]?.targetDate = end
+        CoursePlan.syncGoal(.math, state: &s, whenStale: true)
+        #expect(s.goals[.math]?.targetDate == end)
+        // A goal the learner wrote is left alone.
+        s.goals[.math]?.statement = "Be ready for the exam"
+        CoursePlan.syncGoal(.math, state: &s)
+        #expect(s.goals[.math]?.statement == "Be ready for the exam")
+    }
+
     @Test func importKeepsModulesSectionsAndSources() {
         let s = imported()
         let o = s.outlines["pa"]
