@@ -36,6 +36,20 @@ import Testing
         return s
     }
 
+    @Test func focusedSessionOffersOnlyTheChosenSkillsPastDatesAndPrerequisites() throws {
+        var s = imported()
+        s.skills["pa.2.1.1"]?.prerequisites = ["pa.1.2.1"]
+        #expect(!Scheduler.next(subject: .math, state: s, now: now, limit: 50).contains { $0.key == "pa.2.1.1" })
+        #expect(Scheduler.missingPrerequisites(of: ["pa.2.1.1"], state: s) == ["pa.1.2.1"])
+        s.focus[.math] = ["pa.2.1.1"]
+        #expect(Scheduler.next(subject: .math, state: s, now: now, limit: 50).map(\.key) == ["pa.2.1.1"])
+        Learner.stockFromBank(subject: .math, state: &s, now: now)
+        #expect(Learner.nextExercise(subject: .math, state: s, now: now)?.skillKey == "pa.2.1.1")
+        // One-off: never saved.
+        let saved = try JSONDecoder().decode(TutorState.self, from: JSONEncoder().encode(s))
+        #expect(saved.focus.isEmpty)
+    }
+
     @Test func importKeepsModulesSectionsAndSources() {
         let s = imported()
         let o = s.outlines["pa"]

@@ -17,6 +17,7 @@ struct PathView: View {
     @Environment(AppModel.self) private var model
     let subject: Subject
     @State private var milestone: String?
+    @State private var debugModule: ModuleRoute?
     @State private var sitting: ExamSitting?
     @State private var noPaper = false
 
@@ -54,6 +55,7 @@ struct PathView: View {
             }
         }
         .navigationDestination(for: ModuleRoute.self) { ModuleView(route: $0) }
+        .navigationDestination(item: $debugModule) { ModuleView(route: $0) }
         .fullScreenCover(item: $sitting) { ExamView(paper: $0.paper) }
         .alert("No Questions for This Yet", isPresented: $noPaper) { Button("OK") {} } message: {
             Text(model.usesChoice ? "Multiple-choice options for this part are not ready yet." : "This part has no exercises yet.")
@@ -64,6 +66,12 @@ struct PathView: View {
             guard sitting == nil, let kind = Launch.value("-exam"), ["quiz", "module"].contains(kind), let path = LearningPath.current(subject, state: model.state),
                   let next = Exams.recommended(path, state: model.state) else { return }
             sit(kind == "module" ? next : nextQuiz(next, model.state) ?? next)
+        }
+        .task(id: model.state.outlines.count) {  // `-module N [-course id]`: open module N (1-based)
+            guard let n = Launch.value("-module").flatMap(Int.init), let course = Launch.value("-course")
+                    ?? LearningPath.current(subject, state: model.state).flatMap({ Exams.recommended($0, state: model.state)?.course }),
+                  model.state.outlines[course]?.modules.indices.contains(n - 1) == true else { return }
+            debugModule = ModuleRoute(course: course, module: n - 1)
         }
         #endif
     }
@@ -185,6 +193,8 @@ struct ModuleView: View {
     let route: ModuleRoute
     @State private var sitting: ExamSitting?
     @State private var noPaper = false
+    /// A focused session on this module's or one section's skills, apart from the plan.
+    @State private var learning: SessionRequest?
 
     var body: some View {
         let state = model.state
@@ -200,6 +210,22 @@ struct ModuleView: View {
                     }
                 }
             } side: {
+                InsetGroup(title: "Learn Now") {
+                    VStack(alignment: .leading, spacing: 12) {
+                        Text("Lessons and practice on this module's \(module.skillKeys.count) skills, whatever the plan says. Your plan stays as it is.")
+                            .font(.subheadline)
+                        let missing = Scheduler.missingPrerequisites(of: module.skillKeys, state: state)
+                        if !missing.isEmpty {
+                            Label("Builds on \(missing.count) skill\(missing.count == 1 ? "" : "s") not learned yet: "
+                                  + missing.prefix(3).compactMap { state.skills[$0]?.title }.joined(separator: "; ")
+                                  + (missing.count > 3 ? "…" : ""), systemImage: "exclamationmark.triangle")
+                                .font(.footnote).foregroundStyle(.secondary)
+                        }
+                        Button("Learn This Module") { learn(module.skillKeys, course.subject) }
+                            .buttonStyle(.bordered).controlSize(.large).frame(maxWidth: .infinity)
+                    }
+                    .padding(18)
+                }
                 InsetGroup(title: course.subject == .language ? "Lesson Exam" : "Module Exam") {
                     VStack(alignment: .leading, spacing: 12) {
                         Text(size).font(.subheadline)
@@ -230,6 +256,9 @@ struct ModuleView: View {
             }
             .navigationTitle(module.title)
             .fullScreenCover(item: $sitting) { ExamView(paper: $0.paper) }
+            .fullScreenCover(item: $learning, onDismiss: { model.state.focus[course.subject] = nil }) {
+                SessionView(subjects: $0.subjects)
+            }
             .alert("No Questions for This Yet", isPresented: $noPaper) { Button("OK") {} } message: {
                 Text(model.usesChoice ? "Multiple-choice options for this part are not ready yet." : "This part has no exercises yet.")
             }
@@ -264,6 +293,7 @@ struct ModuleView: View {
                 }
             }
             Spacer()
+            Button("Learn") { learn(section.skillKeys, state.outlines[route.course]?.subject ?? .math) }.buttonStyle(.bordered)
             if let best, best.passed {
                 Label("Quiz \(best.marks) of \(best.total)", systemImage: "checkmark.circle.fill").font(.subheadline)
             } else if Exams.retakeDate(scope, state: state) != nil {
@@ -272,6 +302,11 @@ struct ModuleView: View {
                 Button(best == nil ? "Take Quiz" : "Retake Quiz") { sit(scope) }.buttonStyle(.bordered)
             }
         }
+    }
+
+    private func learn(_ keys: [String], _ subject: Subject) {
+        model.state.focus[subject] = keys
+        learning = SessionRequest(subjects: [subject])
     }
 
     private func sit(_ scope: ExamScope) {

@@ -307,6 +307,9 @@ public struct TutorState: Codable, Sendable, Equatable {
     public var examResults: [ExamResult] = []
     /// Skills passed only by picking answers. They ask to be written out once AI grading is on again.
     public var choiceOnlySkills: Set<String> = []
+    /// A one-off session on chosen skills ("Learn This Module"): the scheduler offers only these, in this
+    /// order, ignoring plan dates and prerequisites. Not saved; the app clears it when the session ends.
+    public var focus: [Subject: [String]] = [:]
 
     public init() {}
 
