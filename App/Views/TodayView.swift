@@ -4,6 +4,8 @@ import TutorCore
 struct TodayView: View {
     @Environment(AppModel.self) private var model
     @State private var session: SessionRequest? = Launch.session
+    @State private var sitting: ExamSitting?
+    @State private var noPaper = false
 
     var body: some View {
         let sessions = Subject.allCases.compactMap { model.session($0) }
@@ -14,6 +16,7 @@ struct TodayView: View {
             } else {
                 TwoColumns(sideWidth: 300) {
                     sessionGroup(sessions)
+                    readyGroup
                     goalsGroup
                 } side: {
                     WeekGroup(rhythm: Rhythm.report(state: model.state))
@@ -26,6 +29,10 @@ struct TodayView: View {
         .busyStatus()
         .fullScreenCover(item: $session) { request in
             SessionView(subjects: request.subjects)
+        }
+        .fullScreenCover(item: $sitting) { ExamView(paper: $0.paper) }
+        .alert("No Questions for This Yet", isPresented: $noPaper) { Button("OK") {} } message: {
+            Text("Every question for this part has been used in practice.")
         }
     }
 
@@ -50,6 +57,34 @@ struct TodayView: View {
                     }
                     .buttonStyle(.plain)
                     .accessibilityHint("Starts the \(s.subject.name(model.state.profile)) session")
+                }
+            }
+        }
+    }
+
+    /// Quizzes and exams the learner looks ready for: a part whose skills are all ready, or a module whose quizzes are passed.
+    @ViewBuilder private var readyGroup: some View {
+        let state = model.state
+        let ready = Subject.allCases.flatMap { s in Exams.ready(s, state: state).prefix(2).map { (s, $0) } }
+        if !ready.isEmpty {
+            InsetGroup(title: "Ready to Test") {
+                ForEach(Array(ready.enumerated()), id: \.element.1) { i, pair in
+                    let (subject, scope) = pair
+                    GroupRow(first: i == 0, inset: 62) {
+                        HStack(spacing: 14) {
+                            SubjectTile(subject: subject)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(Exams.title(scope, state: state))
+                                Text(scope.isModuleExam ? "All its quizzes are passed." : "Its skills look learned. Questions not seen in practice.")
+                                    .font(.subheadline).foregroundStyle(.secondary)
+                            }
+                            Spacer()
+                            Button(scope.isModuleExam ? "Take Exam" : "Take Quiz") {
+                                if let paper = model.examPaper(scope) { sitting = ExamSitting(paper: paper) } else { noPaper = true }
+                            }
+                            .buttonStyle(.bordered)
+                        }
+                    }
                 }
             }
         }

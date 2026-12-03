@@ -42,6 +42,8 @@ final class AppModel {
             if CoursePlan.needsRelayout(subject, state: fixed) { CoursePlan.relayout(subject, state: &fixed) }
             CoursePlan.syncGoal(subject, state: &fixed, whenStale: true)
         }
+        let reserve = Exams.reserved(fixed.bank)
+        fixed.queue.removeAll { reserve.contains($0.id) }  // queued before questions were held back for exams
         if fixed != state { state = fixed; save() }
     }
 
@@ -190,7 +192,7 @@ final class AppModel {
 
     func nextExercise(_ subject: Subject) -> Exercise? {
         guard usesChoice else { return Learner.nextExercise(subject: subject, state: state) }
-        let used = Set(state.attempts.map(\.exerciseID))
+        let used = Set(state.attempts.map(\.exerciseID)).union(Exams.reserved(state.bank))  // held back for exams
         for item in Scheduler.next(subject: subject, state: state) {
             if let e = state.queue.first(where: { $0.skillKey == item.key && $0.choiceVersion != nil })?.choiceVersion { return e }
             let banked = state.bank.filter { $0.skillKey == item.key && !used.contains($0.id) && $0.choiceVersion != nil }
@@ -335,7 +337,8 @@ final class AppModel {
 
     func diagnosticExercise(_ key: String) async -> Exercise? {
         // A course's own exercise, middle difficulty, beats writing one.
-        let banked = state.bank.filter { $0.skillKey == key }
+        let reserve = Exams.reserved(state.bank)
+        let banked = state.bank.filter { $0.skillKey == key && !reserve.contains($0.id) }
         if let ex = banked.first(where: { $0.difficulty == 3 }) ?? banked.first { return ex }
         let snapshot = state
         let item = ScheduledSkill(key: key, reason: .diagnostic, difficulty: 3)

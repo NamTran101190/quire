@@ -162,9 +162,11 @@ import Testing
         var s = TutorState()
         bundle().apply(to: &s, now: now)
         let short = Learner.stockFromBank(subject: .math, state: &s, now: now)
-        // pa.1 is the first open skill at difficulty 2: three bank exercises within 1 of it, not the difficulty-5 one.
+        // pa.1 is the first open skill at difficulty 2: three bank exercises within 1 of it, not the difficulty-5 one,
+        // less the one held back for exams.
         let queued = s.queue.filter { $0.skillKey == "pa.1" }
-        #expect(queued.count == 3)
+        #expect(queued.count == 2)
+        #expect(!queued.contains { Exams.reserved(s.bank).contains($0.id) })
         #expect(!queued.contains { $0.difficulty == 5 })
         #expect(!short.contains { $0.key == "pa.1" })
         #expect(Learner.nextExercise(subject: .math, state: s, now: now)?.skillKey == "pa.1")
@@ -182,8 +184,8 @@ import Testing
         #expect(s.bank.filter { $0.isFallback == true }.count == 2)
         Learner.stockFromBank(subject: .math, state: &s, now: now)
         let queued = s.queue.filter { $0.skillKey == "pa.1" }
-        #expect(queued.count == 3)
-        #expect(!queued.contains { $0.isFallback == true })
+        #expect(queued.count == 3)  // two of the five are held back for exams, so one fallback is needed
+        #expect(queued.prefix(2).allSatisfy { $0.isFallback != true })
     }
 
     @Test func usedBankExercisesAreNotQueuedAgain() throws {

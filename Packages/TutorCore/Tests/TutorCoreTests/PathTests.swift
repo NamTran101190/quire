@@ -174,6 +174,34 @@ import Testing
         #expect(!s.choiceOnlySkills.contains(e.skillKey))
     }
 
+    @Test func practiceNeverSeesHeldBackQuestionsAndPapersSkipPractisedOnes() throws {
+        var s = imported()
+        let reserve = Exams.reserved(s.bank)
+        #expect(reserve.count == 4)  // 3 exercises per skill: one of each held back
+        s.focus[.math] = ["pa.1.1.1", "pa.1.1.2"]
+        Learner.stockFromBank(subject: .math, state: &s, now: now, minQueued: 5)
+        #expect(!s.queue.isEmpty && s.queue.allSatisfy { !reserve.contains($0.id) })
+        // Answer every practice question on the section: the quiz uses only the held-back ones.
+        for e in s.queue { try Learner.record(e, grade: Grade(score: 1, verdict: .correct, feedback: ""), usedHint: false, seconds: 5, into: &s, now: now) }
+        let scope = ExamScope(course: "pa", module: 0, section: 0)
+        let paper = try #require(Exams.make(scope, state: s))
+        #expect(Set(paper.exercises.map(\.id)).isSubset(of: reserve))
+        #expect(paper.exercises.count == 2)
+        // A retake may reuse earlier exam questions, never practice ones.
+        Exams.finish(paper, grades: [:], seconds: 60, into: &s, now: now + 60)
+        let retake = try #require(Exams.make(scope, state: s))
+        #expect(Set(retake.exercises.map(\.id)) == Set(paper.exercises.map(\.id)))
+    }
+
+    @Test func aSectionWithEveryHeldSkillReadyOffersItsQuiz() {
+        var s = imported()
+        s.selectedPaths[.math] = nil
+        s.outlines["prealgebra"] = s.outlines["pa"]
+        #expect(Exams.ready(.math, state: s, now: now).isEmpty)
+        for k in ["pa.1.1.1", "pa.1.1.2"] { var st = s.state(k); st.pKnown = 0.9; s.skillStates[k] = st }
+        #expect(Exams.ready(.math, state: s, now: now) == [ExamScope(course: "pa", module: 0, section: 0)])
+    }
+
     @Test func paperNeverRepeatsAnExerciseID() throws {
         var s = imported()
         var twin = s.bank[0]

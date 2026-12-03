@@ -195,6 +195,8 @@ struct SessionView: View {
     @State private var showInspector = false
     @State private var showNudge = false
     @State private var showLesson = false
+    @State private var sitting: ExamSitting?
+    @State private var noPaper = false
     /// Wide enough for the paper and the inspector side by side; otherwise feedback docks under the paper.
     @State private var wide = true
     private let controller = CanvasController()
@@ -248,15 +250,33 @@ struct SessionView: View {
 
     @ViewBuilder private var content: some View {
         if flow.finished {
+            let ready = flow.subjects.flatMap { Exams.ready($0, state: model.state) }.first
             ContentUnavailableView {
                 Label("Session Done", systemImage: "checkmark.circle")
             } description: {
-                Text(flow.answered == 1 ? "1 answer counted toward your skills." : "\(flow.answered) answers counted toward your skills.")
+                let counted = flow.answered == 1 ? "1 answer counted toward your skills." : "\(flow.answered) answers counted toward your skills."
+                if let ready {
+                    Text("\(counted)\n\nYou look ready for \(Exams.title(ready, state: model.state)). Its questions were kept out of practice.")
+                } else {
+                    Text(counted)
+                }
             } actions: {
                 HStack(spacing: 12) {
                     Button("Done") { dismiss() }.buttonStyle(.bordered).controlSize(.large)
-                    Button("Keep Going") { flow.keepGoing(model) }.buttonStyle(.borderedProminent).controlSize(.large)
+                    if let ready {
+                        Button("Keep Going") { flow.keepGoing(model) }.buttonStyle(.bordered).controlSize(.large)
+                        Button(ready.isModuleExam ? "Take Exam" : "Take Quiz") {
+                            if let paper = model.examPaper(ready) { sitting = ExamSitting(paper: paper) } else { noPaper = true }
+                        }
+                        .buttonStyle(.borderedProminent).controlSize(.large)
+                    } else {
+                        Button("Keep Going") { flow.keepGoing(model) }.buttonStyle(.borderedProminent).controlSize(.large)
+                    }
                 }
+            }
+            .fullScreenCover(item: $sitting) { ExamView(paper: $0.paper) }
+            .alert("No Questions for This Yet", isPresented: $noPaper) { Button("OK") {} } message: {
+                Text("Every question for this part has been used in practice.")
             }
         } else if let exercise = flow.exercise, case .bigPicture(let clip, let unit) = flow.stage {
             BigPictureView(unit: unit, clip: clip, skills: unit.skillKeys.compactMap { model.state.skills[$0] }) {

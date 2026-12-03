@@ -167,7 +167,8 @@ extension Learner {
     @discardableResult
     public static func stockFromBank(subject: Subject, state: inout TutorState, now: Date = .now,
                                      minQueued: Int = 2) -> [ScheduledSkill] {
-        let used = Set(state.attempts.map(\.exerciseID)).union(state.queue.map(\.id))
+        // Exercises held back for quizzes and exams never go to practice.
+        let used = Set(state.attempts.map(\.exerciseID)).union(state.queue.map(\.id)).union(Exams.reserved(state.bank))
         var short: [ScheduledSkill] = []
         for item in needsExercises(subject: subject, state: state, now: now, minQueued: minQueued) {
             let have = state.queue.filter { $0.skillKey == item.key && abs($0.difficulty - item.difficulty) <= 1 }.count

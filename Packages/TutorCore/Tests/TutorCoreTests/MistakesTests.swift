@@ -12,11 +12,11 @@ import Testing
     @Test func aMistakeIsFixedByTwoRightAnswersInARow() {
         var s = sampleState()
         s.attempts = [attempt("a", 0.2, 1), attempt("a", 1, 2), attempt("a", 1, 3),
-                      attempt("b", 0, 1), attempt("b", 1, 2), attempt("b", 0.5, 3),
+                      attempt("b", 0, 1.5), attempt("b", 1, 2.5), attempt("b", 0.5, 3.5),
                       attempt("c", 0, 1, subject: .language)]
         let log = Mistakes.log(.math, state: s)
-        #expect(log.map(\.attempt.prompt) == ["b 3.0", "a 1.0", "b 1.0"])
-        #expect(log.map(\.fixed) == [false, true, false])
+        #expect(log.map(\.attempt.prompt) == ["b 3.5", "b 1.5", "a 1.0"])
+        #expect(log.map(\.fixed) == [false, false, true])
         #expect(Mistakes.toRevise(.math, state: s) == ["b"])
         #expect(Mistakes.log(.math, skills: ["a"], state: s).count == 1)
     }

@@ -46,10 +46,12 @@ public enum Learner {
         }
     }
 
-    /// Drop queued exercises that no longer fit (difficulty moved on, or skill mastered).
+    /// Drop queued exercises that no longer fit (difficulty moved on, or skill mastered), and any held back for exams.
     public static func pruneQueue(_ state: inout TutorState) {
         let snapshot = state
+        let reserve = Exams.reserved(state.bank)
         state.queue.removeAll { ex in
+            if reserve.contains(ex.id) { return true }  // held back for quizzes and exams
             let s = snapshot.state(ex.skillKey)
             return abs(ex.difficulty - s.difficulty) > 1 || snapshot.skills[ex.skillKey] == nil || s.isMastered
         }

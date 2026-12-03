@@ -158,26 +158,28 @@ public enum Exams {
         return "Exam: \(module.title)"
     }
 
-    /// Build a paper from the course's own exercises: unused ones first, spread across the scope's
-    /// skills. With `choiceOnly`, only exercises that can be answered by picking are used.
-    /// Returns nil when the scope has no usable exercises.
+    /// Build a paper from the course's own exercises, spread across the scope's skills. Questions met
+    /// in practice are never used. Held-back (reserved) questions come first, then ones never seen,
+    /// then ones from earlier papers. With `choiceOnly`, only exercises that can be answered by picking
+    /// are used. Returns nil when the scope has no usable exercises.
     public static func make(_ scope: ExamScope, state: TutorState, choiceOnly: Bool = false) -> ExamPaper? {
         guard let outline = state.outlines[scope.course] else { return nil }
         let size = size(scope, subject: outline.subject)
-        let used = Set(state.attempts.map(\.exerciseID))
-        let recentExam = Set(state.attempts.suffix(60).map(\.exerciseID))
+        let practised = practised(state)
+        let sat = Set(state.attempts.map(\.exerciseID)).subtracting(practised)
+        let reserve = reserved(state.bank)
         func pool(_ keys: [String]) -> [String: [Exercise]] {
             let wanted = Set(keys)
             var byKey: [String: [Exercise]] = [:]
-            for e in state.bank where wanted.contains(e.skillKey) {
+            for e in state.bank where wanted.contains(e.skillKey) && !practised.contains(e.id) {
                 if choiceOnly, e.choiceVersion == nil { continue }
                 byKey[e.skillKey, default: []].append(e)
             }
-            // Unused first, then ones not seen lately; primary sources before fallback ones; middle difficulty first.
+            // Held back first, then unseen, then sat before; primary sources before fallback ones; middle difficulty first.
+            func rank(_ e: Exercise) -> Int { sat.contains(e.id) ? 2 : reserve.contains(e.id) ? 0 : 1 }
             for k in byKey.keys {
                 byKey[k]?.sort { a, b in
-                    let ra = used.contains(a.id) ? (recentExam.contains(a.id) ? 2 : 1) : 0
-                    let rb = used.contains(b.id) ? (recentExam.contains(b.id) ? 2 : 1) : 0
+                    let ra = rank(a), rb = rank(b)
                     let fa = a.isFallback == true, fb = b.isFallback == true
                     return ra != rb ? ra < rb : fa != fb ? fb : abs(a.difficulty - 3) < abs(b.difficulty - 3)
                 }

@@ -58,6 +58,11 @@ enum Launch {
                 model.state.queue.removeAll { $0.subject == .language }  // start on the course, not demo items
                 await model.importCourses()
                 if session != nil || value("-exam") != nil || args.contains("-noCheck") { model.offerCheck = nil }
+                if args.contains("-ready"), let path = LearningPath.current(.math, state: model.state),
+                   let m = Exams.recommended(path, state: model.state),
+                   let section = model.state.outlines[m.course]?.modules[m.module].sections.first {  // first quiz looks due
+                    for k in section.skillKeys { var st = model.state.state(k); st.pKnown = 0.9; model.state.skillStates[k] = st }
+                }
                 if args.contains("-results"), let path = LearningPath.current(.math, state: model.state),
                    let m = Exams.recommended(path, state: model.state) {  // quiz 1 passed, quiz 2 and the exam failed
                     for (scope, right) in [(ExamScope(course: m.course, module: m.module, section: 0), 0.9),
