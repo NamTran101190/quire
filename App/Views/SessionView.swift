@@ -161,6 +161,12 @@ final class SessionFlow {
         fixOnPage()
     }
 
+    /// Another round on the same subjects, after Session Done.
+    func keepGoing(_ model: AppModel) {
+        finished = false; subjectIndex = 0; done = 0
+        start(model)
+    }
+
     func next(_ model: AppModel) {
         if let exercise {
             let counted = firstGrade.flatMap { $0.isPending ? nil : $0 }
@@ -247,7 +253,10 @@ struct SessionView: View {
             } description: {
                 Text(flow.answered == 1 ? "1 answer counted toward your skills." : "\(flow.answered) answers counted toward your skills.")
             } actions: {
-                Button("Done") { dismiss() }.buttonStyle(.borderedProminent).controlSize(.large)
+                HStack(spacing: 12) {
+                    Button("Done") { dismiss() }.buttonStyle(.bordered).controlSize(.large)
+                    Button("Keep Going") { flow.keepGoing(model) }.buttonStyle(.borderedProminent).controlSize(.large)
+                }
             }
         } else if let exercise = flow.exercise, case .bigPicture(let clip, let unit) = flow.stage {
             BigPictureView(unit: unit, clip: clip, skills: unit.skillKeys.compactMap { model.state.skills[$0] }) {
@@ -288,9 +297,15 @@ struct SessionView: View {
             .animation(.easeInOut(duration: 0.3), value: showInspector)
         } else {
             VStack(spacing: 12) {
-                ProgressView()
-                Text(model.isRefilling ? "Writing exercises for you." : "Nothing is scheduled right now.")
-                    .foregroundStyle(.secondary)
+                if model.isRefilling {
+                    ProgressView()
+                    Text("Writing exercises for you.").foregroundStyle(.secondary)
+                } else {
+                    Text("Nothing is left to practise right now.").font(.headline)
+                    Text("Everything open is learned and no review is due. Use Learn on a module in Path to go further.")
+                        .foregroundStyle(.secondary).multilineTextAlignment(.center).frame(maxWidth: 420)
+                    Button("Done") { dismiss() }.buttonStyle(.borderedProminent).controlSize(.large)
+                }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(Color.desk)

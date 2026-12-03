@@ -26,8 +26,11 @@ public enum Scheduler {
             guard let plan = state.plans[subject] else { return [] }
             order = plan.orderedSkillKeys.filter { state.skills[$0] != nil }
             let unlockedUnits = plan.units.filter { $0.startDate <= now }
-            // Skills in units that have started, plus the next unit so a fast learner can run ahead.
-            let nextUnit = plan.units.first { $0.startDate > now }
+            // Skills in units that have started, plus the next unit with anything left to learn, however far
+            // ahead its date: a learner ahead of the plan always has something new.
+            let nextUnit = plan.units.first { u in
+                u.startDate > now && u.skillKeys.contains { state.skills[$0] != nil && !state.state($0).isMastered }
+            }
             open = Set(unlockedUnits.flatMap(\.skillKeys) + (nextUnit?.skillKeys ?? []))
         }
 

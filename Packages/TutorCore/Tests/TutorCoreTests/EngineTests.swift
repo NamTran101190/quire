@@ -22,6 +22,16 @@ import Testing
         #expect(Scheduler.next(subject: .math, state: s, now: t0).map(\.key) == ["c"])
     }
 
+    @Test func learnerAheadOfThePlanRunsOnToTheNextUnfinishedUnit() {
+        // Units dated far ahead: once the next one is mastered too, the one after it opens.
+        var s = sampleState()
+        s.merge([Skill(key: "d", subject: .math, title: "D", summary: "", prerequisites: ["c"])])
+        s.plans[.math]!.units.append(PlanUnit(title: "U3", skillKeys: ["d"], startDate: t0 + 40 * day,
+                                              endDate: t0 + 50 * day, focus: ""))
+        for k in ["a", "b", "c"] { s.skillStates[k] = mastered() }
+        #expect(Scheduler.next(subject: .math, state: s, now: t0).map(\.key) == ["d"])
+    }
+
     @Test func dueReviewIsScheduled() {
         var s = sampleState()
         s.skillStates["a"] = mastered()
