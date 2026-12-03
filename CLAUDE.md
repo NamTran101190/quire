@@ -30,4 +30,5 @@ UI work follows the approved mockups (see `docs/STATUS.md`). Skills for it:
 
 - Claude calls use raw HTTP in `ClaudeClient.swift` (there is no official Swift SDK), with model `claude-opus-5-5`, structured JSON output, streaming, and `fallbacks: "default"`. Set effort per task in `Tutor.swift`. Do not add a `thinking` field.
 - Only a learner's first try counts toward mastery. Retries after feedback, and grades the learner marks as misread, must never update `SkillState`.
+- Course material comes from the digested sources in `staging/curriculum/` first: MIT OCW problem sets with solutions, the bought and free books, and lecture worked examples (see `docs/curriculum/manifest.json`). OpenStax is the fallback, used only where no other source covers a skill or has answered exercises. Check the digests before reaching for an OpenStax book.
 - New logic in `TutorCore` gets tests in `Tests/TutorCoreTests`. Use `FakeLLM` for model calls; tests must not hit the API.
