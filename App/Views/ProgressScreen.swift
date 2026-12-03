@@ -7,6 +7,7 @@ struct ProgressScreen: View {
     @Environment(AppModel.self) private var model
     @State private var subject: Subject = .language
     @State private var shown: String?
+    @State private var revising: SessionRequest?
 
     var body: some View {
         let skills = model.state.skills(for: subject)
@@ -20,10 +21,15 @@ struct ProgressScreen: View {
                 } side: {
                     chart(skills)
                     lastSession
+                    MistakesGroup(subject: subject, skills: nil) { keys in
+                        model.state.focus[subject] = keys
+                        revising = SessionRequest(subjects: [subject])
+                    }
                     mistakes
                 }
             }
         }
+        .fullScreenCover(item: $revising, onDismiss: { model.state.focus[subject] = nil }) { SessionView(subjects: $0.subjects) }
         .navigationTitle("Progress")
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
@@ -184,7 +190,7 @@ struct ProgressScreen: View {
             .sorted { $0.value == $1.value ? $0.key < $1.key : $0.value > $1.value }
             .prefix(5)
         if !counts.isEmpty {
-            InsetGroup(title: "Frequent Mistakes") {
+            InsetGroup(title: "Frequent Error Types") {
                 ForEach(Array(counts.enumerated()), id: \.element.key) { i, item in
                     GroupRow(first: i == 0) {
                         LabeledContent(item.key.replacingOccurrences(of: "-", with: " ").capitalizedFirst,

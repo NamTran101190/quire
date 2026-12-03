@@ -147,8 +147,9 @@ struct PathView: View {
         let passed = Exams.passed(scope, state: state)
         let quizzes = module.sections.indices.filter { Exams.passed(ExamScope(course: course.id, module: i, section: $0), state: state) }.count
         let isNext = next == scope
-        let detail: String = if passed, let r = Exams.best(scope, state: state) {
-            "\(module.sections.count) parts. Exam \(r.marks) of \(r.total)"
+        let best = Exams.best(scope, state: state)
+        let detail: String = if let r = best {
+            "\(module.sections.count) parts. Exam \(r.gradeText.lowercased())"
         } else if quizzes > 0 || isNext {
             "\(quizzes) of \(module.sections.count) quizzes passed"
         } else if i > 0 {
@@ -166,7 +167,7 @@ struct PathView: View {
                 Text(detail).font(.subheadline).foregroundStyle(.secondary)
             }
             Spacer()
-            Text(passed ? "Passed" : isNext ? "Up Next" : "").font(.subheadline)
+            if let best { ResultBadge(result: best, short: true) } else if isNext { Text("Up Next").font(.subheadline) }
             Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
         }
         .contentShape(.rect)
@@ -232,9 +233,9 @@ struct ModuleView: View {
                         Label("\(quizzes) of \(module.sections.count) quizzes passed",
                               systemImage: quizzes == module.sections.count ? "checkmark.circle.fill" : "circle.dashed")
                             .font(.subheadline)
-                        if let r = Exams.best(exam, state: state) {
-                            Text(r.passed ? "Passed, \(r.marks) of \(r.total)" : "Last try \(r.marks) of \(r.total)")
-                                .font(.subheadline.weight(.semibold))
+                        if let r = Exams.best(exam, state: state) { ResultBadge(result: r) }
+                        if let last = Exams.last(exam, state: state), last.id != Exams.best(exam, state: state)?.id {
+                            Text("Last try: \(last.gradeText)").font(.footnote).foregroundStyle(.secondary)
                         }
                         if let open = Exams.retakeDate(exam, state: state) {
                             Text("Retake opens \(open.formatted(.relative(presentation: .named))) with new questions.")
@@ -249,6 +250,7 @@ struct ModuleView: View {
                     }
                     .padding(18)
                 }
+                MistakesGroup(subject: course.subject, skills: module.skillKeys) { learn($0, course.subject) }
                 InsetGroup(title: "When You Pass") {
                     Text("The module is marked done and Today moves on. Its skills keep coming back in daily review so they stick.")
                         .font(.subheadline).padding(18)
@@ -294,12 +296,13 @@ struct ModuleView: View {
             }
             Spacer()
             Button("Learn") { learn(section.skillKeys, state.outlines[route.course]?.subject ?? .math) }.buttonStyle(.bordered)
-            if let best, best.passed {
-                Label("Quiz \(best.marks) of \(best.total)", systemImage: "checkmark.circle.fill").font(.subheadline)
-            } else if Exams.retakeDate(scope, state: state) != nil {
-                Text("Retake tomorrow").font(.subheadline).foregroundStyle(.secondary)
-            } else {
-                Button(best == nil ? "Take Quiz" : "Retake Quiz") { sit(scope) }.buttonStyle(.bordered)
+            if let best { ResultBadge(result: best) }
+            if best?.passed != true {
+                if Exams.retakeDate(scope, state: state) != nil {
+                    Text("Retake tomorrow").font(.subheadline).foregroundStyle(.secondary)
+                } else {
+                    Button(best == nil ? "Take Quiz" : "Retake Quiz") { sit(scope) }.buttonStyle(.bordered)
+                }
             }
         }
     }

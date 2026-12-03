@@ -151,6 +151,7 @@ struct ExamResultView: View {
     let result: ExamResult
     let grades: [UUID: Grade]
     let done: () -> Void
+    @State private var revising: SessionRequest?
 
     var body: some View {
         let needed = Int((paper.passMark * Double(result.total)).rounded(.up))
@@ -161,8 +162,7 @@ struct ExamResultView: View {
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(paper.title).font(.subheadline).foregroundStyle(.secondary)
-                    Text(result.passed ? "Passed, \(result.marks) of \(result.total)" : "Not yet, \(result.marks) of \(result.total)")
-                        .font(.largeTitle.bold())
+                    Text(result.gradeText).font(.largeTitle.bold())
                     Text(result.passed ? "The pass mark was \(needed). \(nextLine)" : "The pass mark was \(needed). The retake opens tomorrow with new questions.")
                 }
             }
@@ -193,10 +193,18 @@ struct ExamResultView: View {
                         }
                     }
                 }
-                Text("These skills come back in your next practice.").font(.footnote).foregroundStyle(.secondary).padding(.horizontal, 18)
+                Text("They are kept in the module's mistake log. These skills also come back in your next practice.")
+                    .font(.footnote).foregroundStyle(.secondary).padding(.horizontal, 18)
+                Button("Revise These Now") {
+                    let subject = model.state.outlines[paper.scope.course]?.subject ?? .math
+                    model.state.focus[subject] = result.weakSkills
+                    revising = SessionRequest(subjects: [subject])
+                }
+                .buttonStyle(.bordered).controlSize(.large).frame(maxWidth: .infinity)
             }
             Button("Done", action: done).buttonStyle(.borderedProminent).controlSize(.large).frame(maxWidth: .infinity)
         }
+        .fullScreenCover(item: $revising, onDismiss: { model.state.focus = [:] }) { SessionView(subjects: $0.subjects) }
         .navigationTitle("Result")
         .navigationBarTitleDisplayMode(.inline)
     }

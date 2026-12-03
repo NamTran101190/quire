@@ -58,6 +58,19 @@ enum Launch {
                 model.state.queue.removeAll { $0.subject == .language }  // start on the course, not demo items
                 await model.importCourses()
                 if session != nil || value("-exam") != nil || args.contains("-noCheck") { model.offerCheck = nil }
+                if args.contains("-results"), let path = LearningPath.current(.math, state: model.state),
+                   let m = Exams.recommended(path, state: model.state) {  // quiz 1 passed, quiz 2 and the exam failed
+                    for (scope, right) in [(ExamScope(course: m.course, module: m.module, section: 0), 0.9),
+                                           (ExamScope(course: m.course, module: m.module, section: 1), 0.5), (m, 0.6)] {
+                        guard let paper = Exams.make(scope, state: model.state) else { continue }
+                        let grades = Dictionary(paper.exercises.enumerated().map { i, e in
+                            let ok = Double(i) < right * Double(paper.exercises.count)
+                            return (e.id, Grade(score: ok ? 1 : 0, verdict: ok ? .correct : .incorrect,
+                                                feedback: ok ? "" : "Answer: \(e.referenceAnswer)", errorTags: ok ? [] : ["sign-error"]))
+                        }, uniquingKeysWith: { a, _ in a })
+                        Exams.finish(paper, grades: grades, seconds: 300, into: &model.state, now: .now - 86_400 * 2)
+                    }
+                }
                 if value("-lessonsAt") == "lesson" {  // skip the Big Picture videos, which the simulator cannot play
                     for unit in model.state.plans[.language]?.units ?? [] { if let c = unit.intuition { model.state.markBigPictureDone(c) } }
                 }
