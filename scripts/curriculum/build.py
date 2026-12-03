@@ -92,7 +92,8 @@ COURSES = {
                      ("05-linear-algebra", "mit-1806-recitations", "MIT 18.06SC recitations")],
         extras=[("05-linear-algebra", "mit-1806sc-problems", "MIT 18.06SC (OCW, CC BY-NC-SA)", 3)]),
     "ode": dict(
-        title="Differential Equations", book=("08-ode", "lebl-diffyqs"), book_title="Professor Leonard, Differential Equations",
+        # version 4: two skills' generated exercises were added after the first import
+        title="Differential Equations", version=4, book=("08-ode", "lebl-diffyqs"), book_title="Professor Leonard, Differential Equations",
         spine=("08-ode", "leonard-ode"),
         volumes=[("book.pdf", "", "Lebl, Notes on Diffy Qs", "Free book")],
         credit="Lessons from Professor Leonard's Differential Equations lectures",
@@ -179,10 +180,11 @@ def claude(prompt, effort="medium", model=MODEL):
     p = subprocess.run(cmd, cwd=REPO, capture_output=True, text=True)
     out = json.loads(p.stdout)
     text = out.get("result", "")
-    m = re.search(r"\{.*\}", text, re.S)
-    if not m:
+    i = text.find("{")
+    if i < 0:
         raise ValueError(f"no JSON in reply: {text[:200]}")
-    return json.loads(m.group(0)), out.get("total_cost_usd", 0)
+    obj, _ = json.JSONDecoder().raw_decode(text[i:])  # the first object; a reply may add a second block
+    return obj, out.get("total_cost_usd", 0)
 
 
 def outdir(cid, *parts):
@@ -717,7 +719,7 @@ def cmd_assemble(c):
             u["intuition"] = {"videoID": vid, "start": 0, "end": dur or None, "title": title, "channel": channel}
     exs = bundle_exercises(c, exercises)
     counts = mc.merged(DATA, c["id"], "math", exs)
-    bundle = {"format": "quire-curriculum", "version": VERSION, "id": c["id"], "title": c["title"], "subject": "math",
+    bundle = {"format": "quire-curriculum", "version": c.get("version", VERSION), "id": c["id"], "title": c["title"], "subject": "math",
               "credit": (c.get("credit") or f"Exercises and lesson examples from {c['book_title']} (CC BY-NC-SA 4.0)")
                         + "".join(f"; exercises from {cr}" for _, _, cr, _ in c.get("extras", []))
                         + "; worked examples from the video lectures. Video clips play from YouTube.",
