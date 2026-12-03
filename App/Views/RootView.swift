@@ -59,10 +59,23 @@ struct SubjectSwitcher: ViewModifier {
         @Bindable var model = model
         content.toolbar {
             ToolbarItem(placement: .topBarLeading) {
-                Picker("Subject", selection: $model.subject) {
-                    ForEach(Subject.allCases) { s in Text(s.name(model.state.profile)).tag(s) }
+                // Styled like the tab bar beside it: plain labels, the chosen one tinted on a soft pill.
+                HStack(spacing: 2) {
+                    ForEach(Subject.allCases) { s in
+                        let on = model.subject == s
+                        Button { model.subject = s } label: {
+                            Text(s.name(model.state.profile))
+                                .foregroundStyle(on ? Color.accentColor : .primary)
+                                .lineLimit(1).fixedSize()
+                                .padding(.horizontal, 14).frame(height: 36)
+                                .background(on ? Color(uiColor: .tertiarySystemFill) : .clear, in: .capsule)
+                                .contentShape(.capsule)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityAddTraits(on ? .isSelected : [])
+                    }
                 }
-                .pickerStyle(.segmented)
+                .padding(.horizontal, 4)
                 .fixedSize()
             }
         }

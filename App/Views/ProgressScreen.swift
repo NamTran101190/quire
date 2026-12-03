@@ -5,7 +5,7 @@ import TutorCore
 /// Progress only shows counts that grow: skills learned and retained, never an average score.
 struct ProgressScreen: View {
     @Environment(AppModel.self) private var model
-    @State private var subject: Subject = .language
+    private var subject: Subject { model.subject }
     @State private var shown: String?
     @State private var revising: SessionRequest?
 
@@ -31,15 +31,7 @@ struct ProgressScreen: View {
         }
         .fullScreenCover(item: $revising, onDismiss: { model.state.focus[subject] = nil }) { SessionView(subjects: $0.subjects) }
         .navigationTitle("Progress")
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                Picker("Subject", selection: $subject) {
-                    ForEach(Subject.allCases) { Text($0.name(model.state.profile)).tag($0) }
-                }
-                .pickerStyle(.segmented)
-                .frame(width: 240)
-            }
-        }
+        .subjectSwitcher()
     }
 
     // MARK: Skill map
