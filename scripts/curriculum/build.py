@@ -5,11 +5,15 @@
 """Build a Quire curriculum bundle for one course from an OpenStax book and the video digests.
 
   build.py map <course>       Opus, one call per chapter: prerequisites and video clips per objective
+  build.py assign <course>    Haiku, one call per section: file pooled exercises under objectives
+  build.py extras <course>    Haiku, 20 per call: file digest exercises with official answers (MIT OCW problem
+                              sets, books) and the lecturers' worked examples under objectives, LaTeX rewritten as plain text; a rewrite that changes
+                              any number is dropped
   build.py lessons <course>   Opus, one call per objective: the lesson
   build.py mc <course>        Haiku, ~20 exercises per call: multiple choice options (--limit = batches)
   build.py assemble <course>  write staging/curriculum/build/<course>/<course>.quire.json, and stage the book PDF
                               in build/<course>/files/ for copying to the iPad
-  build.py all <course>       map, assign, lessons and assemble in order
+  build.py all <course>       map, assign, extras, lessons and assemble in order
 
 Every step saves its output per chapter or objective and skips what exists, so reruns are cheap.
 The book's objectives are the skills, in book order. Exercises are the book's try-its and practice
@@ -23,7 +27,7 @@ import mc  # noqa: E402
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 DATA = os.path.join(REPO, "staging", "curriculum")
 MODEL = "claude-opus-5-5"
-VERSION = 2  # bundle version: the app re-imports a higher one and keeps progress
+VERSION = 3  # bundle version: the app re-imports a higher one and keeps progress
 
 COURSES = {
     "prealgebra": dict(
@@ -36,16 +40,46 @@ COURSES = {
         title="Algebra", book=("01-algebra", "openstax-elementary-algebra-2e"), slug="elementary-algebra-2e",
         book_title="OpenStax Elementary Algebra 2e",
         primary=[("01-algebra", "leonard-intermediate-algebra", "Professor Leonard")],
-        supplements=[("01-algebra", "khan-algebra", "Khan Academy"), ("01-algebra", "robbob-algebra-1", "RobBob")],
+        supplements=[("01-algebra", "khan-algebra", "Khan Academy"), ("01-algebra", "robbob-algebra-1", "RobBob"),
+                     ("01-algebra", "robbob-algebra-2", "RobBob")],
         intuition={"Quadratic Equations": ("01-algebra", "mindyourdecisions-complete-square", "MindYourDecisions")}),
     "precalculus": dict(
         title="Precalculus and trigonometry", book=("03-precalculus", "openstax-precalculus-2e"), slug="precalculus-2e",
         book_title="OpenStax Precalculus 2e",
         primary=[("03-precalculus", "leonard-precalculus", "Professor Leonard"),
                  ("02-trigonometry", "leonard-trigonometry", "Professor Leonard")],
-        supplements=[("03-precalculus", "khan-precalculus", "Khan Academy"), ("02-trigonometry", "khan-trigonometry", "Khan Academy")],
+        supplements=[("03-precalculus", "khan-precalculus", "Khan Academy"), ("02-trigonometry", "khan-trigonometry", "Khan Academy"),
+                     ("03-precalculus", "delaware-college-algebra", "University of Delaware")],
         intuition={"Exponential and Logarithmic Functions": ("03-precalculus", "precalc-intuition", "Welch Labs", "OjIwCOevUew"),
                    "Analytic Geometry": ("03-precalculus", "precalc-intuition", "3Blue1Brown", "pQa_tWZmlGs")}),
+    "calculus": dict(
+        title="Calculus", book=("04-calculus", "openstax-calculus-1-3"), slug="calculus-volume-1",
+        book_title="OpenStax Calculus Volumes 1 to 3",
+        volumes=[("vol1.pdf", "-vol1", "OpenStax Calculus Volume 1", "Book: limits, derivatives, integrals"),
+                 ("vol2.pdf", "-vol2", "OpenStax Calculus Volume 2", "Book: integration techniques, series, polar"),
+                 ("vol3.pdf", "-vol3", "OpenStax Calculus Volume 3", "Book: multivariable and vector calculus")],
+        primary=[("04-calculus", f"leonard-calculus-{n}", "Professor Leonard") for n in (1, 2, 3)],
+        supplements=[("04-calculus", "sorcerer-calculus-1", "The Organic Chemistry Tutor"),
+                     ("04-calculus", "sorcerer-calculus-3", "The Organic Chemistry Tutor")],
+        intuition={"Limits": ("04-calculus", "3b1b-calculus", "3Blue1Brown", "kfF40MiS7zA"),
+                   "Derivatives": ("04-calculus", "3b1b-calculus", "3Blue1Brown", "9vKqVkMQHKk"),
+                   "Integration": ("04-calculus", "3b1b-calculus", "3Blue1Brown", "rfG8ce4nNh0"),
+                   "Power Series": ("04-calculus", "3b1b-calculus", "3Blue1Brown", "3d6DsjIBzJ4")},
+        # (subject, source, credit, difficulty): digest exercises with official answers
+        extras=[("04-calculus", "mit-1801sc-problems", "MIT 18.01SC (OCW, CC BY-NC-SA)", 3),
+                ("04-calculus", "mit-1802sc-problems", "MIT 18.02SC (OCW, CC BY-NC-SA)", 3),
+                ("04-calculus", "spivak-calculus", "Spivak, Calculus", 4),
+                ("04-calculus", "courant-calculus", "Courant, Differential and Integral Calculus", 4)]),
+    "statistics": dict(
+        title="Statistics", book=("07-probability-statistics", "openstax-intro-stats-2e"), slug="introductory-statistics-2e",
+        book_title="OpenStax Introductory Statistics 2e",
+        primary=[("07-probability-statistics", "statquest-fundamentals", "StatQuest")],
+        supplements=[("07-probability-statistics", "mit-6041-lectures", "MIT 6.041"),
+                     ("07-probability-statistics", "3b1b-probability", "3Blue1Brown")],
+        intuition={"Probability Topics": ("07-probability-statistics", "3b1b-bayes", "3Blue1Brown", "HZGCoVF3YvM"),
+                   "The Normal Distribution": ("07-probability-statistics", "3b1b-probability", "3Blue1Brown", "cy8r7WSuT1I"),
+                   "The Central Limit Theorem": ("07-probability-statistics", "3b1b-probability", "3Blue1Brown", "zeJD6dqJ5lo")},
+        extras=[("07-probability-statistics", "mit-6041sc-problems", "MIT 6.041SC (OCW, CC BY-NC-SA)", 3)]),
 }
 
 
@@ -224,14 +258,17 @@ def cmd_assign(c, jobs):
         for sec in ch["sections"]:
             pool = [x for x in sec.get("pool", []) if usable(x)]
             path = os.path.join(outdir(c["id"], "assign"), sec["module"] + ".json")
-            if pool and sec["objectives"] and not os.path.exists(path):
+            if pool and len(sec["objectives"]) == 1 and not os.path.exists(path):
+                json.dump({x["id"]: 0 for x in pool}, open(path, "w"), indent=1)  # one skill per section
+            elif pool and sec["objectives"] and not os.path.exists(path):
                 todo.append((sec, pool, path))
 
     def one(job):
         sec, pool, path = job
         t0 = time.time()
         objs = "\n".join(f"{i} | {o['title']} | {o['text'][:200]}" for i, o in enumerate(sec["objectives"]))
-        exs = "\n".join(f"{n} | {x['group']} | {x['problem'][:300]}" for n, x in enumerate(pool))
+        short = lambda p: p if len(p) <= 320 else p[:120] + " … " + p[-200:]  # instruction, then the problem
+        exs = "\n".join(f"{n} | {x['group']} | {short(x['problem']).replace(chr(10), ' ')}" for n, x in enumerate(pool))
         try:
             out, cost = claude(ASSIGN_PROMPT.format(book_title=c["book_title"], section=sec["title"], objs=objs, exs=exs),
                                effort="low", model="claude-haiku-5-5")
@@ -253,6 +290,116 @@ def assigned(c, sec, obj):
         return []
     a, i = json.load(open(path)), sec["objectives"].index(obj)
     return [x for x in sec.get("pool", []) if a.get(x["id"]) == i and usable(x)]
+
+
+# ---------- extras
+
+EXTRAS_PROMPT = """These exercises come from {source}, digested with their answers. File each one under the
+skill of the course "{course}" that it practises, and rewrite it for an iPad app that shows plain text.
+
+Skills (key | chapter | skill):
+{skills}
+
+Exercises (n | topic in the source | problem | official answer), math in LaTeX:
+{exs}
+
+For each exercise:
+- skill: the key of the one skill it mainly practises, or null when none fits.
+- problem, answer: the same text with the math as plain text and Unicode (x², √x, 3/4, −5, ∫, π, ≤, →, ∞, θ), no LaTeX,
+  no $ signs. Use ^( ) for exponents that are not a single digit or letter, e.g. e^(−x²). Change nothing else: same
+  numbers, same wording, same final answer.
+- ok: false when it cannot stand alone: it needs a figure, a graph or table not given, another part ("part (a)", "the
+  previous problem"), or software; or when the answer is not a checkable result (only a proof outline or a hint,
+  or a lecture answer that stops short of what the problem asks); or when the text shows a transcription slip.
+
+Reply with only this JSON, one entry per exercise:
+{{"exercises": [{{"n": 0, "skill": "...", "problem": "...", "answer": "...", "ok": true}}]}}"""
+
+SUPS = str.maketrans("⁰¹²³⁴⁵⁶⁷⁸⁹₀₁₂₃₄₅₆₇₈₉", "01234567890123456789")
+
+
+def numbers(s):
+    """The numbers in a text, with LaTeX commands and superscripts normalised, for checking a rewrite."""
+    s = re.sub(r"\\[a-zA-Z]+", " ", s.translate(SUPS))
+    return sorted(re.findall(r"\d+(?:\.\d+)?", s.replace(",", "")))
+
+
+def digest_exercises(subj, sid, lecture=False):
+    """Exercises with an official answer from a source's digests, with their topic title. For a lecture
+    (video) source: the problems the lecturer solves on screen (high confidence) and answers in class."""
+    out = []
+    for f in sorted(glob.glob(os.path.join(DATA, subj, sid, "digests", "*.json"))):
+        d = json.load(open(f))
+        tops = {t["key"]: t["title"] for t in d.get("topics", [])}
+        for i, x in enumerate(d.get("exercises", [])):
+            if x.get("answer") and x.get("answer_source") in (("lecturer",) if lecture else ("official",)):
+                out.append({"id": f"{sid}:{d['unit']['ref']}:{i}", "topic": tops.get(x.get("topic_key"), ""),
+                            "problem": x["problem"], "answer": x["answer"]})
+        for i, x in enumerate(d.get("worked_examples", []) if lecture else []):
+            if x.get("answer") and x.get("problem") and x.get("confidence") == "high":
+                out.append({"id": f"{sid}:{d['unit']['ref']}:we{i}", "topic": tops.get(x.get("topic_key"), ""),
+                            "problem": x["problem"], "answer": x["answer"]})
+    return out
+
+
+def extra_sources(c):
+    """(subject, source, credit, difficulty, is lecture): the course's problem sets and books, then its video lectures."""
+    return [(*e, False) for e in c.get("extras", [])] + \
+           [(subj, sid, f"{channel} video lectures", 2, True) for subj, sid, channel in c["primary"] + c["supplements"]]
+
+
+def cmd_extras(c, jobs, size=20):
+    keys = {k for k, *_ in objectives(c)}
+    skills = "\n".join(f"{k} | {ch} | {o['title']}" for k, _, ch, _, o, _ in objectives(c))
+    todo = []
+    for subj, sid, credit, _, lecture in extra_sources(c):
+        xs = digest_exercises(subj, sid, lecture)
+        for b in range(0, len(xs), size):
+            path = os.path.join(outdir(c["id"], "extras"), f"{sid}-{b // size:03d}.json")
+            if not os.path.exists(path):
+                todo.append((credit, xs[b:b + size], path))
+
+    def one(job):
+        credit, xs, path = job
+        t0 = time.time()
+        exs = "\n".join(f"{n} | {x['topic']} | {x['problem']} | {x['answer']}".replace("\n", " ") for n, x in enumerate(xs))
+        try:
+            out, cost = claude(EXTRAS_PROMPT.format(source=credit, course=c["title"], skills=skills, exs=exs),
+                               effort="low", model="claude-haiku-5-5")
+            got, keep = {int(e["n"]): e for e in out["exercises"]}, []
+            for n, x in enumerate(xs):
+                e = got.get(n)
+                if not e or not e.get("ok") or e.get("skill") not in keys:
+                    continue
+                if numbers(e["problem"]) != numbers(x["problem"]) or numbers(e["answer"]) != numbers(x["answer"]):
+                    continue  # the rewrite changed a number; keep only faithful ones
+                keep.append({"id": x["id"], "skill": e["skill"], "problem": e["problem"], "answer": e["answer"]})
+            json.dump({"tried": len(xs), "kept": keep}, open(path, "w"), indent=1, ensure_ascii=False)
+            log(c["id"], "extras", os.path.basename(path), cost, t0)
+            return path, f"{len(keep)}/{len(xs)} ${cost:.3f}"
+        except Exception as e:  # noqa: BLE001 - logged, rerun picks it up
+            log(c["id"], "extras", os.path.basename(path), 0, t0, str(e)[:200])
+            return path, f"FAILED {e}"
+
+    with cf.ThreadPoolExecutor(jobs) as ex:
+        for path, msg in ex.map(one, todo):
+            print(f"extras {os.path.basename(path)}: {msg}", flush=True)
+
+
+UNFINISHED = re.compile(r"not \w+ in (this|the) (video|lecture|clip)|system only|\(spoken as", re.I)
+
+
+def extras(c):
+    """{skill key: [(difficulty, exercise)]} from the extras step. Drops lecture answers that stop at the
+    setup and caption slips, which the extras prompt did not catch in its first runs."""
+    diff = {sid: d for _, sid, _, d, _ in extra_sources(c)}
+    out = {}
+    for f in sorted(glob.glob(os.path.join(DATA, "build", c["id"], "extras", "*.json"))):
+        for x in json.load(open(f))["kept"]:
+            sid = x["id"].split(":")[0]
+            if sid in diff and not UNFINISHED.search(x["problem"] + " " + x["answer"]):
+                out.setdefault(x["skill"], []).append((diff[sid], {"id": x["id"], "problem": x["problem"], "answer": x["answer"]}))
+    return out
 
 
 # ---------- lessons
@@ -328,13 +475,16 @@ def clip(t, title=None):
 def sources(c):
     """The course's library: the book (its PDF staged in build/<course>/files/) and every video source."""
     subj, sid = c["book"]
-    pdf, dst = os.path.join(DATA, subj, sid, "pdf", "book.pdf"), os.path.join(outdir(c["id"], "files"), "book.pdf")
-    if os.path.exists(pdf) and not os.path.exists(dst):
-        os.link(pdf, dst)
-    if not os.path.exists(dst):
-        print(f"warning: no {pdf}; the book source has no file", file=sys.stderr)
-    out = [{"id": sid, "kind": "book", "title": c["book_title"], "detail": f"Book, {len(book(c)['chapters'])} chapters",
-            "file": "book.pdf" if os.path.exists(dst) else None, "videos": []}]
+    out = []
+    # (file, id suffix, title, detail): one Library entry per PDF; Calculus comes in three volumes
+    for name, suffix, title, detail in c.get("volumes") or [("book.pdf", "", c["book_title"], f"Book, {len(book(c)['chapters'])} chapters")]:
+        pdf, dst = os.path.join(DATA, subj, sid, "pdf", name), os.path.join(outdir(c["id"], "files"), name)
+        if os.path.exists(pdf) and not os.path.exists(dst):
+            os.link(pdf, dst)
+        if not os.path.exists(dst):
+            print(f"warning: no {pdf}; the book source has no file", file=sys.stderr)
+        out.append({"id": sid + suffix, "kind": "book", "title": title, "detail": detail,
+                    "file": name if os.path.exists(dst) else None, "videos": []})
     titles = {s["id"]: s["title"] for s in json.load(open(os.path.join(REPO, "docs", "curriculum", "manifest.json")))["sources"]}
     seen = set()
     for subj, sid, *_ in c["primary"] + c["supplements"] + list(c.get("intuition", {}).values()):
@@ -350,8 +500,10 @@ def sources(c):
 
 
 def bundle_exercises(c, exercises):
+    # OpenStax is the fallback source: the app serves a skill's exercises from the digests (MIT OCW, books) first.
     return [{"id": str(uuid.uuid5(NS, f"{c['id']}:{x['id']}")), "skill": k, "difficulty": d,
-             "prompt": x["problem"], "answer": x["answer"]} for k, d, x in exercises]
+             "prompt": x["problem"], "answer": x["answer"], **({"fallback": True} if x.get("fallback") else {})}
+            for k, d, x in exercises]
 
 
 def cmd_mc(c, jobs, limit=None):
@@ -360,7 +512,7 @@ def cmd_mc(c, jobs, limit=None):
 
 
 def cmd_assemble(c):
-    objs, tps, m = objectives(c), topics(c), mapping(c)
+    objs, tps, m, more = objectives(c), topics(c), mapping(c), extras(c)
     skills, exercises, units = [], [], []
     for key, ci, chapter, section, obj, sec in objs:
         e = m.get(key, {})
@@ -377,11 +529,13 @@ def cmd_assemble(c):
                        "prerequisites": e.get("prerequisites", []),
                        "examples": [x["problem"][:200] for x in obj["tries"][:3]], "lesson": lesson})
         practice = [x for x in obj["practice"] if usable(x)] + assigned(c, sec, obj)
+        for d, x in more.get(key, []):
+            exercises.append((key, d, x))
         for x in obj["tries"]:
             if usable(x):
-                exercises.append((key, 2, x))
+                exercises.append((key, 2, {**x, "fallback": True}))
         for i, x in enumerate(practice):
-            exercises.append((key, 1 + min(3, 1 + 3 * i // max(1, len(practice))), x))
+            exercises.append((key, 1 + min(3, 1 + 3 * i // max(1, len(practice))), {**x, "fallback": True}))
         if not units or units[-1]["title"] != chapter:
             units.append({"title": chapter, "focus": "", "skills": [], "intuition": None, "sections": []})
         units[-1]["skills"].append(key)
@@ -400,7 +554,9 @@ def cmd_assemble(c):
     exs = bundle_exercises(c, exercises)
     counts = mc.merged(DATA, c["id"], "math", exs)
     bundle = {"format": "quire-curriculum", "version": VERSION, "id": c["id"], "title": c["title"], "subject": "math",
-              "credit": f"Exercises and lesson examples from {c['book_title']} (CC BY-NC-SA 4.0). Video clips play from YouTube.",
+              "credit": f"Exercises and lesson examples from {c['book_title']} (CC BY-NC-SA 4.0)"
+                        + "".join(f"; exercises from {cr}" for _, _, cr, _ in c.get("extras", []))
+                        + "; worked examples from the video lectures. Video clips play from YouTube.",
               "sources": sources(c), "units": units, "skills": skills, "exercises": exs}
     path = os.path.join(outdir(c["id"]), f"{c['id']}.quire.json")
     json.dump(bundle, open(path, "w"), ensure_ascii=False, indent=1)
@@ -412,7 +568,7 @@ def cmd_assemble(c):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("step", choices=["map", "assign", "lessons", "mc", "assemble", "all"])
+    ap.add_argument("step", choices=["map", "assign", "extras", "lessons", "mc", "assemble", "all"])
     ap.add_argument("course", choices=sorted(COURSES))
     ap.add_argument("--jobs", type=int, default=4)
     ap.add_argument("--limit", type=int)
@@ -422,6 +578,8 @@ def main():
         cmd_map(c, a.jobs)
     if a.step in ("assign", "all"):
         cmd_assign(c, a.jobs)
+    if a.step in ("extras", "all"):
+        cmd_extras(c, a.jobs)
     if a.step in ("lessons", "all"):
         cmd_lessons(c, a.jobs, a.limit)
     if a.step == "mc":

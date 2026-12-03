@@ -4,8 +4,11 @@
 # ///
 """Parse an OpenStax book from its CNXML source into objectives, lesson text and exercises with answers.
 
-Usage: openstax.py <repo dir> <collection slug> <out.json>
+Usage: openstax.py <repo dir> <collection slug[,slug...]> <out.json> [--skip "Chapter title"...] [--per-module]
 Example: openstax.py staging/.../raw/src prealgebra-2e staging/.../parsed.json
+
+--per-module makes each book section one objective (Introductory Statistics has no per-objective headings).
+Several slugs join volumes into one book; a chapter whose title an earlier volume already has is left out.
 
 No model is involved. Math (MathML) becomes plain text with Unicode where it is short (x², √x, 3/4).
 """
@@ -125,7 +128,29 @@ def exercise(ex, instruction=""):
             "has_media": has_media(prob)}
 
 
-def parse_module(path):
+POOL_CLASSES = {"practice", "free-response", "bring-together-homework", "bring-together-exercises"}
+
+
+def flat_pool(sec, group):
+    """Exercises placed directly in a section, each with the text before it ("For the following
+    exercises, ..." in Calculus; "Use the following information..." and its data in Statistics)."""
+    out, context, ctx_media, after_ex = [], [], False, False
+    for n in sec:
+        t = local(n)
+        if t == "exercise":
+            x = exercise(n, "\n".join(context))
+            out.append({**x, "has_media": x["has_media"] or ctx_media, "group": group})
+            after_ex = True
+        elif t in ("para", "note", "list", "table", "figure", "equation"):
+            if after_ex:
+                context, ctx_media, after_ex = [], False, False
+            if t in ("table", "figure") or has_media(n):
+                ctx_media = True
+            context.append(text(n))
+    return out
+
+
+def parse_module(path, per_module=False):
     root = ET.parse(path).getroot()
     title = root.find(".//md:title", NS).text.strip()
     content = root.find(f"{C}content")
@@ -149,6 +174,7 @@ def parse_module(path):
                     continue  # needs a graphing calculator
                 for n in sub.iter(f"{C}exercise"):
                     extra["pool"].append({**exercise(n), "group": group.strip()})
+            extra["pool"] += flat_pool(sec, "")  # Calculus: exercises straight under the section
             for sub in sec.iter(f"{C}section"):
                 if sub.get("class") != "practice-perfect":
                     continue
@@ -166,40 +192,60 @@ def parse_module(path):
                     elif t == "exercise" and current is not None:
                         current["practice"].append(exercise(n, instruction))
             continue
+        if POOL_CLASSES & set(cls.split()):  # Statistics: practice and homework per section
+            extra["pool"] += flat_pool(sec, st or "Practice")
+            continue
         if not st or cls:
             continue
-        obj = {"title": st, "text": "", "examples": [], "tries": [], "practice": []}
-        paras = []
-        for n in sec.iter():
+        if per_module:
+            continue
+        objectives.append(objective(st, [sec], extra))
+        by_title[st] = objectives[-1]
+    if per_module and content.find(f".//*[@class='statistics lab']") is not None:
+        return {"title": title, "objectives": [], **extra}  # a class lab, nothing to practise alone
+    if per_module:  # Statistics: the whole section is one skill; its text sits outside sub-sections
+        objectives = [objective(title, [n for n in content if not (local(n) == "section" and n.get("class"))], extra)]
+    return {"title": title, "objectives": objectives, **extra}
+
+
+def objective(title, nodes, extra):
+    obj = {"title": title, "text": "", "examples": [], "tries": [], "practice": []}
+    paras = []
+    for top in nodes:
+        for n in top.iter():
             t = local(n)
             if t == "para" and n.find(f".//{C}exercise") is None:
                 paras.append(text(n))
             if t == "note" and {"howto", "how-to", "how-to-notitle"} & set(n.get("class", "").split()):
                 extra["howto"].append(text(n))
-        obj["text"] = "\n".join(p for p in paras if p)
-        for ex in sec.iter(f"{C}example"):
+        for ex in top.iter(f"{C}example"):
             for e in ex.findall(f"{C}exercise"):
                 obj["examples"].append(exercise(e))
-        for note in sec.iter(f"{C}note"):
-            if "try" in note.get("class", "").split():
+        for note in top.iter(f"{C}note"):
+            if {"try", "checkpoint"} & set(note.get("class", "").split()):
                 for e in note.findall(f"{C}exercise"):
                     obj["tries"].append(exercise(e))
-        objectives.append(obj)
-        by_title[st] = obj
-    return {"title": title, "objectives": objectives, **extra}
+    obj["text"] = "\n".join(p for p in paras if p)
+    return obj
 
 
-def main(repo, slug, out):
-    col = ET.parse(f"{repo}/collections/{slug}.collection.xml").getroot()
-    chapters = []
-    for sub in col.find("col:content", NS).findall("col:subcollection", NS):
-        ch = {"title": sub.find("md:title", NS).text.strip(), "sections": []}
-        for i, mod in enumerate(sub.find("col:content", NS).findall("col:module", NS)):
-            if i == 0:
-                continue  # chapter introduction, no objectives
-            ch["sections"].append({"module": mod.get("document"),
-                                   **parse_module(f"{repo}/modules/{mod.get('document')}/index.cnxml")})
-        chapters.append(ch)
+def main(repo, slugs, out, skip=(), per_module=False):
+    chapters, seen = [], set(skip)
+    for slug in slugs.split(","):
+        col = ET.parse(f"{repo}/collections/{slug}.collection.xml").getroot()
+        for sub in col.find("col:content", NS).findall("col:subcollection", NS):
+            ch = {"title": sub.find("md:title", NS).text.strip(), "sections": []}
+            if ch["title"] in seen:
+                continue
+            seen.add(ch["title"])
+            for i, mod in enumerate(sub.find("col:content", NS).findall("col:module", NS)):
+                if i == 0:
+                    continue  # chapter introduction, no objectives
+                sec = parse_module(f"{repo}/modules/{mod.get('document')}/index.cnxml", per_module)
+                if sec["objectives"]:  # Statistics ends each chapter with a lab
+                    ch["sections"].append({"module": mod.get("document"), **sec})
+            chapters.append(ch)
+    slug = slugs
     book = {"slug": slug, "license": "CC BY-NC-SA 4.0, OpenStax", "chapters": chapters}
     json.dump(book, open(out, "w"), ensure_ascii=False, indent=1)
     objs = [o for c in chapters for s in c["sections"] for o in s["objectives"]]
@@ -213,4 +259,6 @@ def main(repo, slug, out):
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:4])
+    a = sys.argv[1:]
+    skip = [a[i + 1] for i in range(len(a) - 1) if a[i] == "--skip"]
+    main(*a[:3], skip=skip, per_module="--per-module" in a)
