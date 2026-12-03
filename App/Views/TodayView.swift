@@ -29,36 +29,27 @@ struct TodayView: View {
         }
     }
 
+    /// One row per subject; tapping a row starts that subject's session.
     private func sessionGroup(_ sessions: [AppModel.SubjectSession]) -> some View {
-        InsetGroup(title: "Session, about \(sessions.map(\.minutes).reduce(0, +)) min") {
+        InsetGroup(title: "Sessions") {
             ForEach(Array(sessions.enumerated()), id: \.element.subject) { i, s in
                 GroupRow(first: i == 0, inset: 62) {
-                    HStack(spacing: 14) {
-                        SubjectTile(subject: s.subject)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(s.subject.name(model.state.profile))
-                            Text(detail(s)).font(.subheadline).foregroundStyle(.secondary)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-                        Spacer()
-                        Text("\(s.minutes) min").font(.subheadline).foregroundStyle(.secondary)
-                    }
-                }
-            }
-            GroupRow(inset: 18) {
-                HStack(spacing: 12) {
-                    Button("Start Session") { session = SessionRequest(subjects: sessions.map(\.subject)) }
-                        .buttonStyle(.borderedProminent)
-                        .controlSize(.large)
-                    Menu("One Subject") {
-                        ForEach(sessions, id: \.subject) { s in
-                            Button(s.subject.name(model.state.profile), systemImage: s.subject.symbol) {
-                                session = SessionRequest(subjects: [s.subject])
+                    Button { session = SessionRequest(subjects: [s.subject]) } label: {
+                        HStack(spacing: 14) {
+                            SubjectTile(subject: s.subject)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(s.subject.name(model.state.profile))
+                                Text(detail(s)).font(.subheadline).foregroundStyle(.secondary)
+                                    .fixedSize(horizontal: false, vertical: true)
                             }
+                            Spacer()
+                            Text("\(s.minutes) min").font(.subheadline).foregroundStyle(.secondary)
+                            Image(systemName: "play.circle.fill").font(.title2).foregroundStyle(s.subject.color)
                         }
+                        .contentShape(.rect)
                     }
-                    .buttonStyle(.bordered)
-                    .controlSize(.large)
+                    .buttonStyle(.plain)
+                    .accessibilityHint("Starts the \(s.subject.name(model.state.profile)) session")
                 }
             }
         }
